@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: Velma API
+    uid: velma-api
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    basicAuth: true
+    basicAuthUser: ${VELMA_BASIC_USER}
+    jsonData:
+      auth_method: basicAuth
+      allowedHosts:
+        - http://127.0.0.1:8080
+    secureJsonData:
+      basicAuthPassword: ${VELMA_BASIC_PASSWORD}

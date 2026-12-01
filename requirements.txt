@@ -1,0 +1,2 @@
+# Velma intentionally uses only the Python standard library.
+# Python 3.10+ is required (3.12 recommended).

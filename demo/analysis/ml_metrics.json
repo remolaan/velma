@@ -1,0 +1,613 @@
+{
+  "rows": 30,
+  "train": 19,
+  "test": 11,
+  "class_distribution": {
+    "port_scan": 1,
+    "beacon": 3,
+    "flood": 1,
+    "outbound_anomaly": 1,
+    "credential_attack": 2,
+    "background": 22
+  },
+  "binary_detector": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "tn": 6,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "accuracy": 1.0
+  },
+  "multiclass": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "background": {
+        "support": 22,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "beacon": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "credential_attack": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "flood": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outbound_anomaly": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "port_scan": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "top_weights": {
+      "background": [
+        {
+          "feature": "sessions",
+          "weight": -1.374
+        },
+        {
+          "feature": "pct_aged",
+          "weight": 1.322
+        },
+        {
+          "feature": "pct_rst_client",
+          "weight": -1.322
+        },
+        {
+          "feature": "iat_mean",
+          "weight": 1.23
+        },
+        {
+          "feature": "iat_cv",
+          "weight": 0.942
+        }
+      ],
+      "beacon": [
+        {
+          "feature": "inbound",
+          "weight": -2.519
+        },
+        {
+          "feature": "completed",
+          "weight": 1.925
+        },
+        {
+          "feature": "pct_rst_client",
+          "weight": 1.909
+        },
+        {
+          "feature": "pct_aged",
+          "weight": -1.909
+        },
+        {
+          "feature": "sensitive_ratio",
+          "weight": 0.958
+        }
+      ],
+      "credential_attack": [
+        {
+          "feature": "inbound",
+          "weight": 1.837
+        },
+        {
+          "feature": "sessions",
+          "weight": 1.042
+        },
+        {
+          "feature": "iat_mean",
+          "weight": -0.626
+        },
+        {
+          "feature": "fast_ports_60s",
+          "weight": -0.617
+        },
+        {
+          "feature": "port_entropy",
+          "weight": -0.609
+        }
+      ],
+      "flood": [
+        {
+          "feature": "pct_udp",
+          "weight": 0.89
+        },
+        {
+          "feature": "pct_tcp",
+          "weight": -0.89
+        },
+        {
+          "feature": "bytes_per_session",
+          "weight": -0.517
+        },
+        {
+          "feature": "pct_rst_client",
+          "weight": -0.234
+        },
+        {
+          "feature": "pct_aged",
+          "weight": 0.234
+        }
+      ],
+      "outbound_anomaly": [
+        {
+          "feature": "bytes_per_session",
+          "weight": 1.699
+        },
+        {
+          "feature": "sensitive_ratio",
+          "weight": -1.048
+        },
+        {
+          "feature": "completed",
+          "weight": -0.502
+        },
+        {
+          "feature": "pct_udp",
+          "weight": 0.367
+        },
+        {
+          "feature": "pct_tcp",
+          "weight": -0.367
+        }
+      ],
+      "port_scan": [
+        {
+          "feature": "uniq_dports",
+          "weight": 0.771
+        },
+        {
+          "feature": "fast_ports_60s",
+          "weight": 0.638
+        },
+        {
+          "feature": "sensitive_ratio",
+          "weight": -0.628
+        },
+        {
+          "feature": "port_entropy",
+          "weight": 0.503
+        },
+        {
+          "feature": "inbound",
+          "weight": 0.24
+        }
+      ]
+    }
+  },
+  "markov_next_stage": {
+    "accuracy": 1.0,
+    "samples": 117,
+    "transitions": {
+      "recon": {
+        "recon": 3
+      },
+      "brute_force": {
+        "brute_force": 39
+      },
+      "web": {
+        "web": 57
+      },
+      "other": {
+        "other": 18
+      }
+    }
+  },
+  "top_weights": [
+    {
+      "feature": "sessions",
+      "weight": 1.353
+    },
+    {
+      "feature": "completed",
+      "weight": 1.256
+    },
+    {
+      "feature": "iat_mean",
+      "weight": -1.152
+    },
+    {
+      "feature": "pct_aged",
+      "weight": -0.937
+    },
+    {
+      "feature": "pct_rst_client",
+      "weight": 0.937
+    },
+    {
+      "feature": "max_rate_60s",
+      "weight": 0.861
+    },
+    {
+      "feature": "inbound",
+      "weight": 0.838
+    },
+    {
+      "feature": "iat_cv",
+      "weight": -0.651
+    },
+    {
+      "feature": "dur_mean",
+      "weight": 0.543
+    },
+    {
+      "feature": "duration_min",
+      "weight": 0.466
+    }
+  ],
+  "coefficients": [
+    {
+      "feature": "sessions",
+      "weight": 1.353,
+      "mean": 2.1541,
+      "std": 1.4913
+    },
+    {
+      "feature": "inbound",
+      "weight": 0.838,
+      "mean": 41.5333,
+      "std": 98.6487
+    },
+    {
+      "feature": "bytes_per_session",
+      "weight": 0.219,
+      "mean": 9.1816,
+      "std": 1.9159
+    },
+    {
+      "feature": "uniq_dports",
+      "weight": 0.329,
+      "mean": 12.8,
+      "std": 60.6683
+    },
+    {
+      "feature": "uniq_dst",
+      "weight": 0.0,
+      "mean": 1.0,
+      "std": 1.0
+    },
+    {
+      "feature": "port_entropy",
+      "weight": 0.157,
+      "mean": 0.8963,
+      "std": 1.4865
+    },
+    {
+      "feature": "fast_ports_60s",
+      "weight": 0.424,
+      "mean": 1.8,
+      "std": 3.6709
+    },
+    {
+      "feature": "max_rate_60s",
+      "weight": 0.861,
+      "mean": 0.917,
+      "std": 0.5509
+    },
+    {
+      "feature": "iat_mean",
+      "weight": -1.152,
+      "mean": 6.4784,
+      "std": 1.8964
+    },
+    {
+      "feature": "iat_cv",
+      "weight": -0.651,
+      "mean": 0.4114,
+      "std": 0.3372
+    },
+    {
+      "feature": "dur_mean",
+      "weight": 0.543,
+      "mean": 2.4065,
+      "std": 0.6971
+    },
+    {
+      "feature": "dur_max",
+      "weight": -0.021,
+      "mean": 2.6543,
+      "std": 0.724
+    },
+    {
+      "feature": "pct_allow",
+      "weight": 0.0,
+      "mean": 100.0,
+      "std": 1.0
+    },
+    {
+      "feature": "pct_rst_client",
+      "weight": 0.937,
+      "mean": 16.6667,
+      "std": 37.9049
+    },
+    {
+      "feature": "pct_fin",
+      "weight": 0.0,
+      "mean": 0.0,
+      "std": 1.0
+    },
+    {
+      "feature": "pct_aged",
+      "weight": -0.937,
+      "mean": 83.3333,
+      "std": 37.9049
+    },
+    {
+      "feature": "pct_tcp",
+      "weight": -0.432,
+      "mean": 95.4167,
+      "std": 19.2766
+    },
+    {
+      "feature": "pct_udp",
+      "weight": 0.432,
+      "mean": 4.5833,
+      "std": 19.2766
+    },
+    {
+      "feature": "sensitive_ratio",
+      "weight": -0.432,
+      "mean": 95.4167,
+      "std": 19.2766
+    },
+    {
+      "feature": "duration_min",
+      "weight": 0.466,
+      "mean": 4.0138,
+      "std": 0.6165
+    },
+    {
+      "feature": "completed",
+      "weight": 1.256,
+      "mean": 2.9667,
+      "std": 3.2535
+    }
+  ],
+  "intercept": -2.8488,
+  "probability_histogram": {
+    "bins": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "attack": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3
+    ],
+    "background": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "scatter": [
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.0,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.0,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.001
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.0,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.002
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.0,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.0,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.003
+    },
+    {
+      "x": 1.386,
+      "y": 0.92,
+      "label": "background",
+      "p": 0.004
+    },
+    {
+      "x": 2.565,
+      "y": 0.0,
+      "label": "beacon",
+      "p": 0.773
+    },
+    {
+      "x": 2.197,
+      "y": 0.95,
+      "label": "outbound_anomaly",
+      "p": 0.894
+    },
+    {
+      "x": 4.394,
+      "y": 0.0,
+      "label": "flood",
+      "p": 0.967
+    },
+    {
+      "x": 2.944,
+      "y": 0.0,
+      "label": "beacon",
+      "p": 0.994
+    },
+    {
+      "x": 4.796,
+      "y": 2.0,
+      "label": "beacon",
+      "p": 0.998
+    },
+    {
+      "x": 5.994,
+      "y": 8.3,
+      "label": "port_scan",
+      "p": 1.0
+    },
+    {
+      "x": 5.707,
+      "y": 0.0,
+      "label": "credential_attack",
+      "p": 1.0
+    },
+    {
+      "x": 5.525,
+      "y": 0.0,
+      "label": "credential_attack",
+      "p": 1.0
+    }
+  ],
+  "scatter_axes": {
+    "x": "log1p(sessions)",
+    "y": "port_entropy"
+  },
+  "caveat": "Labels are heuristic (weak supervision) across 30 sources. Classes are imbalanced (background dominates) and activity is concentrated in a few bursts, so class metrics are indicative, not production-grade."
+}

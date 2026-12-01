@@ -1,0 +1,6333 @@
+{
+ "meta": {
+  "source": "demo/sample-pan.csv",
+  "sessions": 1254,
+  "sources": 30,
+  "start": "2026-11-13 14:00:00",
+  "end": "2026-11-13 16:08:10",
+  "bin_sec": 300,
+  "timeline": [
+   [
+    "2026-11-13 14:00",
+    36
+   ],
+   [
+    "2026-11-13 14:01",
+    36
+   ],
+   [
+    "2026-11-13 14:02",
+    38
+   ],
+   [
+    "2026-11-13 14:03",
+    37
+   ],
+   [
+    "2026-11-13 14:04",
+    37
+   ],
+   [
+    "2026-11-13 14:05",
+    38
+   ],
+   [
+    "2026-11-13 14:06",
+    36
+   ],
+   [
+    "2026-11-13 14:07",
+    37
+   ],
+   [
+    "2026-11-13 14:08",
+    38
+   ],
+   [
+    "2026-11-13 14:09",
+    38
+   ],
+   [
+    "2026-11-13 14:10",
+    37
+   ],
+   [
+    "2026-11-13 14:11",
+    35
+   ],
+   [
+    "2026-11-13 14:12",
+    38
+   ],
+   [
+    "2026-11-13 14:13",
+    36
+   ],
+   [
+    "2026-11-13 14:14",
+    30
+   ],
+   [
+    "2026-11-13 14:15",
+    27
+   ],
+   [
+    "2026-11-13 14:16",
+    27
+   ],
+   [
+    "2026-11-13 14:17",
+    30
+   ],
+   [
+    "2026-11-13 14:18",
+    27
+   ],
+   [
+    "2026-11-13 14:19",
+    29
+   ],
+   [
+    "2026-11-13 14:20",
+    9
+   ],
+   [
+    "2026-11-13 14:21",
+    11
+   ],
+   [
+    "2026-11-13 14:22",
+    9
+   ],
+   [
+    "2026-11-13 14:23",
+    7
+   ],
+   [
+    "2026-11-13 14:24",
+    8
+   ],
+   [
+    "2026-11-13 14:25",
+    9
+   ],
+   [
+    "2026-11-13 14:26",
+    8
+   ],
+   [
+    "2026-11-13 14:27",
+    9
+   ],
+   [
+    "2026-11-13 14:28",
+    7
+   ],
+   [
+    "2026-11-13 14:29",
+    10
+   ],
+   [
+    "2026-11-13 14:30",
+    8
+   ],
+   [
+    "2026-11-13 14:31",
+    10
+   ],
+   [
+    "2026-11-13 14:32",
+    10
+   ],
+   [
+    "2026-11-13 14:33",
+    7
+   ],
+   [
+    "2026-11-13 14:34",
+    8
+   ],
+   [
+    "2026-11-13 14:35",
+    8
+   ],
+   [
+    "2026-11-13 14:36",
+    7
+   ],
+   [
+    "2026-11-13 14:37",
+    9
+   ],
+   [
+    "2026-11-13 14:38",
+    9
+   ],
+   [
+    "2026-11-13 14:39",
+    11
+   ],
+   [
+    "2026-11-13 14:40",
+    6
+   ],
+   [
+    "2026-11-13 14:41",
+    5
+   ],
+   [
+    "2026-11-13 14:42",
+    8
+   ],
+   [
+    "2026-11-13 14:43",
+    6
+   ],
+   [
+    "2026-11-13 14:44",
+    7
+   ],
+   [
+    "2026-11-13 14:45",
+    5
+   ],
+   [
+    "2026-11-13 14:46",
+    6
+   ],
+   [
+    "2026-11-13 14:47",
+    6
+   ],
+   [
+    "2026-11-13 14:48",
+    5
+   ],
+   [
+    "2026-11-13 14:49",
+    6
+   ],
+   [
+    "2026-11-13 14:50",
+    7
+   ],
+   [
+    "2026-11-13 14:51",
+    6
+   ],
+   [
+    "2026-11-13 14:52",
+    7
+   ],
+   [
+    "2026-11-13 14:53",
+    5
+   ],
+   [
+    "2026-11-13 14:54",
+    7
+   ],
+   [
+    "2026-11-13 14:55",
+    7
+   ],
+   [
+    "2026-11-13 14:56",
+    7
+   ],
+   [
+    "2026-11-13 14:57",
+    6
+   ],
+   [
+    "2026-11-13 14:58",
+    5
+   ],
+   [
+    "2026-11-13 14:59",
+    6
+   ],
+   [
+    "2026-11-13 15:00",
+    6
+   ],
+   [
+    "2026-11-13 15:01",
+    5
+   ],
+   [
+    "2026-11-13 15:02",
+    9
+   ],
+   [
+    "2026-11-13 15:03",
+    6
+   ],
+   [
+    "2026-11-13 15:04",
+    7
+   ],
+   [
+    "2026-11-13 15:05",
+    5
+   ],
+   [
+    "2026-11-13 15:06",
+    6
+   ],
+   [
+    "2026-11-13 15:07",
+    6
+   ],
+   [
+    "2026-11-13 15:08",
+    6
+   ],
+   [
+    "2026-11-13 15:09",
+    6
+   ],
+   [
+    "2026-11-13 15:10",
+    6
+   ],
+   [
+    "2026-11-13 15:11",
+    5
+   ],
+   [
+    "2026-11-13 15:12",
+    6
+   ],
+   [
+    "2026-11-13 15:13",
+    5
+   ],
+   [
+    "2026-11-13 15:14",
+    7
+   ],
+   [
+    "2026-11-13 15:15",
+    5
+   ],
+   [
+    "2026-11-13 15:16",
+    6
+   ],
+   [
+    "2026-11-13 15:17",
+    7
+   ],
+   [
+    "2026-11-13 15:18",
+    5
+   ],
+   [
+    "2026-11-13 15:19",
+    6
+   ],
+   [
+    "2026-11-13 15:20",
+    7
+   ],
+   [
+    "2026-11-13 15:21",
+    5
+   ],
+   [
+    "2026-11-13 15:22",
+    6
+   ],
+   [
+    "2026-11-13 15:23",
+    6
+   ],
+   [
+    "2026-11-13 15:24",
+    8
+   ],
+   [
+    "2026-11-13 15:25",
+    6
+   ],
+   [
+    "2026-11-13 15:26",
+    6
+   ],
+   [
+    "2026-11-13 15:27",
+    7
+   ],
+   [
+    "2026-11-13 15:28",
+    5
+   ],
+   [
+    "2026-11-13 15:29",
+    7
+   ],
+   [
+    "2026-11-13 15:30",
+    7
+   ],
+   [
+    "2026-11-13 15:31",
+    5
+   ],
+   [
+    "2026-11-13 15:32",
+    7
+   ],
+   [
+    "2026-11-13 15:33",
+    7
+   ],
+   [
+    "2026-11-13 15:34",
+    6
+   ],
+   [
+    "2026-11-13 15:35",
+    5
+   ],
+   [
+    "2026-11-13 15:36",
+    5
+   ],
+   [
+    "2026-11-13 15:37",
+    6
+   ],
+   [
+    "2026-11-13 15:38",
+    6
+   ],
+   [
+    "2026-11-13 15:39",
+    7
+   ],
+   [
+    "2026-11-13 15:40",
+    3
+   ],
+   [
+    "2026-11-13 15:41",
+    2
+   ],
+   [
+    "2026-11-13 15:42",
+    5
+   ],
+   [
+    "2026-11-13 15:43",
+    3
+   ],
+   [
+    "2026-11-13 15:44",
+    2
+   ],
+   [
+    "2026-11-13 15:47",
+    1
+   ],
+   [
+    "2026-11-13 15:48",
+    1
+   ],
+   [
+    "2026-11-13 15:50",
+    1
+   ],
+   [
+    "2026-11-13 15:54",
+    1
+   ],
+   [
+    "2026-11-13 15:56",
+    1
+   ],
+   [
+    "2026-11-13 16:01",
+    2
+   ],
+   [
+    "2026-11-13 16:05",
+    1
+   ],
+   [
+    "2026-11-13 16:07",
+    2
+   ],
+   [
+    "2026-11-13 16:08",
+    1
+   ]
+  ]
+ },
+ "cases": [
+  {
+   "src": "203.0.113.45",
+   "country": "Bulgaria",
+   "risk": 52.0,
+   "chain": [
+    {
+     "stage": "recon",
+     "first": "2026-11-13 14:00:00",
+     "n": 331
+    },
+    {
+     "stage": "credential_attack",
+     "first": "2026-11-13 14:16:33",
+     "n": 1
+    },
+    {
+     "stage": "recon",
+     "first": "2026-11-13 14:16:36",
+     "n": 49
+    },
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:19:03",
+     "n": 1
+    },
+    {
+     "stage": "recon",
+     "first": "2026-11-13 14:19:06",
+     "n": 18
+    }
+   ],
+   "sessions": 400,
+   "bytes": 72000,
+   "first": "14:00:00",
+   "last": "14:19:57",
+   "span_s": 1197,
+   "verdict": "incomplete protocol crawler (automated)",
+   "confidence": "high",
+   "automation_score": 75,
+   "evidence": [
+    "334 distinct destination ports, 100.0% identified as incomplete",
+    "no single target port dominates (top port 493 at 0.8%)",
+    "~20.1 sessions/min, median gap 3.0 s",
+    "small fixed-size probes, no completed application session"
+   ],
+   "features": {
+    "sessions": 400,
+    "first": "14:00:00",
+    "last": "14:19:57",
+    "span_s": 1197,
+    "active_minutes": 20,
+    "peak_minute": [
+     "14:00",
+     20
+    ],
+    "peak_sec": 1,
+    "iat_mean": 3.0,
+    "iat_median": 3,
+    "iat_cv": 0.0,
+    "uniq_ports": 334,
+    "top_port": "493",
+    "top_share": 0.8,
+    "app": "incomplete",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "incomplete",
+      400
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "tcp-rst-from-client",
+      400
+     ]
+    ],
+    "bytes": 72000,
+    "bytes_mean": 180.0,
+    "zero_pct": 0.0,
+    "dur_mean": 1.0,
+    "dur_max": 1,
+    "sequential": 0.01,
+    "phases_n": 1,
+    "phases": [
+     {
+      "start": "14:00:00",
+      "end": "14:19:57",
+      "seconds": 1197,
+      "sessions": 400,
+      "rate": 0.33,
+      "ports": [
+       "493",
+       "150",
+       "310",
+       "409"
+      ],
+      "apps": [
+       "incomplete"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 72000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:00",
+      "dport": "664",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:03",
+      "dport": "809",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:06",
+      "dport": "99",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:09",
+      "dport": "193",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:12",
+      "dport": "119",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:15",
+      "dport": "440",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:18",
+      "dport": "177",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:21",
+      "dport": "857",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:24",
+      "dport": "493",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:27",
+      "dport": "870",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:19:45",
+      "dport": "937",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:19:48",
+      "dport": "81",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:19:51",
+      "dport": "258",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:19:54",
+      "dport": "77",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:19:57",
+      "dport": "623",
+      "app": "incomplete",
+      "bytes": 180,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     }
+    ]
+   },
+   "label": "port_scan",
+   "flags": [
+    "fast_scan",
+    "wide_sweep"
+   ]
+  },
+  {
+   "src": "203.0.113.10",
+   "country": "Sri Lanka",
+   "risk": 34.1,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:02:00",
+     "n": 18
+    }
+   ],
+   "sessions": 18,
+   "bytes": 7866000,
+   "first": "14:02:00",
+   "last": "15:44:00",
+   "span_s": 6120,
+   "verdict": "interactive TLS/console session (human-like \u2014 verify owner)",
+   "confidence": "medium",
+   "automation_score": 5,
+   "evidence": [
+    "18 TLS sessions, 7.9 MB over 1.7 h",
+    "median gap 360 s, 18 quiet/navigation phases",
+    "long sessions (mean 60 s, max 60 s) with graceful FINs",
+    "only 1 destination port(s), dominated by 64297 (100.0%)"
+   ],
+   "features": {
+    "sessions": 18,
+    "first": "14:02:00",
+    "last": "15:44:00",
+    "span_s": 6120,
+    "active_minutes": 18,
+    "peak_minute": [
+     "14:02",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 360.0,
+    "iat_median": 360,
+    "iat_cv": 0.0,
+    "uniq_ports": 1,
+    "top_port": "64297",
+    "top_share": 100.0,
+    "app": "ssl",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "ssl",
+      18
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      18
+     ]
+    ],
+    "bytes": 7866000,
+    "bytes_mean": 437000.0,
+    "zero_pct": 0.0,
+    "dur_mean": 60.0,
+    "dur_max": 60,
+    "sequential": 0.0,
+    "phases_n": 18,
+    "phases": [
+     {
+      "start": "14:02:00",
+      "end": "14:02:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 420000
+     },
+     {
+      "start": "14:08:00",
+      "end": "14:08:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 422000
+     },
+     {
+      "start": "14:14:00",
+      "end": "14:14:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 424000
+     },
+     {
+      "start": "14:20:00",
+      "end": "14:20:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 426000
+     },
+     {
+      "start": "14:26:00",
+      "end": "14:26:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 428000
+     },
+     {
+      "start": "14:32:00",
+      "end": "14:32:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 430000
+     },
+     {
+      "start": "14:38:00",
+      "end": "14:38:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 432000
+     },
+     {
+      "start": "14:44:00",
+      "end": "14:44:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "64297"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 434000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:02:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 420000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:08:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 422000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:14:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 424000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:20:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 426000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:26:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 428000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:32:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 430000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:38:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 432000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:44:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 434000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:50:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 436000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:56:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 438000,
+      "elapsed": 60,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:20:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 446000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:26:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 448000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:32:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 450000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:38:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 452000,
+      "elapsed": 60,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:44:00",
+      "dport": "64297",
+      "app": "ssl",
+      "bytes": 454000,
+      "elapsed": 60,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "beacon",
+   "flags": [
+    "probe",
+    "web_console",
+    "beacon"
+   ]
+  },
+  {
+   "src": "203.0.113.99",
+   "country": "India",
+   "risk": 30.4,
+   "chain": [
+    {
+     "stage": "other",
+     "first": "2026-11-13 14:00:10",
+     "n": 80
+    }
+   ],
+   "sessions": 80,
+   "bytes": 72000,
+   "first": "14:00:10",
+   "last": "14:39:40",
+   "span_s": 2370,
+   "verdict": "SIP registration/scanner bot (low-rate; heuristic label 'flood')",
+   "confidence": "high",
+   "automation_score": 35,
+   "evidence": [
+    "80 sessions on 5060/udp (100.0% of source traffic)",
+    "effective rate 2.0/min, peak 1 sessions/s, mean 900 B per session",
+    "median gap 30.00 s, CV 0.0"
+   ],
+   "features": {
+    "sessions": 80,
+    "first": "14:00:10",
+    "last": "14:39:40",
+    "span_s": 2370,
+    "active_minutes": 40,
+    "peak_minute": [
+     "14:00",
+     2
+    ],
+    "peak_sec": 1,
+    "iat_mean": 30.0,
+    "iat_median": 30,
+    "iat_cv": 0.0,
+    "uniq_ports": 1,
+    "top_port": "5060",
+    "top_share": 100.0,
+    "app": "sip",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "sip",
+      80
+     ]
+    ],
+    "proto": "udp",
+    "ends": [
+     [
+      "aged-out",
+      80
+     ]
+    ],
+    "bytes": 72000,
+    "bytes_mean": 900.0,
+    "zero_pct": 0.0,
+    "dur_mean": 2.0,
+    "dur_max": 2,
+    "sequential": 0.0,
+    "phases_n": 1,
+    "phases": [
+     {
+      "start": "14:00:10",
+      "end": "14:39:40",
+      "seconds": 2370,
+      "sessions": 80,
+      "rate": 0.03,
+      "ports": [
+       "5060"
+      ],
+      "apps": [
+       "sip"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 72000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:00:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:01:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:01:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:02:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:02:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:03:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:03:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:04:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:04:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:37:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:38:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:38:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:10",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:40",
+      "dport": "5060",
+      "app": "sip",
+      "bytes": 900,
+      "elapsed": 2,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "flood",
+   "flags": [
+    "service_flood",
+    "beacon"
+   ]
+  },
+  {
+   "src": "10.0.0.10",
+   "country": "United States",
+   "risk": 20.0,
+   "chain": [
+    {
+     "stage": "other",
+     "first": "2026-11-13 14:01:00",
+     "n": 1
+    },
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:05:00",
+     "n": 2
+    },
+    {
+     "stage": "other",
+     "first": "2026-11-13 14:13:00",
+     "n": 1
+    },
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:17:00",
+     "n": 2
+    },
+    {
+     "stage": "other",
+     "first": "2026-11-13 14:25:00",
+     "n": 1
+    },
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:29:00",
+     "n": 1
+    }
+   ],
+   "sessions": 8,
+   "bytes": 62800000,
+   "first": "14:01:00",
+   "last": "14:29:00",
+   "span_s": 1680,
+   "verdict": "internal outbound flow (C2/exfil vs update \u2014 verify)",
+   "confidence": "medium",
+   "automation_score": 50,
+   "evidence": [
+    "8 outbound sessions, 62.8 MB over 0.5 h",
+    "top destination port 443 (62.5% of this source), app `ssl`",
+    "peak 1 sessions/s, median gap 240.0 s, CV 0.0",
+    "fixed-interval side flows were flagged as beacons by the research stage"
+   ],
+   "features": {
+    "sessions": 8,
+    "first": "14:01:00",
+    "last": "14:29:00",
+    "span_s": 1680,
+    "active_minutes": 8,
+    "peak_minute": [
+     "14:01",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 240.0,
+    "iat_median": 240,
+    "iat_cv": 0.0,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 62.5,
+    "app": "ssl",
+    "app_share": 62.5,
+    "apps": [
+     [
+      "ssl",
+      5
+     ],
+     [
+      "dns",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      8
+     ]
+    ],
+    "bytes": 62800000,
+    "bytes_mean": 7850000.0,
+    "zero_pct": 0.0,
+    "dur_mean": 30.0,
+    "dur_max": 30,
+    "sequential": 0.0,
+    "phases_n": 8,
+    "phases": [
+     {
+      "start": "14:01:00",
+      "end": "14:01:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "53"
+      ],
+      "apps": [
+       "dns"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7500000
+     },
+     {
+      "start": "14:05:00",
+      "end": "14:05:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7600000
+     },
+     {
+      "start": "14:09:00",
+      "end": "14:09:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7700000
+     },
+     {
+      "start": "14:13:00",
+      "end": "14:13:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "53"
+      ],
+      "apps": [
+       "dns"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7800000
+     },
+     {
+      "start": "14:17:00",
+      "end": "14:17:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7900000
+     },
+     {
+      "start": "14:21:00",
+      "end": "14:21:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8000000
+     },
+     {
+      "start": "14:25:00",
+      "end": "14:25:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "53"
+      ],
+      "apps": [
+       "dns"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8100000
+     },
+     {
+      "start": "14:29:00",
+      "end": "14:29:00",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8200000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:01:00",
+      "dport": "53",
+      "app": "dns",
+      "bytes": 7500000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:05:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 7600000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:09:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 7700000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:13:00",
+      "dport": "53",
+      "app": "dns",
+      "bytes": 7800000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:17:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 7900000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:21:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8000000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:25:00",
+      "dport": "53",
+      "app": "dns",
+      "bytes": 8100000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:29:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8200000,
+      "elapsed": 30,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:13:00",
+      "dport": "53",
+      "app": "dns",
+      "bytes": 7800000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:17:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 7900000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:21:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8000000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:25:00",
+      "dport": "53",
+      "app": "dns",
+      "bytes": 8100000,
+      "elapsed": 30,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:29:00",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8200000,
+      "elapsed": 30,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "outbound_anomaly",
+   "flags": [
+    "outbound_anomaly"
+   ]
+  },
+  {
+   "src": "198.51.100.23",
+   "country": "Netherlands",
+   "risk": 19.5,
+   "chain": [
+    {
+     "stage": "credential_attack",
+     "first": "2026-11-13 14:00:05",
+     "n": 300
+    }
+   ],
+   "sessions": 300,
+   "bytes": 124500,
+   "first": "14:00:05",
+   "last": "15:39:45",
+   "span_s": 5980,
+   "verdict": "RDP credential/exploit bot",
+   "confidence": "medium",
+   "automation_score": 65,
+   "evidence": [
+    "300 sessions all to 3389/RDP",
+    "median gap 20.0 s, CV 0.0, peak 1/s",
+    "mean payload 415 B, duration 16.0 s, no completed session"
+   ],
+   "features": {
+    "sessions": 300,
+    "first": "14:00:05",
+    "last": "15:39:45",
+    "span_s": 5980,
+    "active_minutes": 100,
+    "peak_minute": [
+     "14:00",
+     3
+    ],
+    "peak_sec": 1,
+    "iat_mean": 20.0,
+    "iat_median": 20,
+    "iat_cv": 0.0,
+    "uniq_ports": 1,
+    "top_port": "3389",
+    "top_share": 100.0,
+    "app": "ms-rdp",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "ms-rdp",
+      300
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "tcp-rst-from-client",
+      300
+     ]
+    ],
+    "bytes": 124500,
+    "bytes_mean": 415.0,
+    "zero_pct": 0.0,
+    "dur_mean": 16.0,
+    "dur_max": 16,
+    "sequential": 0.0,
+    "phases_n": 1,
+    "phases": [
+     {
+      "start": "14:00:05",
+      "end": "15:39:45",
+      "seconds": 5980,
+      "sessions": 300,
+      "rate": 0.05,
+      "ports": [
+       "3389"
+      ],
+      "apps": [
+       "ms-rdp"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 124500
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:05",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:25",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:45",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:05",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:25",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:45",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:05",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:25",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:45",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:03:05",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:38:25",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:38:45",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:39:05",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:39:25",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:39:45",
+      "dport": "3389",
+      "app": "ms-rdp",
+      "bytes": 415,
+      "elapsed": 16,
+      "end": "tcp-rst-from-client"
+     }
+    ]
+   },
+   "label": "credential_attack",
+   "flags": [
+    "credential_attack",
+    "beacon"
+   ]
+  },
+  {
+   "src": "192.0.2.77",
+   "country": "Russia",
+   "risk": 18.2,
+   "chain": [
+    {
+     "stage": "credential_attack",
+     "first": "2026-11-13 14:00:20",
+     "n": 250
+    }
+   ],
+   "sessions": 250,
+   "bytes": 150000,
+   "first": "14:00:20",
+   "last": "15:44:05",
+   "span_s": 6225,
+   "verdict": "SMB credential/exploit bot",
+   "confidence": "medium",
+   "automation_score": 65,
+   "evidence": [
+    "250 sessions all to 445/SMB",
+    "median gap 25.0 s, CV 0.0, peak 1/s",
+    "mean payload 600 B, duration 12.0 s, no completed session"
+   ],
+   "features": {
+    "sessions": 250,
+    "first": "14:00:20",
+    "last": "15:44:05",
+    "span_s": 6225,
+    "active_minutes": 105,
+    "peak_minute": [
+     "14:02",
+     3
+    ],
+    "peak_sec": 1,
+    "iat_mean": 25.0,
+    "iat_median": 25,
+    "iat_cv": 0.0,
+    "uniq_ports": 1,
+    "top_port": "445",
+    "top_share": 100.0,
+    "app": "ms-ds-smb-base",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "ms-ds-smb-base",
+      250
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "tcp-rst-from-client",
+      250
+     ]
+    ],
+    "bytes": 150000,
+    "bytes_mean": 600.0,
+    "zero_pct": 0.0,
+    "dur_mean": 12.0,
+    "dur_max": 12,
+    "sequential": 0.0,
+    "phases_n": 1,
+    "phases": [
+     {
+      "start": "14:00:20",
+      "end": "15:44:05",
+      "seconds": 6225,
+      "sessions": 250,
+      "rate": 0.04,
+      "ports": [
+       "445"
+      ],
+      "apps": [
+       "ms-ds-smb-base"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 150000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:20",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:45",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:10",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:35",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:00",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:25",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:02:50",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:03:15",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:03:40",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:04:05",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:42:25",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:42:50",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:43:15",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:43:40",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:44:05",
+      "dport": "445",
+      "app": "ms-ds-smb-base",
+      "bytes": 600,
+      "elapsed": 12,
+      "end": "tcp-rst-from-client"
+     }
+    ]
+   },
+   "label": "credential_attack",
+   "flags": [
+    "credential_attack",
+    "beacon"
+   ]
+  },
+  {
+   "src": "198.51.100.5",
+   "country": "Germany",
+   "risk": 12.6,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:00:08",
+     "n": 120
+    }
+   ],
+   "sessions": 120,
+   "bytes": 144000,
+   "first": "14:00:08",
+   "last": "14:14:01",
+   "span_s": 833,
+   "verdict": "scheduled beacon / bot check-in",
+   "confidence": "high",
+   "automation_score": 70,
+   "evidence": [
+    "120 sessions at median 7 s (CV 0.0)",
+    "fixed cadence over 0.2 h",
+    "port 80 (unknown)"
+   ],
+   "features": {
+    "sessions": 120,
+    "first": "14:00:08",
+    "last": "14:14:01",
+    "span_s": 833,
+    "active_minutes": 15,
+    "peak_minute": [
+     "14:02",
+     9
+    ],
+    "peak_sec": 1,
+    "iat_mean": 7.0,
+    "iat_median": 7,
+    "iat_cv": 0.0,
+    "uniq_ports": 4,
+    "top_port": "80",
+    "top_share": 25.0,
+    "app": "web-browsing",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "web-browsing",
+      120
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "tcp-rst-from-client",
+      120
+     ]
+    ],
+    "bytes": 144000,
+    "bytes_mean": 1200.0,
+    "zero_pct": 0.0,
+    "dur_mean": 1.0,
+    "dur_max": 1,
+    "sequential": 0.0,
+    "phases_n": 1,
+    "phases": [
+     {
+      "start": "14:00:08",
+      "end": "14:14:01",
+      "seconds": 833,
+      "sessions": 120,
+      "rate": 0.14,
+      "ports": [
+       "80",
+       "443",
+       "8080",
+       "8443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 144000
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:08",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:15",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:22",
+      "dport": "8080",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:29",
+      "dport": "8443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:36",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:43",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:50",
+      "dport": "8080",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:00:57",
+      "dport": "8443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:04",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:01:11",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:13:33",
+      "dport": "8443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:13:40",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:13:47",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:13:54",
+      "dport": "8080",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:14:01",
+      "dport": "8443",
+      "app": "web-browsing",
+      "bytes": 1200,
+      "elapsed": 1,
+      "end": "tcp-rst-from-client"
+     }
+    ]
+   },
+   "label": "beacon",
+   "flags": [
+    "beacon"
+   ]
+  },
+  {
+   "src": "198.51.100.88",
+   "country": "United States",
+   "risk": 12.1,
+   "chain": [
+    {
+     "stage": "credential_attack",
+     "first": "2026-11-13 14:00:30",
+     "n": 12
+    }
+   ],
+   "sessions": 12,
+   "bytes": 38400,
+   "first": "14:00:30",
+   "last": "15:50:30",
+   "span_s": 6600,
+   "verdict": "scheduled beacon / bot check-in",
+   "confidence": "high",
+   "automation_score": 70,
+   "evidence": [
+    "12 sessions at median 600 s (CV 0.0)",
+    "fixed cadence over 1.8 h",
+    "port 5900 (VNC)"
+   ],
+   "features": {
+    "sessions": 12,
+    "first": "14:00:30",
+    "last": "15:50:30",
+    "span_s": 6600,
+    "active_minutes": 12,
+    "peak_minute": [
+     "14:00",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 600.0,
+    "iat_median": 600,
+    "iat_cv": 0.0,
+    "uniq_ports": 1,
+    "top_port": "5900",
+    "top_share": 100.0,
+    "app": "vnc",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "vnc",
+      12
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "tcp-rst-from-client",
+      12
+     ]
+    ],
+    "bytes": 38400,
+    "bytes_mean": 3200.0,
+    "zero_pct": 0.0,
+    "dur_mean": 25.0,
+    "dur_max": 25,
+    "sequential": 0.0,
+    "phases_n": 12,
+    "phases": [
+     {
+      "start": "14:00:30",
+      "end": "14:00:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "14:10:30",
+      "end": "14:10:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "14:20:30",
+      "end": "14:20:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "14:30:30",
+      "end": "14:30:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "14:40:30",
+      "end": "14:40:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "14:50:30",
+      "end": "14:50:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "15:00:30",
+      "end": "15:00:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     },
+     {
+      "start": "15:10:30",
+      "end": "15:10:30",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "5900"
+      ],
+      "apps": [
+       "vnc"
+      ],
+      "ends": [
+       "tcp-rst-from-client"
+      ],
+      "bytes": 3200
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:00:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:10:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:20:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:30:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:40:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "14:50:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:00:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:10:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:20:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:30:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:10:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:20:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:30:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:40:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     },
+     {
+      "t": "15:50:30",
+      "dport": "5900",
+      "app": "vnc",
+      "bytes": 3200,
+      "elapsed": 25,
+      "end": "tcp-rst-from-client"
+     }
+    ]
+   },
+   "label": "beacon",
+   "flags": [
+    "beacon"
+   ]
+  },
+  {
+   "src": "192.0.2.32",
+   "country": "Chile",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:03:42",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 28230,
+   "first": "14:03:42",
+   "last": "14:25:37",
+   "span_s": 1315,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 657.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:03:42",
+    "last": "14:25:37",
+    "span_s": 1315,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:03",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 657.5,
+    "iat_median": 657.5,
+    "iat_cv": 0.658,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "ssl",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 28230,
+    "bytes_mean": 9410.0,
+    "zero_pct": 0.0,
+    "dur_mean": 12.3,
+    "dur_max": 15,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:03:42",
+      "end": "14:03:42",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 3159
+     },
+     {
+      "start": "14:21:52",
+      "end": "14:21:52",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 18188
+     },
+     {
+      "start": "14:25:37",
+      "end": "14:25:37",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 6883
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:03:42",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 3159,
+      "elapsed": 10,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:21:52",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 18188,
+      "elapsed": 12,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:25:37",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 6883,
+      "elapsed": 15,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:03:42",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 3159,
+      "elapsed": 10,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:21:52",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 18188,
+      "elapsed": 12,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:25:37",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 6883,
+      "elapsed": 15,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.41",
+   "country": "Morocco",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:04:17",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 40018,
+   "first": "14:04:17",
+   "last": "15:33:49",
+   "span_s": 5372,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 1 ports, median gap 2686.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:04:17",
+    "last": "15:33:49",
+    "span_s": 5372,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:04",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2686.0,
+    "iat_median": 2686.0,
+    "iat_cv": 0.383,
+    "uniq_ports": 1,
+    "top_port": "80",
+    "top_share": 100.0,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 40018,
+    "bytes_mean": 13339.3,
+    "zero_pct": 0.0,
+    "dur_mean": 9.7,
+    "dur_max": 18,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:04:17",
+      "end": "14:04:17",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 24837
+     },
+     {
+      "start": "14:31:54",
+      "end": "14:31:54",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 4776
+     },
+     {
+      "start": "15:33:49",
+      "end": "15:33:49",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10405
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:04:17",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 24837,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:31:54",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 4776,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:33:49",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 10405,
+      "elapsed": 18,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:04:17",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 24837,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:31:54",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 4776,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:33:49",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 10405,
+      "elapsed": 18,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.25",
+   "country": "Australia",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:05:09",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 34180,
+   "first": "14:05:09",
+   "last": "15:42:54",
+   "span_s": 5865,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 2932.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:05:09",
+    "last": "15:42:54",
+    "span_s": 5865,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:05",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2932.5,
+    "iat_median": 2932.5,
+    "iat_cv": 0.547,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 34180,
+    "bytes_mean": 11393.3,
+    "zero_pct": 0.0,
+    "dur_mean": 6.7,
+    "dur_max": 10,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:05:09",
+      "end": "14:05:09",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 980
+     },
+     {
+      "start": "14:27:17",
+      "end": "14:27:17",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 16001
+     },
+     {
+      "start": "15:42:54",
+      "end": "15:42:54",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 17199
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:05:09",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 980,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:27:17",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16001,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:42:54",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 17199,
+      "elapsed": 10,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:05:09",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 980,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:27:17",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16001,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:42:54",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 17199,
+      "elapsed": 10,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.22",
+   "country": "Brazil",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:06:23",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 40882,
+   "first": "14:06:23",
+   "last": "16:08:10",
+   "span_s": 7307,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 3653.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:06:23",
+    "last": "16:08:10",
+    "span_s": 7307,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:06",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 3653.5,
+    "iat_median": 3653.5,
+    "iat_cv": 0.967,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 40882,
+    "bytes_mean": 13627.3,
+    "zero_pct": 0.0,
+    "dur_mean": 12.3,
+    "dur_max": 18,
+    "sequential": 0.0,
+    "phases_n": 2,
+    "phases": [
+     {
+      "start": "14:06:23",
+      "end": "14:08:22",
+      "seconds": 119,
+      "sessions": 2,
+      "rate": 0.02,
+      "ports": [
+       "80",
+       "443"
+      ],
+      "apps": [
+       "web-browsing",
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 24979
+     },
+     {
+      "start": "16:08:10",
+      "end": "16:08:10",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 15903
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:06:23",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 9424,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:08:22",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 15555,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:08:10",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 15903,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:06:23",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 9424,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:08:22",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 15555,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:08:10",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 15903,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.39",
+   "country": "Romania",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:08:20",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 44651,
+   "first": "14:08:20",
+   "last": "16:07:36",
+   "span_s": 7156,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 3578.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:08:20",
+    "last": "16:07:36",
+    "span_s": 7156,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:08",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 3578.0,
+    "iat_median": 3578.0,
+    "iat_cv": 0.539,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 44651,
+    "bytes_mean": 14883.7,
+    "zero_pct": 0.0,
+    "dur_mean": 14.7,
+    "dur_max": 19,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:08:20",
+      "end": "14:08:20",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 19357
+     },
+     {
+      "start": "14:35:50",
+      "end": "14:35:50",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10697
+     },
+     {
+      "start": "16:07:36",
+      "end": "16:07:36",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 14597
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:08:20",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 19357,
+      "elapsed": 19,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:35:50",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 10697,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:07:36",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 14597,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:08:20",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 19357,
+      "elapsed": 19,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:35:50",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 10697,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:07:36",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 14597,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.37",
+   "country": "Indonesia",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:12:25",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 30463,
+   "first": "14:12:25",
+   "last": "15:24:12",
+   "span_s": 4307,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 2153.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:12:25",
+    "last": "15:24:12",
+    "span_s": 4307,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:12",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2153.5,
+    "iat_median": 2153.5,
+    "iat_cv": 0.71,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 30463,
+    "bytes_mean": 10154.3,
+    "zero_pct": 0.0,
+    "dur_mean": 13.0,
+    "dur_max": 19,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:12:25",
+      "end": "14:12:25",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 1003
+     },
+     {
+      "start": "14:22:50",
+      "end": "14:22:50",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 24480
+     },
+     {
+      "start": "15:24:12",
+      "end": "15:24:12",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 4980
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:12:25",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 1003,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:22:50",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 24480,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:24:12",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 4980,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:12:25",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 1003,
+      "elapsed": 2,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:22:50",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 24480,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:24:12",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 4980,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.30",
+   "country": "Sweden",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:17:51",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 40639,
+   "first": "14:17:51",
+   "last": "14:37:22",
+   "span_s": 1171,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 585.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:17:51",
+    "last": "14:37:22",
+    "span_s": 1171,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:17",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 585.5,
+    "iat_median": 585.5,
+    "iat_cv": 0.534,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "web-browsing",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 40639,
+    "bytes_mean": 13546.3,
+    "zero_pct": 0.0,
+    "dur_mean": 15.0,
+    "dur_max": 18,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:17:51",
+      "end": "14:17:51",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 21843
+     },
+     {
+      "start": "14:32:49",
+      "end": "14:32:49",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8351
+     },
+     {
+      "start": "14:37:22",
+      "end": "14:37:22",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10445
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:17:51",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21843,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:32:49",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 8351,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:37:22",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 10445,
+      "elapsed": 18,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:17:51",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21843,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:32:49",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 8351,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:37:22",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 10445,
+      "elapsed": 18,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.35",
+   "country": "Egypt",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:19:11",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 30049,
+   "first": "14:19:11",
+   "last": "15:24:51",
+   "span_s": 3940,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1970.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:19:11",
+    "last": "15:24:51",
+    "span_s": 3940,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:19",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1970.0,
+    "iat_median": 1970.0,
+    "iat_cv": 0.083,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 30049,
+    "bytes_mean": 10016.3,
+    "zero_pct": 0.0,
+    "dur_mean": 9.7,
+    "dur_max": 20,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:19:11",
+      "end": "14:19:11",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 1473
+     },
+     {
+      "start": "14:54:45",
+      "end": "14:54:45",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 11895
+     },
+     {
+      "start": "15:24:51",
+      "end": "15:24:51",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 16681
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:19:11",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 1473,
+      "elapsed": 20,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:54:45",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 11895,
+      "elapsed": 4,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:24:51",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16681,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:19:11",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 1473,
+      "elapsed": 20,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:54:45",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 11895,
+      "elapsed": 4,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:24:51",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16681,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.38",
+   "country": "Argentina",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:21:13",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 46392,
+   "first": "14:21:13",
+   "last": "16:01:38",
+   "span_s": 6025,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 1 ports, median gap 3012.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:21:13",
+    "last": "16:01:38",
+    "span_s": 6025,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:21",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 3012.5,
+    "iat_median": 3012.5,
+    "iat_cv": 0.488,
+    "uniq_ports": 1,
+    "top_port": "80",
+    "top_share": 100.0,
+    "app": "web-browsing",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "web-browsing",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 46392,
+    "bytes_mean": 15464.0,
+    "zero_pct": 0.0,
+    "dur_mean": 4.0,
+    "dur_max": 6,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:21:13",
+      "end": "14:21:13",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 21289
+     },
+     {
+      "start": "14:46:55",
+      "end": "14:46:55",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 4096
+     },
+     {
+      "start": "16:01:38",
+      "end": "16:01:38",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 21007
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:21:13",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21289,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:46:55",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 4096,
+      "elapsed": 1,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:01:38",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21007,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:21:13",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21289,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:46:55",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 4096,
+      "elapsed": 1,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:01:38",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 21007,
+      "elapsed": 5,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.31",
+   "country": "Kenya",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:21:42",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 28135,
+   "first": "14:21:42",
+   "last": "15:04:27",
+   "span_s": 2565,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1282.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:21:42",
+    "last": "15:04:27",
+    "span_s": 2565,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:21",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1282.5,
+    "iat_median": 1282.5,
+    "iat_cv": 0.917,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 28135,
+    "bytes_mean": 9378.3,
+    "zero_pct": 0.0,
+    "dur_mean": 12.7,
+    "dur_max": 16,
+    "sequential": 0.0,
+    "phases_n": 2,
+    "phases": [
+     {
+      "start": "14:21:42",
+      "end": "14:21:42",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10734
+     },
+     {
+      "start": "15:02:41",
+      "end": "15:04:27",
+      "seconds": 106,
+      "sessions": 2,
+      "rate": 0.02,
+      "ports": [
+       "443",
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 17401
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:21:42",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 10734,
+      "elapsed": 13,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:02:41",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 16513,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:04:27",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 888,
+      "elapsed": 9,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:21:42",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 10734,
+      "elapsed": 13,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:02:41",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 16513,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:04:27",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 888,
+      "elapsed": 9,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.33",
+   "country": "Spain",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:29:35",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 53496,
+   "first": "14:29:35",
+   "last": "15:16:12",
+   "span_s": 2797,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1398.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:29:35",
+    "last": "15:16:12",
+    "span_s": 2797,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:29",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1398.5,
+    "iat_median": 1398.5,
+    "iat_cv": 0.587,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 53496,
+    "bytes_mean": 17832.0,
+    "zero_pct": 0.0,
+    "dur_mean": 10.3,
+    "dur_max": 20,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:29:35",
+      "end": "14:29:35",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 14531
+     },
+     {
+      "start": "14:39:13",
+      "end": "14:39:13",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 20772
+     },
+     {
+      "start": "15:16:12",
+      "end": "15:16:12",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 18193
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:29:35",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 14531,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:13",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 20772,
+      "elapsed": 20,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:16:12",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 18193,
+      "elapsed": 3,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:29:35",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 14531,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:13",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 20772,
+      "elapsed": 20,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:16:12",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 18193,
+      "elapsed": 3,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.26",
+   "country": "South Africa",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:31:29",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 41375,
+   "first": "14:31:29",
+   "last": "15:47:54",
+   "span_s": 4585,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 2292.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:31:29",
+    "last": "15:47:54",
+    "span_s": 4585,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:31",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2292.5,
+    "iat_median": 2292.5,
+    "iat_cv": 0.179,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 41375,
+    "bytes_mean": 13791.7,
+    "zero_pct": 0.0,
+    "dur_mean": 8.0,
+    "dur_max": 14,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:31:29",
+      "end": "14:31:29",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 9313
+     },
+     {
+      "start": "15:02:50",
+      "end": "15:02:50",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8993
+     },
+     {
+      "start": "15:47:54",
+      "end": "15:47:54",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 23069
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:31:29",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 9313,
+      "elapsed": 4,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:02:50",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8993,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:47:54",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 23069,
+      "elapsed": 6,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:31:29",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 9313,
+      "elapsed": 4,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:02:50",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8993,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:47:54",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 23069,
+      "elapsed": 6,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.28",
+   "country": "Turkey",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:31:46",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 54044,
+   "first": "14:31:46",
+   "last": "15:27:26",
+   "span_s": 3340,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 1 ports, median gap 1670.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:31:46",
+    "last": "15:27:26",
+    "span_s": 3340,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:31",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1670.0,
+    "iat_median": 1670.0,
+    "iat_cv": 0.246,
+    "uniq_ports": 1,
+    "top_port": "443",
+    "top_share": 100.0,
+    "app": "ssl",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "ssl",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 54044,
+    "bytes_mean": 18014.7,
+    "zero_pct": 0.0,
+    "dur_mean": 9.0,
+    "dur_max": 12,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:31:46",
+      "end": "14:31:46",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 9072
+     },
+     {
+      "start": "14:52:45",
+      "end": "14:52:45",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 21747
+     },
+     {
+      "start": "15:27:26",
+      "end": "15:27:26",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 23225
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:31:46",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 9072,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:52:45",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 21747,
+      "elapsed": 12,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:27:26",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 23225,
+      "elapsed": 6,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:31:46",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 9072,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:52:45",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 21747,
+      "elapsed": 12,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:27:26",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 23225,
+      "elapsed": 6,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.40",
+   "country": "Portugal",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:38:40",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 24732,
+   "first": "14:38:40",
+   "last": "15:54:04",
+   "span_s": 4524,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 2262.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:38:40",
+    "last": "15:54:04",
+    "span_s": 4524,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:38",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2262.0,
+    "iat_median": 2262.0,
+    "iat_cv": 0.978,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 24732,
+    "bytes_mean": 8244.0,
+    "zero_pct": 0.0,
+    "dur_mean": 12.0,
+    "dur_max": 19,
+    "sequential": 0.0,
+    "phases_n": 2,
+    "phases": [
+     {
+      "start": "14:38:40",
+      "end": "14:39:30",
+      "seconds": 50,
+      "sessions": 2,
+      "rate": 0.04,
+      "ports": [
+       "80",
+       "443"
+      ],
+      "apps": [
+       "web-browsing",
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 4473
+     },
+     {
+      "start": "15:54:04",
+      "end": "15:54:04",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 20259
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:38:40",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 956,
+      "elapsed": 1,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:30",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 3517,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:54:04",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 20259,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:38:40",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 956,
+      "elapsed": 1,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:39:30",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 3517,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:54:04",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 20259,
+      "elapsed": 19,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.23",
+   "country": "Canada",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:39:46",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 53838,
+   "first": "14:39:46",
+   "last": "15:25:29",
+   "span_s": 2743,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1371.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:39:46",
+    "last": "15:25:29",
+    "span_s": 2743,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:39",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1371.5,
+    "iat_median": 1371.5,
+    "iat_cv": 0.837,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 53838,
+    "bytes_mean": 17946.0,
+    "zero_pct": 0.0,
+    "dur_mean": 9.7,
+    "dur_max": 11,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:39:46",
+      "end": "14:39:46",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 24496
+     },
+     {
+      "start": "14:43:29",
+      "end": "14:43:29",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 19778
+     },
+     {
+      "start": "15:25:29",
+      "end": "15:25:29",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 9564
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:39:46",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 24496,
+      "elapsed": 11,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:43:29",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 19778,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:25:29",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 9564,
+      "elapsed": 10,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:39:46",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 24496,
+      "elapsed": 11,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:43:29",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 19778,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:25:29",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 9564,
+      "elapsed": 10,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.21",
+   "country": "Japan",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:42:07",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 45209,
+   "first": "14:42:07",
+   "last": "15:23:22",
+   "span_s": 2475,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 1 ports, median gap 1237.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:42:07",
+    "last": "15:23:22",
+    "span_s": 2475,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:42",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1237.5,
+    "iat_median": 1237.5,
+    "iat_cv": 0.187,
+    "uniq_ports": 1,
+    "top_port": "80",
+    "top_share": 100.0,
+    "app": "web-browsing",
+    "app_share": 100.0,
+    "apps": [
+     [
+      "web-browsing",
+      3
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 45209,
+    "bytes_mean": 15069.7,
+    "zero_pct": 0.0,
+    "dur_mean": 9.7,
+    "dur_max": 18,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:42:07",
+      "end": "14:42:07",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 23644
+     },
+     {
+      "start": "15:06:36",
+      "end": "15:06:36",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7835
+     },
+     {
+      "start": "15:23:22",
+      "end": "15:23:22",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 13730
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:42:07",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 23644,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:06:36",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 7835,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:23:22",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 13730,
+      "elapsed": 3,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:42:07",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 23644,
+      "elapsed": 18,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:06:36",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 7835,
+      "elapsed": 8,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:23:22",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 13730,
+      "elapsed": 3,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.24",
+   "country": "Singapore",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:42:42",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 30164,
+   "first": "14:42:42",
+   "last": "15:29:10",
+   "span_s": 2788,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1394.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:42:42",
+    "last": "15:29:10",
+    "span_s": 2788,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:42",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1394.0,
+    "iat_median": 1394.0,
+    "iat_cv": 0.509,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 30164,
+    "bytes_mean": 10054.7,
+    "zero_pct": 0.0,
+    "dur_mean": 7.0,
+    "dur_max": 9,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:42:42",
+      "end": "14:42:42",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 13390
+     },
+     {
+      "start": "15:17:46",
+      "end": "15:17:46",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 9772
+     },
+     {
+      "start": "15:29:10",
+      "end": "15:29:10",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7002
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:42:42",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 13390,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:17:46",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 9772,
+      "elapsed": 7,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:29:10",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 7002,
+      "elapsed": 9,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:42:42",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 13390,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:17:46",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 9772,
+      "elapsed": 7,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:29:10",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 7002,
+      "elapsed": 9,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.20",
+   "country": "France",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:51:18",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 38794,
+   "first": "14:51:18",
+   "last": "16:05:44",
+   "span_s": 4466,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 1 ports, median gap 2233.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:51:18",
+    "last": "16:05:44",
+    "span_s": 4466,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:51",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 2233.0,
+    "iat_median": 2233.0,
+    "iat_cv": 0.88,
+    "uniq_ports": 1,
+    "top_port": "80",
+    "top_share": 100.0,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 38794,
+    "bytes_mean": 12931.3,
+    "zero_pct": 0.0,
+    "dur_mean": 14.0,
+    "dur_max": 16,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:51:18",
+      "end": "14:51:18",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 12196
+     },
+     {
+      "start": "14:55:45",
+      "end": "14:55:45",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 6382
+     },
+     {
+      "start": "16:05:44",
+      "end": "16:05:44",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 20216
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:51:18",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 12196,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:55:45",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 6382,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:05:44",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 20216,
+      "elapsed": 12,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:51:18",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 12196,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "14:55:45",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 6382,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:05:44",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 20216,
+      "elapsed": 12,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.27",
+   "country": "Poland",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:55:10",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 28407,
+   "first": "14:55:10",
+   "last": "15:56:01",
+   "span_s": 3651,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1825.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:55:10",
+    "last": "15:56:01",
+    "span_s": 3651,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:55",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1825.5,
+    "iat_median": 1825.5,
+    "iat_cv": 0.47,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 28407,
+    "bytes_mean": 9469.0,
+    "zero_pct": 0.0,
+    "dur_mean": 13.0,
+    "dur_max": 19,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:55:10",
+      "end": "14:55:10",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 4112
+     },
+     {
+      "start": "15:39:53",
+      "end": "15:39:53",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 2049
+     },
+     {
+      "start": "15:56:01",
+      "end": "15:56:01",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 22246
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:55:10",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 4112,
+      "elapsed": 19,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:39:53",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 2049,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:56:01",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 22246,
+      "elapsed": 11,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:55:10",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 4112,
+      "elapsed": 19,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:39:53",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 2049,
+      "elapsed": 9,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:56:01",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 22246,
+      "elapsed": 11,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.29",
+   "country": "Mexico",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 14:56:51",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 30417,
+   "first": "14:56:51",
+   "last": "15:42:03",
+   "span_s": 2712,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1356.0 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "14:56:51",
+    "last": "15:42:03",
+    "span_s": 2712,
+    "active_minutes": 3,
+    "peak_minute": [
+     "14:56",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1356.0,
+    "iat_median": 1356.0,
+    "iat_cv": 0.494,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "ssl",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "ssl",
+      2
+     ],
+     [
+      "web-browsing",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 30417,
+    "bytes_mean": 10139.0,
+    "zero_pct": 0.0,
+    "dur_mean": 10.0,
+    "dur_max": 14,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "14:56:51",
+      "end": "14:56:51",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7747
+     },
+     {
+      "start": "15:30:37",
+      "end": "15:30:37",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 8154
+     },
+     {
+      "start": "15:42:03",
+      "end": "15:42:03",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 14516
+     }
+    ],
+    "first_events": [
+     {
+      "t": "14:56:51",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 7747,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:30:37",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8154,
+      "elapsed": 10,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:42:03",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 14516,
+      "elapsed": 14,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "14:56:51",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 7747,
+      "elapsed": 6,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:30:37",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 8154,
+      "elapsed": 10,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:42:03",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 14516,
+      "elapsed": 14,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.34",
+   "country": "Italy",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 15:03:31",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 35245,
+   "first": "15:03:31",
+   "last": "16:07:42",
+   "span_s": 3851,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 1925.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "15:03:31",
+    "last": "16:07:42",
+    "span_s": 3851,
+    "active_minutes": 3,
+    "peak_minute": [
+     "15:03",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 1925.5,
+    "iat_median": 1925.5,
+    "iat_cv": 0.807,
+    "uniq_ports": 2,
+    "top_port": "80",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 35245,
+    "bytes_mean": 11748.3,
+    "zero_pct": 0.0,
+    "dur_mean": 10.0,
+    "dur_max": 14,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "15:03:31",
+      "end": "15:03:31",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 6054
+     },
+     {
+      "start": "16:01:31",
+      "end": "16:01:31",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 16105
+     },
+     {
+      "start": "16:07:42",
+      "end": "16:07:42",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 13086
+     }
+    ],
+    "first_events": [
+     {
+      "t": "15:03:31",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 6054,
+      "elapsed": 11,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:01:31",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16105,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:07:42",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 13086,
+      "elapsed": 14,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:03:31",
+      "dport": "80",
+      "app": "ssl",
+      "bytes": 6054,
+      "elapsed": 11,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:01:31",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 16105,
+      "elapsed": 5,
+      "end": "aged-out"
+     },
+     {
+      "t": "16:07:42",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 13086,
+      "elapsed": 14,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  },
+  {
+   "src": "192.0.2.36",
+   "country": "Vietnam",
+   "risk": 0.0,
+   "chain": [
+    {
+     "stage": "web",
+     "first": "2026-11-13 15:33:21",
+     "n": 3
+    }
+   ],
+   "sessions": 3,
+   "bytes": 27977,
+   "first": "15:33:21",
+   "last": "15:48:16",
+   "span_s": 895,
+   "verdict": "background / insufficient signal",
+   "confidence": "low",
+   "automation_score": 0,
+   "evidence": [
+    "3 sessions, 2 ports, median gap 447.5 s \u2014 no attack pattern"
+   ],
+   "features": {
+    "sessions": 3,
+    "first": "15:33:21",
+    "last": "15:48:16",
+    "span_s": 895,
+    "active_minutes": 3,
+    "peak_minute": [
+     "15:33",
+     1
+    ],
+    "peak_sec": 1,
+    "iat_mean": 447.5,
+    "iat_median": 447.5,
+    "iat_cv": 0.341,
+    "uniq_ports": 2,
+    "top_port": "443",
+    "top_share": 66.7,
+    "app": "web-browsing",
+    "app_share": 66.7,
+    "apps": [
+     [
+      "web-browsing",
+      2
+     ],
+     [
+      "ssl",
+      1
+     ]
+    ],
+    "proto": "tcp",
+    "ends": [
+     [
+      "aged-out",
+      3
+     ]
+    ],
+    "bytes": 27977,
+    "bytes_mean": 9325.7,
+    "zero_pct": 0.0,
+    "dur_mean": 14.0,
+    "dur_max": 16,
+    "sequential": 0.0,
+    "phases_n": 3,
+    "phases": [
+     {
+      "start": "15:33:21",
+      "end": "15:33:21",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "ssl"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10111
+     },
+     {
+      "start": "15:43:21",
+      "end": "15:43:21",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "443"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 7469
+     },
+     {
+      "start": "15:48:16",
+      "end": "15:48:16",
+      "seconds": 0,
+      "sessions": 1,
+      "rate": 1.0,
+      "ports": [
+       "80"
+      ],
+      "apps": [
+       "web-browsing"
+      ],
+      "ends": [
+       "aged-out"
+      ],
+      "bytes": 10397
+     }
+    ],
+    "first_events": [
+     {
+      "t": "15:33:21",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 10111,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:43:21",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 7469,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:48:16",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 10397,
+      "elapsed": 12,
+      "end": "aged-out"
+     }
+    ],
+    "last_events": [
+     {
+      "t": "15:33:21",
+      "dport": "443",
+      "app": "ssl",
+      "bytes": 10111,
+      "elapsed": 14,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:43:21",
+      "dport": "443",
+      "app": "web-browsing",
+      "bytes": 7469,
+      "elapsed": 16,
+      "end": "aged-out"
+     },
+     {
+      "t": "15:48:16",
+      "dport": "80",
+      "app": "web-browsing",
+      "bytes": 10397,
+      "elapsed": 12,
+      "end": "aged-out"
+     }
+    ]
+   },
+   "label": "background",
+   "flags": []
+  }
+ ]
+}

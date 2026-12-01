@@ -1,0 +1,173 @@
+# Velma
+
+**Investigation-first console for honeypot + firewall telemetry.**
+
+Velma turns raw PAN-OS TRAFFIC sessions from a T-Pot honeypot network into
+replayable attack stories: **first contact → port sweep → credential attempts →
+console activity → stop**. Instead of another wall of charts, it gives you case
+files you can open, a node-by-node path, session evidence and a replay timeline.
+
+> This is an independent project. The name is a working codename; no media
+> franchise is affiliated with or endorses it.
+
+![Investigation Studio](docs/screenshots/studio.png)
+
+![Interactive attack path](docs/screenshots/attack-path.png)
+
+## Why it exists
+
+A firewall table answers “what happened?”. It does not answer “what is this
+attacker doing, in what order, and where did it stop?”.
+
+Velma is built around that question:
+
+- **Case wall** — every flagged source becomes a case card, searchable by IP,
+  country and verdict.
+- **Attack path** — first packet, activity phases, ports, applications,
+  credential attempts and the final end reason, drawn as a node graph.
+- **Evidence drawer** — click any node to see the sessions behind it.
+- **Replay** — walk the case in time, scrub the timeline, jump with the minimap.
+- **Dossiers** — per-IP ports, apps, timing, beacons, chain and raw sessions.
+- **Behaviour** — automation score, confidence and a bot/human-style verdict.
+- **ML triage** — logistic regression, one-vs-rest classes, Markov transitions,
+  weights and probability plots, with the limitations stated honestly.
+- **Raw event search** — IP, port ranges, app, rule, free text, time and bytes.
+- **Reports** — self-contained weekly HTML threat report.
+
+## Data sources
+
+Velma consumes **PAN-OS TRAFFIC log exports** (CSV) from traffic that reaches a
+honeypot estate. The honeypot (T-Pot services such as Cowrie, Dionaea, Honeyd,
+etc.) is the destination; the Palo Alto firewall is the sensor that records the
+sessions. Velma does **not** capture packets and does not parse honeypot payloads
+or Cowrie login events yet.
+
+```text
+Internet
+   │
+   ▼
+Palo Alto firewall (monitor-only for honeypot traffic)
+   │  TRAFFIC logs: src, dst, dport, app, bytes, elapsed, end reason, rule, zone
+   ▼
+T-Pot honeypot network
+   │
+   ▼
+PAN-OS CSV export ──► pan_research.py ──► events.json / research.json
+                         │
+                         ├──► pan_ml.py      ──► ml_metrics.json
+                         ├──► pan_behavior.py──► behavior.json
+                         └──► pan_report.py  ──► weekly-report-*.html
+                                      │
+                                      ▼
+                              velma_web.py (this UI)
+```
+
+The detailed field mapping, zones/NAT rules and privacy notes are in
+[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
+
+## Quick start (synthetic demo, no data needed)
+
+Requires Python 3.10+ and **no third-party packages**.
+
+```bash
+git clone https://github.com/remolaan/velma.git
+cd velma
+
+python3 tools/velma_web.py --data demo/analysis --host 127.0.0.1 --port 8080
+# open http://127.0.0.1:8080
+```
+
+The demo dataset is generated from documentation IP ranges
+(`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and is safe to publish.
+See `tools/make_demo_data.py`.
+
+### Run against real logs
+
+```bash
+# one CSV export -> analysis output
+python3 tools/run_pipeline.sh /path/to/pan-traffic.csv analysis
+
+# serve the result
+python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
+```
+
+`run_pipeline.sh` runs research, ML, behaviour and report generation in order.
+
+## Pages
+
+| Path | What it shows |
+|---|---|
+| `/` | Investigation Studio: searchable wall of case files |
+| `/investigate/<ip>` | Interactive node/path graph with evidence, replay and minimap |
+| `/overview` | Aggregate KPIs, timeline, top sources, campaigns and model snapshot |
+| `/traffic` | Ports, applications, protocols, actions, end reasons, destinations |
+| `/timeline` | Sessions, bytes and unique sources per minute |
+| `/sources` | Searchable source table with class/risk filters |
+| `/source/<ip>` | Full dossier: ports, apps, timing, beacons, chain, raw sessions |
+| `/case/<ip>` | Compact case file: first contact, phases, fingerprint, verdict |
+| `/campaigns` | Campaign clusters and coordinated cadence |
+| `/matrix` | Observed behaviour mapped to attack stages / ATT&CK |
+| `/behavior` | Bot/human-style verdicts, automation score, confidence |
+| `/events` | Raw session search and CSV export |
+| `/ml` | Logistic models, probability plots, weights, pattern rules, Markov matrix |
+| `/reports` | Generated weekly reports |
+| `/grafana/` | Optional Grafana reverse proxy |
+
+JSON APIs: `/api/summary`, `/api/sources`, `/api/source/<ip>`, plus the
+`/api/grafana/*` endpoints used by the provisioned dashboards.
+
+## Repository layout
+
+```text
+velma/
+├── tools/
+│   ├── velma_web.py        # web console (stdlib http.server + SVG charts)
+│   ├── pan_research.py     # dossiers, events, features, sequences, campaigns
+│   ├── pan_ml.py           # binary/multiclass logistic + Markov models
+│   ├── pan_behavior.py     # phase/verdict/automation rule engine
+│   ├── pan_report.py       # self-contained weekly HTML report
+│   ├── make_demo_data.py   # synthetic PAN CSV generator
+│   ├── run_pipeline.sh     # research → ML → behaviour → report
+│   ├── syslog_capture.py   # UDP/TCP syslog capture helper
+│   └── grafana_start.sh    # rootless Podman Grafana helper
+├── demo/                   # synthetic CSV + generated analysis
+├── docs/                   # data sources, investigation, architecture, pipeline
+├── deploy/                 # systemd unit + env example
+├── grafana/                # dashboards and provisioning
+├── AGENTS.md               # orientation for AI/code agents
+└── README.md
+```
+
+## Security
+
+- Bind to `127.0.0.1` unless you really need LAN exposure.
+- Set HTTP basic auth with `VELMA_AUTH=user:password` (or `--auth`).
+- Use a reverse proxy with TLS for anything public.
+- The app is read-only over static analysis output; it does not execute input.
+- Never commit real exports, `analysis/` output or credentials. `.gitignore`
+  excludes them.
+
+## Honest limits
+
+- **No payloads.** PAN TRAFFIC logs have no user-agent, command line, keystrokes
+  or exploit payload. “LLM-driven” versus “slow human” cannot be proven from
+  this data; verdicts are behaviour-based hypotheses.
+- **Weak labels.** ML classes are derived from the same heuristics, so metrics
+  measure triage consistency, not ground truth.
+- **Monitor-only.** There are no “blocked” metrics; the firewall is a sensor.
+- **Small demo.** The synthetic demo is for UI/plumbing, not threat statistics.
+
+## Documentation
+
+- [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md) — where data comes from, fields,
+  zones, NAT, export/privacy notes.
+- [`docs/INVESTIGATION.md`](docs/INVESTIGATION.md) — how the attack path, phases,
+  verdicts and replay work.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data contracts,
+  request flow.
+- [`docs/PIPELINE.md`](docs/PIPELINE.md) — full command reference and limits.
+- [`AGENTS.md`](AGENTS.md) — rules and map for another AI/code agent.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

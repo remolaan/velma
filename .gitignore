@@ -1,0 +1,24 @@
+# real telemetry — never commit
+/analysis/
+/analysis_*/
+/exports/
+/data/
+/tests/
+*.log
+
+# local env/secrets
+.env
+*.env
+config.local.*
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
