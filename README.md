@@ -14,6 +14,8 @@ files you can open, a node-by-node path, session evidence and a replay timeline.
 
 ![Interactive attack path](docs/screenshots/attack-path.png)
 
+![ML source classification](docs/screenshots/classification.png)
+
 ## Why it exists
 
 A firewall table answers “what happened?”. It does not answer “what is this
@@ -29,8 +31,9 @@ Velma is built around that question:
 - **Replay** — walk the case in time, scrub the timeline, jump with the minimap.
 - **Dossiers** — per-IP ports, apps, timing, beacons, chain and raw sessions.
 - **Behaviour** — automation score, confidence and a bot/human-style verdict.
-- **ML triage** — logistic regression, one-vs-rest classes, Markov transitions,
-  weights and probability plots, with the limitations stated honestly.
+- **ML triage** — a supervised source-behaviour classifier (class-weighted
+  logistic regression), held-out metrics, per-source predictions and reasons,
+  plus the existing logistic/Markov lab, with limitations stated honestly.
 - **Raw event search** — IP, port ranges, app, rule, free text, time and bytes.
 - **Reports** — self-contained weekly HTML threat report.
 
@@ -56,6 +59,7 @@ PAN-OS CSV export ──► pan_research.py ──► events.json / research.jso
                          │
                          ├──► pan_ml.py      ──► ml_metrics.json
                          ├──► pan_behavior.py──► behavior.json
+                         ├──► pan_classify.py──► classification.json
                          └──► pan_report.py  ──► weekly-report-*.html
                                       │
                                       ▼
@@ -91,7 +95,7 @@ python3 tools/run_pipeline.sh /path/to/pan-traffic.csv analysis
 python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
 ```
 
-`run_pipeline.sh` runs research, ML, behaviour and report generation in order.
+`run_pipeline.sh` runs research, ML, behaviour, source classification and report generation in order. The classifier writes `classification.json` and `CLASSIFICATION-REPORT.md`; the UI loads it automatically.
 
 ## Pages
 
@@ -109,6 +113,7 @@ python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
 | `/matrix` | Observed behaviour mapped to attack stages / ATT&CK |
 | `/behavior` | Bot/human-style verdicts, automation score, confidence |
 | `/events` | Raw session search and CSV export |
+| `/classification` | Supervised source classifier: held-out metrics, confusion matrices, feature weights, prediction explorer and CSV |
 | `/ml` | Logistic models, probability plots, weights, pattern rules, Markov matrix |
 | `/reports` | Generated weekly reports |
 | `/grafana/` | Optional Grafana reverse proxy |
@@ -124,6 +129,7 @@ velma/
 │   ├── velma_web.py        # web console (stdlib http.server + SVG charts)
 │   ├── pan_research.py     # dossiers, events, features, sequences, campaigns
 │   ├── pan_ml.py           # binary/multiclass logistic + Markov models
+│   ├── pan_classify.py     # supervised source classifier + metrics
 │   ├── pan_behavior.py     # phase/verdict/automation rule engine
 │   ├── pan_report.py       # self-contained weekly HTML report
 │   ├── make_demo_data.py   # synthetic PAN CSV generator

@@ -15,22 +15,29 @@ fi
 
 mkdir -p "$OUT"
 
-echo "[1/4] deep analysis"
+echo "[1/5] deep analysis"
 "$PY" tools/pan_research.py --csv "$CSV" --outdir "$OUT" --bin 300
 
-echo "[2/4] ML training + evaluation"
+echo "[2/5] ML training + evaluation"
 "$PY" tools/pan_ml.py \
   --features "$OUT/ml_features.csv" \
   --sequences "$OUT/ml_sequences.jsonl" \
   --out "$OUT/ml_metrics.json"
 
-echo "[3/4] behavioural case files"
+echo "[3/5] behavioural case files"
 "$PY" tools/pan_behavior.py \
   --events "$OUT/events.json" \
   --research "$OUT/research.json" \
   --outdir "$OUT"
 
-echo "[4/4] weekly report"
+echo "[4/5] supervised source classification"
+"$PY" tools/pan_classify.py \
+  --features "$OUT/ml_features.csv" \
+  --behavior "$OUT/behavior.json" \
+  --research "$OUT/research.json" \
+  --outdir "$OUT"
+
+echo "[5/5] weekly report"
 "$PY" tools/pan_report.py \
   --research "$OUT/research.json" \
   --metrics "$OUT/ml_metrics.json" \

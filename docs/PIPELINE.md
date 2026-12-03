@@ -8,8 +8,11 @@ PAN CSV export ──► pan_research.py ──► research.json        (dossier
                         │                ml_features.csv    (1 row / source)
                         │                ml_sequences.jsonl (5-min windows)
                         ▼
-                   pan_ml.py ────────► ml_metrics.json      (scores + weights)
+                   pan_ml.py ────────► ml_metrics.json      (lab scores + weights)
                         │
+                        ▼
+                   pan_classify.py ──► classification.json  (supervised source model)
+                        │                CLASSIFICATION-REPORT.md
                         ▼
                    pan_report.py ────► weekly-report-*.html (self-contained)
 
@@ -49,8 +52,9 @@ Pages:
 | `/case/<ip>` | first contact, activity phases, timing fingerprint, verdict evidence |
 | `/investigate/<ip>` | interactive node/path graph: actor → first contact → activity phases (ports, apps, counts) → stop; pan/zoom, click for session evidence, replay/scrub time |
 | `/events` | filterable raw session explorer: source/dest IP, ports (exact, list, range), app, rule, free text, time range, min bytes, sortable columns, CSV export |
+| `/classification` | supervised source classifier: held-out binary/multi-class metrics, confusion matrices, signed weights, filterable predictions and CSV |
 | `/ml` | logistic classifier with sigmoid curve, feature scatter, probability histogram, weights, behaviour classes, pattern-matching rules, automation-score breakdown, worked example, verdict samples, Markov matrix |
-| `/reports` | generated weekly HTML reports |
+| `/reports` | generated weekly HTML and Markdown reports |
 | `/api/summary`, `/api/sources`, `/api/source/<ip>` | JSON |
 
 Charts use labelled x/y axes with tick marks and units; long labels are truncated
@@ -174,6 +178,9 @@ tools/run_pipeline.sh exports/log.csv analysis
 python3.12 tools/pan_research.py --csv exports/log.csv --outdir analysis --bin 300
 python3.12 tools/pan_ml.py --features analysis/ml_features.csv \
     --sequences analysis/ml_sequences.jsonl --out analysis/ml_metrics.json
+python3.12 tools/pan_classify.py --features analysis/ml_features.csv \
+    --behavior analysis/behavior.json --research analysis/research.json \
+    --outdir analysis
 python3.12 tools/pan_report.py --research analysis/research.json \
     --metrics analysis/ml_metrics.json --outdir analysis
 ```
@@ -194,7 +201,9 @@ Or inside the live pipeline, run `pan_report.py` each Monday against the last
 | `analysis/research.json` | per-source dossier: ports, entropy, timing, end reasons, chain, beacons, risk |
 | `analysis/ml_features.csv` | one row per source, 21 numeric features + weak label + risk |
 | `analysis/ml_sequences.jsonl` | 5-min windows: current stage → next stage |
-| `analysis/ml_metrics.json` | precision/recall/F1, confusion, model weights, caveat |
+| `analysis/ml_metrics.json` | lab precision/recall/F1, confusion, model weights, caveat |
+| `analysis/classification.json` | supervised source predictions, probabilities, reasons, held-out metrics and feature weights |
+| `analysis/CLASSIFICATION-REPORT.md` | compact Markdown summary of the source classifier |
 | `analysis/weekly-report-*.html` | dark-theme report, no external assets |
 
 ## Detection rules
@@ -221,7 +230,12 @@ fast_ports_60s, max_rate_60s, iat_mean, iat_cv, dur_mean, dur_max, pct_allow,
 pct_rst_client, pct_fin, pct_aged, pct_tcp, pct_udp, sensitive_ratio,
 duration_min, completed`
 
-Heavy-tailed columns are `log1p`-transformed, then z-scored.
+The supervised source classifier adds case-level features `top_share,
+app_share, zero_pct, peak_sec, active_minutes, phases_n, sequential`. Heavy-tailed
+columns are `log1p`-transformed, then z-scored. The binary detector uses
+class-balanced sample weights; the multi-class head is one-vs-rest. Split is
+stratified and source-disjoint (70/30), so a source never appears in both train
+and test.
 
 ## Honest limits
 

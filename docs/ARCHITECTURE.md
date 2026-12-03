@@ -52,6 +52,15 @@ a first-order Markov chain. Exports metrics, coefficients, intercept,
 probability histogram, scatter data and per-class top weights. All math is
 implemented with `math`/loops; no scikit-learn or numpy.
 
+### `tools/pan_classify.py`
+
+Loads `ml_features.csv`, `behavior.json` and `research.json`; trains a
+class-weighted logistic binary detector and a one-vs-rest multi-class head;
+writes `classification.json` and `CLASSIFICATION-REPORT.md`. Labels are weak
+(rule-derived), the split is stratified and source-disjoint, and metrics are
+reported on the held-out split only. Optional THREAT evidence is attached to
+predictions after inference, not used as a training feature.
+
 ### `tools/pan_behavior.py`
 
 Builds the behavioural case files used by `/behavior` and `/investigate`:

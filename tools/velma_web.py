@@ -40,10 +40,10 @@ a{color:var(--blu);text-decoration:none}
 a:hover{text-decoration:underline}
 header{position:sticky;top:0;z-index:5;background:#0d1117ee;backdrop-filter:blur(6px);
 border-bottom:1px solid var(--line)}
-nav{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;
+nav{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;
 align-items:center;flex-wrap:wrap}
 nav .brand{font-weight:700;color:var(--tx);margin-right:10px}
-nav a{color:var(--dim);font-size:14px}
+nav a{color:var(--dim);font-size:13px;white-space:nowrap}
 nav a.on{color:var(--tx)}
 .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 90px}
 h1{font-size:25px;margin:0 0 4px}
@@ -475,7 +475,8 @@ def layout(title, body, active=""):
             ("matrix", "Attack Matrix", "/matrix"),
             ("behavior", "Behaviour", "/behavior"),
             ("events", "Events", "/events"),
-            ("ml", "ML Models", "/ml"),
+            ("classification", "Classification", "/classification"),
+            ("ml", "ML Lab", "/ml"),
             ("reports", "Reports", "/reports"),
         ])
     nav += '<a href="/grafana/" target="_blank">Grafana</a>'
@@ -499,6 +500,8 @@ class Data:
         self._stats_mtime = 0
         self.behavior = None
         self.behavior_mtime = 0
+        self.classification = None
+        self.classification_mtime = 0
 
     def load_events(self):
         path = os.path.join(self.dir, "events.json")
@@ -530,6 +533,16 @@ class Data:
             self.behavior = json.load(open(path))
             self.behavior_mtime = m
         return self.behavior
+
+    def load_classification(self):
+        path = os.path.join(self.dir, "classification.json")
+        if not os.path.exists(path):
+            return None
+        m = os.path.getmtime(path)
+        if self.classification is None or m != self.classification_mtime:
+            self.classification = json.load(open(path))
+            self.classification_mtime = m
+        return self.classification
 
     def stats(self):
         ev = self.load_events()
@@ -588,7 +601,7 @@ class Data:
         return self._stats
 
 
-def page_overview(R, M, S=None):
+def page_overview(R, M, S=None, C=None):
     meta = R["meta"]
     D = R["dossiers"]
     flagged = [d for d in D if d["label"] != "background"]
@@ -605,6 +618,9 @@ def page_overview(R, M, S=None):
             (f"{attacks['port_scan']}", "scanners"),
             (f"{attacks['credential_attack']}", "credential attacks"),
             (f"{sum(d['bytes'] for d in D)/1e6:,.0f} MB", "bytes")]
+    if C:
+        ml_attacks = sum(1 for x in C["predictions"] if x["p_attack"] >= 0.5)
+        kpis += [(f"{ml_attacks:,}", "ML predicted attack")]
     if S:
         kpis += [(f"{len(S['ports']):,}", "dst ports"),
                  (f"{len(S['dsts']):,}", "destinations"),
@@ -679,6 +695,23 @@ def page_overview(R, M, S=None):
                  f"<td>{ip_chips(c['examples'], dmap)}</td></tr>")
     b.append("</table>")
 
+    if C:
+        b.append("<h2>ML classification</h2>")
+        b.append(f"<div class='sub'>Rule-derived weak labels · "
+                 f"macro F1 {C['multiclass']['macro_f1']:.2f} · "
+                 f"ROC-AUC {C['binary']['roc_auc']:.3f} · "
+                 f"<a href='/classification'>open classifier →</a></div>")
+        b.append("<table><tr><th>Rank</th><th>Source</th><th>Predicted</th>"
+                 "<th>p(attack)</th><th>Confidence</th><th>Rule label</th></tr>")
+        for x in C["predictions"][:8]:
+            b.append(f"<tr><td>{x['rank']}</td>"
+                     f"<td><a class='mono' href='/source/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
+                     f"<td><code>{esc(x['predicted'])}</code></td>"
+                     f"<td>{x['p_attack']:.1%}</td>"
+                     f"<td>{esc(x['confidence'])}</td>"
+                     f"<td>{esc(x['rule_label'])}</td></tr>")
+        b.append("</table>")
+
     if M:
         bd = M["binary_detector"]
         b.append("<h2>Model snapshot</h2><div class='kpis'>")
@@ -749,7 +782,7 @@ document.getElementById('risk').addEventListener('input',e=>document.getElementB
     return layout("Sources", body, "sources")
 
 
-def page_source(R, ev, ip, qs):
+def page_source(R, ev, ip, qs, C=None):
     d = next((x for x in R["dossiers"] if x["src"] == ip), None)
     if not d:
         return layout("Not found", "<h1>Source not found</h1>", "")
@@ -825,6 +858,28 @@ def page_source(R, ev, ip, qs):
             b.append(f"<tr><td><code>{esc(f)}</code></td>"
                      f"<td class='meta'>{esc(FLAG_DESC.get(f, ''))}</td></tr>")
         b.append("</table>")
+
+    if C:
+        cp = next((x for x in C["predictions"] if x["src"] == ip), None)
+        if cp:
+            b.append("<h2>ML classification for this source</h2>")
+            b.append("<div class='kpis'>")
+            for n, l in [(esc(cp['predicted']), "predicted class"),
+                         (f"{cp['p_attack']:.1%}", "p(attack)"),
+                         (esc(cp['confidence']), "confidence"),
+                         (f"{cp['risk']:.1f}", "rule risk")]:
+                b.append(f"<div class='kpi'><div class='n'>{n}</div>"
+                         f"<div class='l'>{l}</div></div>")
+            b.append("</div>")
+            b.append("<table><tr><th>Why the classifier ranked it here</th>"
+                     "<th>Value</th><th>Direction</th></tr>")
+            for r in cp.get("reasons", []):
+                b.append(f"<tr><td>{esc(r['label'])}</td>"
+                         f"<td class='mono'>{esc(r['value'])}</td>"
+                         f"<td>{esc(r['direction'])}</td></tr>")
+            b.append("</table>")
+            b.append(f"<p class='meta'><a href='/classification?q={esc(ip)}'>"
+                     "open in classifier →</a></p>")
 
     rows = ev.get(ip, [])
     try:
@@ -1376,7 +1431,7 @@ HUNT_INDEX_JS = r"""
 """
 
 
-def page_investigate(B, ev, ip):
+def page_investigate(B, ev, ip, C=None):
     if not B:
         return layout("Investigate", "<h1>Investigation</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
@@ -1392,6 +1447,11 @@ def page_investigate(B, ev, ip):
                       f"<p class='meta'>No raw sessions for this source. "
                       f"<a href='/case/{esc(ip)}'>Case file</a>.</p>", "investigate")
     story = build_story(c, rows)
+    cp = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
+    if cp:
+        story["nodes"][0]["facts"] = story["nodes"][0]["facts"] + [
+            f"ML class: {cp['predicted']} (p attack {cp['p_attack']:.1%}, "
+            f"confidence {cp['confidence']})"]
     sentence = " <span class='arr'>→</span> ".join(
         f"<b>{esc(n['title'])}</b> <span class='muted'>"
         f"{datetime.datetime.fromtimestamp(n['ts']).strftime('%H:%M:%S')}</span>"
@@ -1404,10 +1464,14 @@ def page_investigate(B, ev, ip):
          f"<span class='hbadge hi'>{esc(c['verdict'])}</span>"
          f"<span class='hbadge'>confidence {esc(c['confidence'])}</span>"
          f"<span class='hbadge'>label <code>{esc(c['label'])}</code></span>"
-         f"</div></div><div class='hunt-actions'>"
+         + (f"<span class='hbadge'>ML {esc(cp['predicted'])} · {cp['p_attack']:.0%}</span>"
+            if cp else "")
+         + f"</div></div><div class='hunt-actions'>"
          f"<a class='btn' href='/case/{esc(ip)}'>case file</a>"
          f"<a class='btn' href='/source/{esc(ip)}'>dossier</a>"
-         f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
+         + (f"<a class='btn' href='/classification?q={esc(ip)}'>classifier</a>"
+            if cp else "")
+         + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
          f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
     b.append(f"<div class='hunt-story'>{sentence}</div>")
     b.append("<div class='hunt-shell'><div class='hunt-main'>")
@@ -1808,7 +1872,7 @@ def page_behavior(B):
     return layout("Behaviour", "".join(b), "behavior")
 
 
-def page_case(B, ip):
+def page_case(B, ip, C=None):
     if not B:
         return layout("Case", "<h1>Behaviour</h1><p class='meta'>No behaviour data.</p>", "behavior")
     c = next((x for x in B["cases"] if x["src"] == ip), None)
@@ -1832,6 +1896,13 @@ def page_case(B, ip):
                  (f"{f['phases_n']}", "activity phases")]:
         b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
     b.append("</div>")
+    if C:
+        cp = next((x for x in C["predictions"] if x["src"] == ip), None)
+        if cp:
+            b.append(f"<div class='note'><b>ML classification:</b> "
+                     f"<code>{esc(cp['predicted'])}</code> · p(attack) "
+                     f"{cp['p_attack']:.1%} · confidence {esc(cp['confidence'])}. "
+                     f"<a href='/classification?q={esc(ip)}'>open classifier →</a></div>")
     b.append("<h2>Why this verdict</h2><div class='card'><ul>")
     for e in c["evidence"]:
         b.append(f"<li>{esc(e)}</li>")
@@ -2353,6 +2424,210 @@ def score_color(v):
     return "#3fb950" if v >= 0.85 else ("#d29922" if v >= 0.6 else "#f85149")
 
 
+def _class_params(qs):
+    try:
+        page = max(1, int((qs.get("page") or ["1"])[0] or 1))
+    except ValueError:
+        page = 1
+    return {
+        "q": (qs.get("q") or [""])[0].strip(),
+        "cls": (qs.get("cls") or [""])[0],
+        "conf": (qs.get("conf") or [""])[0],
+        "only": (qs.get("only") or [""])[0],
+        "page": page,
+    }
+
+
+def _class_filtered(C, qs):
+    p = _class_params(qs)
+    q = p["q"].lower()
+    out = []
+    for x in C["predictions"]:
+        if p["cls"] and x["predicted"] != p["cls"]:
+            continue
+        if p["conf"] and x["confidence"] != p["conf"]:
+            continue
+        if p["only"] == "attack" and x["p_attack"] < 0.5:
+            continue
+        if p["only"] == "background" and x["p_attack"] >= 0.5:
+            continue
+        if q:
+            hay = " ".join(str(x.get(k, "")) for k in
+                           ("src", "predicted", "rule_label", "rule_verdict",
+                            "threat_top_signature", "country")).lower()
+            if q not in hay:
+                continue
+        out.append(x)
+    return out, p
+
+
+def _class_table(C, preds, params, base):
+    per = 100
+    pages = max(1, (len(preds) + per - 1) // per)
+    page = min(params["page"], pages)
+    chunk = preds[(page - 1) * per: page * per]
+    q = urllib.parse.urlencode({k: params[k] for k in ("q", "cls", "conf", "only")
+                                if params[k]})
+    b = [f"<div class='meta'>{len(preds):,} sources · page {page}/{pages}</div>"]
+    b.append("<div style='margin:8px 0'>")
+    if page > 1:
+        b.append(f"<a href='{base}?{q}&amp;page={page-1}'>← prev</a>")
+    if page < pages:
+        b.append(f"<a href='{base}?{q}&amp;page={page+1}' style='margin-left:14px'>next →</a>")
+    b.append(f"<a href='/classification.csv?{q}' style='margin-left:18px'>download CSV →</a></div>")
+    has_threat = any(x.get("threat_alerts") for x in C["predictions"])
+    b.append("<table><tr><th>Rank</th><th>Source</th><th>Predicted</th>"
+             "<th>p(attack)</th><th>Confidence</th><th>Rule label</th>"
+             "<th>Risk</th><th>Sessions</th>"
+             + ("<th>THREAT</th>" if has_threat else "") +
+             "<th>Top reason</th></tr>")
+    for x in chunk:
+        reason = ""
+        if x.get("reasons"):
+            r = x["reasons"][0]
+            reason = f"{r['label']} = {r['value']} ({r['direction']})"
+        b.append(f"<tr><td>{x['rank']}</td>"
+                 f"<td><a class='mono' href='/source/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
+                 f"<td><code>{esc(x['predicted'])}</code></td>"
+                 f"<td>{x['p_attack']:.1%}</td>"
+                 f"<td>{esc(x['confidence'])}</td>"
+                 f"<td>{esc(x['rule_label'])}</td>"
+                 f"<td>{x['risk']:.1f}</td><td>{x['sessions']:,}</td>"
+                 + (f"<td>{x['threat_alerts']:,}</td>" if has_threat else "")
+                 + f"<td class='meta'>{esc(reason)}</td></tr>")
+    b.append("</table>")
+    return "".join(b)
+
+
+def page_classification(C, qs):
+    if not C:
+        return layout("Classification", "<h1>No classification data</h1>"
+                      "<p class='meta'>Run <code>tools/pan_classify.py</code>.</p>",
+                      "classification")
+    m, bd, mc = C["meta"], C["binary"], C["multiclass"]
+    preds = C["predictions"]
+    attacks = [x for x in preds if x["p_attack"] >= 0.5]
+    high = [x for x in attacks if x["confidence"] == "high"]
+    b = ["<h1>ML Classification</h1>",
+         f"<div class='sub'>{m['rows']:,} sources · {m['train']:,} train · "
+         f"{m['test']:,} test · {len(m['features'])} features · "
+         f"{esc(m['model'])}</div>",
+         "<div class='note'><b>Weak labels.</b> The classifier is trained on "
+         "rule-derived labels. It measures how well the model reproduces that "
+         "taxonomy, not whether an unknown source is malicious. Use it as triage "
+         "evidence alongside the rule verdict and raw sessions.</div>"]
+    b.append("<div class='kpis'>")
+    for n, l in [(f"{len(attacks):,}", "predicted attack"),
+                 (f"{len(high):,}", "high confidence"),
+                 (f"{mc['macro_f1']:.2f}", "macro F1"),
+                 (f"{bd['roc_auc']:.3f}", "ROC-AUC"),
+                 (f"{bd['pr_auc']:.3f}", "PR-AUC"),
+                 (f"{bd['precision']:.0%} / {bd['recall']:.0%}", "precision / recall")]:
+        b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
+    b.append("</div>")
+    b.append(f"<p class='meta'>Split: {esc(m['split'])}. "
+             f"Generated {esc(m['generated'])}. "
+             "<a href='/classification-report'>generated report →</a></p>")
+
+    b.append("<h2>Binary detector — attack vs background</h2>")
+    b.append("<div class='grid2'><div class='card'><h3 style='margin-top:0'>"
+             "Held-out performance</h3><table><tr><th>Metric</th><th>Value</th></tr>")
+    for label, key in [("precision", "precision"), ("recall", "recall"),
+                       ("F1", "f1"), ("accuracy", "accuracy"),
+                       ("balanced accuracy", "balanced_accuracy"),
+                       ("ROC-AUC", "roc_auc"), ("PR-AUC", "pr_auc")]:
+        b.append(f"<tr><td>{label}</td><td>{bd[key]}</td></tr>")
+    b.append("</table></div><div class='card'><h3 style='margin-top:0'>"
+             "Confusion matrix</h3><table><tr><th>actual</th><th>pred background</th>"
+             "<th>pred attack</th></tr>")
+    b.append(f"<tr><td>background</td><td>{bd['tn']:,}</td><td>{bd['fp']:,}</td></tr>")
+    b.append(f"<tr><td>attack</td><td>{bd['fn']:,}</td><td>{bd['tp']:,}</td></tr>")
+    b.append("</table><div class='meta'>Positive class = any non-background "
+             "rule label. Threshold 0.5.</div></div></div>")
+    b.append("<h3>Probability calibration</h3>")
+    b.append("<div class='card'>" + hist_svg(bd.get("probability_histogram") or {}) +
+             "<div class='legend'><span><i class='dot' style='background:#8b949e'></i>"
+             "background (actual)</span><span><i class='dot' style='background:#f85149'>"
+             "</i>attack (actual)</span></div></div>")
+
+    b.append("<h2>Multi-class behaviour</h2>")
+    b.append(f"<div class='sub'>accuracy {mc['accuracy']:.1%} · macro F1 "
+             f"{mc['macro_f1']:.3f} · weighted F1 {mc['weighted_f1']:.3f}</div>")
+    b.append("<table><tr><th>Class</th><th>Support</th><th>Precision</th>"
+             "<th>Recall</th><th>F1</th></tr>")
+    for c, v in mc["per_class"].items():
+        b.append(f"<tr><td><code>{esc(c)}</code></td><td>{v['support']}</td>"
+                 f"<td>{v['precision']:.3f}</td><td>{v['recall']:.3f}</td>"
+                 f"<td>{v['f1']:.3f}</td></tr>")
+    b.append("</table>")
+    b.append("<h3>Confusion matrix</h3><table><tr><th>actual ↓ / predicted →</th>")
+    for c in mc["classes"]:
+        b.append(f"<th>{esc(c)}</th>")
+    b.append("</tr>")
+    for a in mc["classes"]:
+        vals = [mc["confusion"].get(f"{a}|{p}", 0) for p in mc["classes"]]
+        mx = max(vals) or 1
+        b.append(f"<tr><td><code>{esc(a)}</code></td>")
+        for p, v in zip(mc["classes"], vals):
+            alpha = 0.08 + 0.55 * (v / mx)
+            b.append(f"<td style='background:rgba(88,166,255,{alpha:.2f})'>{v}</td>")
+        b.append("</tr>")
+    b.append("</table><div class='meta'>Rows with support 0 cannot be evaluated; "
+             "they are retained in the model output for future data.</div>")
+
+    b.append("<h2>What the classifier uses</h2>")
+    b.append("<div class='grid2'><div><div class='card'>" +
+             bars([(x["feature"], x["weight"]) for x in C["feature_importance"][:12]],
+                  "#58a6ff", 700, "coefficient") +
+             "<div class='meta'>Positive weights push toward attack; negative "
+             "weights push toward background. Coefficients are on standardized "
+             "features, so they are comparable.</div></div></div>")
+    b.append("<div><h3>Strongest signals per class</h3><table><tr><th>Class</th>"
+             "<th>Feature</th><th>Weight</th></tr>")
+    for c, vals in C.get("class_importance", {}).items():
+        for x in vals[:3]:
+            b.append(f"<tr><td><code>{esc(c)}</code></td>"
+                     f"<td>{esc(x['feature'])}</td><td>{x['weight']:+.3f}</td></tr>")
+    b.append("</table></div></div>")
+
+    p = _class_params(qs)
+    b.append("<h2>Prediction explorer</h2>")
+    b.append("<form method='get' action='/classification' class='card'>"
+             f"<input name='q' value='{esc(p['q'])}' placeholder='IP, rule label, signature…' style='min-width:280px'> "
+             "<select name='cls'><option value=''>all classes</option>" +
+             "".join(f"<option value='{esc(c)}'{' selected' if p['cls']==c else ''}>{esc(c)}</option>"
+                     for c in mc["classes"]) +
+             "</select> <select name='conf'><option value=''>all confidence</option>" +
+             "".join(f"<option value='{c}'{' selected' if p['conf']==c else ''}>{c}</option>"
+                     for c in ("high", "medium", "low")) +
+             "</select> <select name='only'><option value=''>all sources</option>"
+             f"<option value='attack'{' selected' if p['only']=='attack' else ''}>predicted attack</option>"
+             f"<option value='background'{' selected' if p['only']=='background' else ''}>predicted background</option>"
+             "</select> <button type='submit'>filter</button> "
+             "<a href='/classification'>reset</a></form>")
+    filtered, params = _class_filtered(C, qs)
+    b.append(_class_table(C, filtered, params, "/classification"))
+    return layout("Classification", "".join(b), "classification")
+
+
+def classification_csv(C, qs):
+    preds, _ = _class_filtered(C, qs)
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["rank", "src", "predicted", "p_attack", "confidence",
+                "rule_label", "rule_verdict", "risk", "sessions",
+                "threat_alerts", "threat_critical", "threat_high",
+                "threat_top_signature", "top_reason"])
+    for x in preds:
+        reason = x["reasons"][0]["label"] + "=" + str(x["reasons"][0]["value"]) if x.get("reasons") else ""
+        w.writerow([x["rank"], x["src"], x["predicted"], x["p_attack"],
+                    x["confidence"], x["rule_label"], x["rule_verdict"],
+                    x["risk"], x["sessions"], x["threat_alerts"],
+                    x["threat_critical"], x["threat_high"],
+                    x["threat_top_signature"], reason])
+    return out.getvalue().encode()
+
+
 def page_ml(M, B=None):
     if not M:
         return layout("ML", "<h1>No model metrics yet</h1>"
@@ -2665,6 +2940,11 @@ def page_reports(datadir):
             b.append(f"<tr><td><a href='/reports/{esc(name)}'>{esc(name)}</a></td>"
                      f"<td>{os.path.getsize(f)//1024} KB</td></tr>")
         b.append("</table>")
+    cr = os.path.join(datadir, "CLASSIFICATION-REPORT.md")
+    if os.path.exists(cr):
+        b.append("<h2>ML classification</h2><table><tr><th>Report</th><th>Size</th></tr>"
+                 "<tr><td><a href='/classification-report'>CLASSIFICATION-REPORT.md</a></td>"
+                 f"<td>{os.path.getsize(cr)//1024} KB</td></tr></table>")
     return layout("Reports", "".join(b), "reports")
 
 
@@ -2767,6 +3047,7 @@ def make_handler(app):
                 return
             try:
                 R, M = app.data.load()
+                C = app.data.load_classification()
             except Exception as e:
                 self.send_html(503, layout("Error", f"<h1>Data unavailable</h1><p>{esc(e)}</p>"))
                 return
@@ -2774,7 +3055,7 @@ def make_handler(app):
             if path == "/":
                 self.send_html(200, page_hunt_index(app.data.load_behavior()))
             elif path == "/overview":
-                self.send_html(200, page_overview(R, M, app.data.stats()))
+                self.send_html(200, page_overview(R, M, app.data.stats(), C))
             elif path == "/traffic":
                 self.send_html(200, page_traffic(R, app.data.stats()))
             elif path == "/timeline":
@@ -2784,13 +3065,13 @@ def make_handler(app):
             elif path.startswith("/investigate/"):
                 tip = urllib.parse.unquote(path[len("/investigate/"):])
                 self.send_html(200, page_investigate(app.data.load_behavior(),
-                                                     app.data.load_events(), tip))
+                                                     app.data.load_events(), tip, C))
             elif path == "/sources":
                 self.send_html(200, page_sources(R))
             elif path.startswith("/source/"):
                 ip = urllib.parse.unquote(path[len("/source/"):])
                 qs = urllib.parse.parse_qs(parsed.query)
-                self.send_html(200, page_source(R, app.data.load_events(), ip, qs))
+                self.send_html(200, page_source(R, app.data.load_events(), ip, qs, C))
             elif path == "/campaigns":
                 self.send_html(200, page_campaigns(R))
             elif path == "/matrix":
@@ -2799,7 +3080,7 @@ def make_handler(app):
                 self.send_html(200, page_behavior(app.data.load_behavior()))
             elif path.startswith("/case/"):
                 ip = urllib.parse.unquote(path[len("/case/"):])
-                self.send_html(200, page_case(app.data.load_behavior(), ip))
+                self.send_html(200, page_case(app.data.load_behavior(), ip, C))
             elif path == "/events":
                 qs = urllib.parse.parse_qs(parsed.query)
                 self.send_html(200, page_events(R, app.data.load_events(), qs,
@@ -2814,6 +3095,30 @@ def make_handler(app):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path == "/classification":
+                qs = urllib.parse.parse_qs(parsed.query)
+                self.send_html(200, page_classification(C, qs))
+            elif path == "/classification.csv":
+                qs = urllib.parse.parse_qs(parsed.query)
+                body = classification_csv(C, qs) if C else b""
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition",
+                                 "attachment; filename=classification.csv")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/classification-report":
+                fp = os.path.join(app.dir, "CLASSIFICATION-REPORT.md")
+                if not os.path.exists(fp):
+                    self.send_html(404, layout("404", "<h1>Report not found</h1>"))
+                else:
+                    body = open(fp, encoding="utf-8").read().encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/plain; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
             elif path == "/ml":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
             elif path == "/reports":

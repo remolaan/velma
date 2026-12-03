@@ -65,10 +65,11 @@ The pipeline expects `python3.12`/3.10+; `run_pipeline.sh` auto-selects
 | `tools/velma_web.py` | all HTTP routes, HTML pages, SVG charts, graph JS, APIs |
 | `tools/pan_research.py` | CSV → events/dossiers/features/sequences; risk and weak labels |
 | `tools/pan_ml.py` | logistic + one-vs-rest + Markov; exports `ml_metrics.json` |
+| `tools/pan_classify.py` | supervised source classifier; exports `classification.json` |
 | `tools/pan_behavior.py` | phase/timing/verdict engine; exports `behavior.json` |
 | `tools/pan_report.py` | standalone weekly HTML report |
 | `tools/make_demo_data.py` | synthetic RFC 5737 PAN CSV generator |
-| `tools/run_pipeline.sh` | research → ML → behaviour → report |
+| `tools/run_pipeline.sh` | research → ML → behaviour → classification → report |
 | `tools/syslog_capture.py` | optional UDP/TCP syslog debug capture |
 | `tools/grafana_start.sh` | rootless Podman Grafana launcher |
 | `demo/sample-pan.csv` | synthetic input, safe to publish |
@@ -114,11 +115,18 @@ The browser receives this as `<script id="story-data">` and renders it in
 The studio and graph rely on `behavior.json["cases"]`. If you change verdict
 strings, check `_hunt_cat()` and the studio categories.
 
-### ML page
+### ML pages
 
 `page_ml()` reads every field defensively; `ml_metrics.json` may be missing.
 Do not reintroduce precision/recall as the main story. The page is meant to be
 explanatory (sigmoid, weights, scatter, rules, worked example, Markov).
+
+`page_classification()` reads `classification.json`. It shows held-out binary
+and multi-class metrics, confusion matrices, signed feature weights and a
+filterable per-source prediction explorer. The model uses source-behaviour
+features only; THREAT evidence is attached after prediction as context. Keep
+the weak-label caveat visible: metrics measure agreement with the rule
+taxonomy, not proof of compromise.
 
 ### Events search
 
@@ -136,6 +144,10 @@ column, update both the table and `events.csv`.
 - `behavior.json` has `meta` and `cases`; each case has `src`, `country`, `risk`,
   `chain`, `sessions`, `bytes`, `first`, `last`, `span_s`, `verdict`,
   `confidence`, `automation_score`, `evidence`, `features`, `label`, `flags`.
+- `classification.json` has `meta`, `binary`, `multiclass`, `feature_importance`,
+  `class_importance` and `predictions`. Predictions carry `src`, `predicted`,
+  `p_attack`, `p_class`, `confidence`, `reasons`, `rule_label`, `risk` and
+  optional THREAT context fields.
 - Case `features` include `phases`, `first_events`, `last_events`, `apps`,
   `ends`, timing and payload stats. The graph builder recomputes phases from raw
   events, so it does not depend on those samples.
@@ -149,7 +161,7 @@ python3 tools/velma_web.py --data $P --port 8099 &
 for u in / /overview /investigate /investigate/203.0.113.45 \
          /traffic /timeline /sources /source/203.0.113.45 \
          /campaigns /matrix /behavior /case/203.0.113.45 \
-         /events /ml /reports /events.csv; do
+         /events /classification /ml /reports /events.csv /classification.csv; do
   curl -s -o /dev/null -w "$u %{http_code}\n" "http://127.0.0.1:8099$u"
 done
 ```
