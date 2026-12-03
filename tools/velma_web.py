@@ -3041,7 +3041,7 @@ def page_models(datadir):
          "<p class='explain'>Uses no labels. Unusual does not mean malicious: treat these "
          "as a review queue.</p>",
          bars([(a["src"], a["score"] * 100) for a in K["anomalies"][:10]],
-              unit="score 0-100"),
+              unit="score"),
          "<table><tr><th>Source</th><th>Score</th><th>Rule label</th>"
          "<th>Furthest from average</th></tr>"]
     for a in K["anomalies"]:
@@ -3065,7 +3065,7 @@ def page_models(datadir):
                  f"<td>{m['f1']:.3f}</td><td>{m['roc_auc']:.3f}</td>"
                  f"<td>{m['fp']}</td><td>{m['fn']}</td></tr>")
     b.append("</table><h2>What the Random Forest relies on</h2>")
-    b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="% of split gain"))
+    b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="%"))
     return layout("Models", "".join(b), "models")
 
 
