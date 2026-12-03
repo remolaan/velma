@@ -180,3 +180,14 @@ velma/
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Log correlation
+
+`/correlation` maps TRAFFIC and optional THREAT evidence to seven attack categories:
+
+```bash
+tools/run_pipeline.sh demo/sample-pan.csv analysis demo/sample-threat.csv
+```
+
+`demo/sample-threat.csv` is synthetic. ACC-style context is recomputed from the
+TRAFFIC export and is not counted as independent corroboration.

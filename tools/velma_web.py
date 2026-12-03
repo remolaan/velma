@@ -473,6 +473,7 @@ def layout(title, body, active=""):
             ("sources", "Sources", "/sources"),
             ("campaigns", "Campaigns", "/campaigns"),
             ("matrix", "Attack Matrix", "/matrix"),
+            ("correlation", "Correlation", "/correlation"),
             ("behavior", "Behaviour", "/behavior"),
             ("events", "Events", "/events"),
             ("classification", "Classification", "/classification"),
@@ -2929,6 +2930,73 @@ def page_ml(M, B=None):
              "<code>analysis/behavior.json</code>.</p>")
     return layout("ML Models", "".join(b), "ml")
 
+def page_correlation(datadir):
+    try:
+        with open(os.path.join(datadir, "correlation.json")) as fh:
+            K = json.load(fh)
+    except (OSError, ValueError):
+        return layout("Correlation", "<h1>No correlation data</h1><p class='meta'>Run "
+                      "tools/pan_correlate.py first.</p>", "correlation")
+    meta, found = K["meta"], K["findings"]
+    loaded = meta["threat_loaded"]
+    b = ["<h1>Log Correlation</h1>",
+         "<div class='sub'>TRAFFIC and THREAT evidence per attack category. ACC-style "
+         "context is recomputed from TRAFFIC, so it does not count as corroboration.</div>"]
+    if loaded:
+        b.append(f"<div class='note'>THREAT log loaded: {meta['alerts']:,} alerts, "
+                 f"{meta['linked']:,} tied to a TRAFFIC session, {meta['unmapped']:,} "
+                 "outside these categories.</div>")
+    else:
+        b.append("<div class='note'>No THREAT log loaded. THREAT columns are unknown, "
+                 "not zero.</div>")
+    b.append("<h2>Coverage</h2><table><tr><th>Attack category</th><th>Corroborated</th>"
+             "<th>Threat only</th><th>Traffic only</th></tr>")
+    for c in K["categories"]:
+        n = collections.Counter(f["status"] for f in found if f["category"] == c["key"])
+        corr, thr, trf = n["corroborated"], n["threat only"], n["traffic only"]
+        if not loaded:
+            corr = thr = "not evaluated"
+            if c["needs_threat"] or c["key"] == "blended":
+                trf = "not evaluated"
+        elif c["needs_threat"]:
+            trf = "n/a"
+        b.append(f"<tr><td><a href='#{c['key']}'>{esc(c['name'])}</a></td>"
+                 f"<td>{corr}</td><td>{thr}</td><td>{trf}</td></tr>")
+    b.append("</table>")
+
+    def cell(items):
+        return "<br>".join(esc(x) for x in items[:4]) or "<span class='meta'>none</span>"
+
+    def when(t):
+        return datetime.datetime.fromtimestamp(
+            t, datetime.timezone.utc).strftime("%m-%d %H:%M:%S")
+
+    for c in K["categories"]:
+        rows = [f for f in found if f["category"] == c["key"]]
+        b.append(f"<h2 id='{c['key']}'>{esc(c['name'])}</h2>")
+        if not rows:
+            b.append("<p class='meta'>No findings at current thresholds.</p>")
+            continue
+        b.append("<table><tr><th>Source</th><th>Window (log time)</th><th>Status</th>"
+                 "<th>TRAFFIC signal</th><th>THREAT signal</th><th>ACC-style context</th></tr>")
+        for f in rows[:50]:
+            colour = "red" if f["status"] == "corroborated" else "org"
+            threat = cell(f["threat"]) if loaded else "<span class='meta'>not loaded</span>"
+            if f["alerts"]:
+                threat += (f"<div class='meta'>{f['linked']}/{f['alerts']} alerts "
+                           "session-linked</div>")
+            b.append(f"<tr><td><a class='mono' href='/events?src={urllib.parse.quote(f['src'])}'>"
+                     f"{esc(f['src'])}</a></td>"
+                     f"<td class='meta'>{when(f['first'])}<br>{when(f['last'])}</td>"
+                     f"<td><span class='tag {colour}'>{esc(f['status'])}</span></td>"
+                     f"<td>{cell(f['traffic'])}</td><td>{threat}</td>"
+                     f"<td class='meta'>{esc(f['acc']) or 'none'}</td></tr>")
+        b.append("</table>")
+        if len(rows) > 50:
+            b.append(f"<p class='meta'>showing 50 of {len(rows):,}</p>")
+    return layout("Correlation", "".join(b), "correlation")
+
+
 def page_reports(datadir):
     files = sorted(glob.glob(os.path.join(datadir, "weekly-report-*.html")), reverse=True)
     b = ["<h1>Reports</h1>", "<div class='sub'>Generated weekly reports.</div>"]
@@ -3122,6 +3190,8 @@ def make_handler(app):
                     self.wfile.write(body)
             elif path == "/ml":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
+            elif path == "/correlation":
+                self.send_html(200, page_correlation(app.dir))
             elif path == "/reports":
                 self.send_html(200, page_reports(app.dir))
             elif path.startswith("/reports/"):

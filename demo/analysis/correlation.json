@@ -1,0 +1,119 @@
+{
+ "meta": {
+  "sessions": 1254,
+  "threat_loaded": true,
+  "alerts": 10,
+  "linked": 10,
+  "unmapped": 0,
+  "thresholds": {
+   "scan_targets_60s": 15,
+   "flood_conns_60s": 300,
+   "web_conns_60s": 100,
+   "slow_concurrent": 20,
+   "slow_elapsed": 60,
+   "slow_bytes": 5000,
+   "beacon_sessions": 6,
+   "beacon_cv": 0.2,
+   "beacon_bytes": 5000,
+   "threat_slack": 300,
+   "blend_window": 900
+  }
+ },
+ "categories": [
+  {
+   "key": "recon",
+   "name": "Network reconnaissance / port scanning",
+   "needs_threat": false
+  },
+  {
+   "key": "ddos",
+   "name": "Volumetric / protocol DDoS",
+   "needs_threat": false
+  },
+  {
+   "key": "appflood",
+   "name": "Application-layer flood",
+   "needs_threat": false
+  },
+  {
+   "key": "webexploit",
+   "name": "Web / application exploitation",
+   "needs_threat": true
+  },
+  {
+   "key": "malware",
+   "name": "Malware delivery / staged payloads",
+   "needs_threat": true
+  },
+  {
+   "key": "c2",
+   "name": "C2 beaconing",
+   "needs_threat": false
+  },
+  {
+   "key": "blended",
+   "name": "Blended / multi-technique",
+   "needs_threat": false
+  }
+ ],
+ "findings": [
+  {
+   "category": "recon",
+   "src": "203.0.113.45",
+   "first": 1794578399,
+   "last": 1794578456,
+   "traffic": [
+    "20 distinct host:port targets in 60 s"
+   ],
+   "threat": [
+    "scan: DEMO TCP Port Scan (medium)"
+   ],
+   "alerts": 3,
+   "linked": 3,
+   "acc": "#1 talker",
+   "status": "corroborated"
+  },
+  {
+   "category": "c2",
+   "src": "10.0.0.10",
+   "first": 1794578700,
+   "last": 1794579420,
+   "traffic": [],
+   "threat": [
+    "spyware: DEMO Command-and-Control Check-in (critical)"
+   ],
+   "alerts": 3,
+   "linked": 3,
+   "acc": "#8 talker",
+   "status": "threat only"
+  },
+  {
+   "category": "malware",
+   "src": "198.51.100.5",
+   "first": 1794578422,
+   "last": 1794578422,
+   "traffic": [],
+   "threat": [
+    "virus: DEMO Test Malware File (medium)"
+   ],
+   "alerts": 1,
+   "linked": 1,
+   "acc": "#4 talker",
+   "status": "threat only"
+  },
+  {
+   "category": "webexploit",
+   "src": "198.51.100.5",
+   "first": 1794578408,
+   "last": 1794578464,
+   "traffic": [],
+   "threat": [
+    "vulnerability: DEMO SQL Injection Attempt (high)"
+   ],
+   "alerts": 3,
+   "linked": 3,
+   "acc": "#4 talker",
+   "status": "threat only"
+  }
+ ]
+}
