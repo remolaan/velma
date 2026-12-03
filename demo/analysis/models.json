@@ -1,0 +1,273 @@
+{
+ "meta": {
+  "sources": 30,
+  "positives": 8,
+  "folds": 5
+ },
+ "anomalies": [
+  {
+   "src": "203.0.113.45",
+   "score": 0.731,
+   "rule_label": "port_scan",
+   "unusual": [
+    "sequential-port score high",
+    "distinct destination ports high",
+    "port entropy high"
+   ]
+  },
+  {
+   "src": "203.0.113.99",
+   "score": 0.642,
+   "rule_label": "flood",
+   "unusual": [
+    "TCP share low",
+    "UDP share high",
+    "max session duration low"
+   ]
+  },
+  {
+   "src": "10.0.0.10",
+   "score": 0.625,
+   "rule_label": "outbound_anomaly",
+   "unusual": [
+    "bytes per session high",
+    "TCP share low",
+    "sensitive-port share low"
+   ]
+  },
+  {
+   "src": "198.51.100.5",
+   "score": 0.62,
+   "rule_label": "beacon",
+   "unusual": [
+    "max session duration low",
+    "peak sessions in 60 s high",
+    "mean session duration low"
+   ]
+  },
+  {
+   "src": "203.0.113.10",
+   "score": 0.597,
+   "rule_label": "beacon",
+   "unusual": [
+    "activity phases high",
+    "completed sessions high",
+    "mean session duration high"
+   ]
+  },
+  {
+   "src": "198.51.100.88",
+   "score": 0.558,
+   "rule_label": "beacon",
+   "unusual": [
+    "activity phases high",
+    "client-reset share high",
+    "aged-out share low"
+   ]
+  },
+  {
+   "src": "198.51.100.23",
+   "score": 0.551,
+   "rule_label": "credential_attack",
+   "unusual": [
+    "active minutes high",
+    "sessions high",
+    "inbound sessions high"
+   ]
+  },
+  {
+   "src": "192.0.2.77",
+   "score": 0.539,
+   "rule_label": "credential_attack",
+   "unusual": [
+    "active minutes high",
+    "sessions high",
+    "inbound sessions high"
+   ]
+  },
+  {
+   "src": "192.0.2.40",
+   "score": 0.466,
+   "rule_label": "background",
+   "unusual": [
+    "inter-arrival CV high",
+    "top-App-ID share low",
+    "mean inter-arrival time high"
+   ]
+  },
+  {
+   "src": "192.0.2.38",
+   "score": 0.442,
+   "rule_label": "background",
+   "unusual": [
+    "top-App-ID share high",
+    "mean session duration low",
+    "top-port share high"
+   ]
+  },
+  {
+   "src": "192.0.2.20",
+   "score": 0.416,
+   "rule_label": "background",
+   "unusual": [
+    "inter-arrival CV high",
+    "top-port share high",
+    "top-App-ID share low"
+   ]
+  },
+  {
+   "src": "192.0.2.28",
+   "score": 0.407,
+   "rule_label": "background",
+   "unusual": [
+    "top-App-ID share high",
+    "top-port share high",
+    "port entropy low"
+   ]
+  },
+  {
+   "src": "192.0.2.21",
+   "score": 0.406,
+   "rule_label": "background",
+   "unusual": [
+    "top-App-ID share high",
+    "top-port share high",
+    "inter-arrival CV low"
+   ]
+  },
+  {
+   "src": "192.0.2.31",
+   "score": 0.397,
+   "rule_label": "background",
+   "unusual": [
+    "inter-arrival CV high",
+    "top-App-ID share low",
+    "active minutes low"
+   ]
+  },
+  {
+   "src": "192.0.2.22",
+   "score": 0.396,
+   "rule_label": "background",
+   "unusual": [
+    "inter-arrival CV high",
+    "activity span (minutes) high",
+    "mean inter-arrival time high"
+   ]
+  },
+  {
+   "src": "192.0.2.41",
+   "score": 0.396,
+   "rule_label": "background",
+   "unusual": [
+    "top-port share high",
+    "activity span (minutes) high",
+    "top-App-ID share low"
+   ]
+  },
+  {
+   "src": "192.0.2.25",
+   "score": 0.39,
+   "rule_label": "background",
+   "unusual": [
+    "activity span (minutes) high",
+    "mean inter-arrival time high",
+    "top-App-ID share low"
+   ]
+  },
+  {
+   "src": "192.0.2.30",
+   "score": 0.378,
+   "rule_label": "background",
+   "unusual": [
+    "activity span (minutes) low",
+    "top-App-ID share high",
+    "active minutes low"
+   ]
+  },
+  {
+   "src": "192.0.2.32",
+   "score": 0.376,
+   "rule_label": "background",
+   "unusual": [
+    "activity span (minutes) low",
+    "top-App-ID share high",
+    "inter-arrival CV high"
+   ]
+  },
+  {
+   "src": "192.0.2.36",
+   "score": 0.376,
+   "rule_label": "background",
+   "unusual": [
+    "activity span (minutes) low",
+    "top-App-ID share low",
+    "active minutes low"
+   ]
+  }
+ ],
+ "comparison": {
+  "random_forest": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "tn": 22,
+   "roc_auc": 1.0
+  },
+  "logistic": {
+   "precision": 1.0,
+   "recall": 0.875,
+   "f1": 0.933,
+   "tp": 7,
+   "fp": 0,
+   "fn": 1,
+   "tn": 22,
+   "roc_auc": 1.0
+  }
+ },
+ "importance": [
+  [
+   "sessions",
+   0.213
+  ],
+  [
+   "inter-arrival CV",
+   0.18
+  ],
+  [
+   "mean inter-arrival time",
+   0.12
+  ],
+  [
+   "active minutes",
+   0.111
+  ],
+  [
+   "inbound sessions",
+   0.077
+  ],
+  [
+   "completed sessions",
+   0.075
+  ],
+  [
+   "bytes per session",
+   0.057
+  ],
+  [
+   "max session duration",
+   0.037
+  ],
+  [
+   "mean session duration",
+   0.034
+  ],
+  [
+   "top-App-ID share",
+   0.034
+  ]
+ ]
+}

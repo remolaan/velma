@@ -480,6 +480,7 @@ def layout(title, body, active=""):
             ("events", "Events", "/events"),
             ("classification", "Classification", "/classification"),
             ("ml", "ML Lab", "/ml"),
+            ("models", "Anomalies", "/models"),
             ("reports", "Reports", "/reports"),
         ])
     nav += '<a href="/grafana/" target="_blank">Grafana</a>'
@@ -1031,6 +1032,8 @@ STAGES = [
      "T1190 Exploit Public-Facing Application"),
     ("Payload / malware", [],
      "T1105 Ingress Tool Transfer · T1204 User Execution"),
+    ("Inbound bot check-ins", ["inbound_beacon"],
+     "periodic inbound sessions; not evidence of C2"),
     ("Command & control", ["beacon", "outbound_anomaly"],
      "T1071 Application Layer Protocol · T1571 Non-Standard Port"),
     ("Denial of service", ["flood"],
@@ -1057,7 +1060,8 @@ def page_matrix(R):
     D = R["dossiers"]
     classes = collections.defaultdict(list)
     for d in D:
-        classes[d["label"]].append(d)
+        inbound = d["label"] == "beacon" and d.get("inbound")
+        classes["inbound_beacon" if inbound else d["label"]].append(d)
     b = ["<h1>Attack Matrix</h1>",
          "<div class='sub'>Observed behaviour mapped to attack stages and MITRE ATT&amp;CK "
          "techniques. Bars show session volume.</div>"]
@@ -3022,6 +3026,49 @@ def page_correlation(datadir, R):
     return layout("Correlation", "".join(b), "correlation")
 
 
+def page_models(datadir):
+    try:
+        with open(os.path.join(datadir, "models.json")) as fh:
+            K = json.load(fh)
+    except (OSError, ValueError):
+        return layout("Models", "<h1>No model data</h1><p class='meta'>Run "
+                      "tools/pan_models.py first.</p>", "models")
+    meta = K["meta"]
+    b = ["<h1>Anomaly Detection and Model Comparison</h1>",
+         f"<div class='sub'>{meta['sources']:,} sources · {meta['positives']:,} flagged "
+         "by the rules</div>",
+         "<h2>Most unusual sources (Isolation Forest)</h2>",
+         "<p class='explain'>Uses no labels. Unusual does not mean malicious: treat these "
+         "as a review queue.</p>",
+         bars([(a["src"], a["score"] * 100) for a in K["anomalies"][:10]],
+              unit="score 0-100"),
+         "<table><tr><th>Source</th><th>Score</th><th>Rule label</th>"
+         "<th>Furthest from average</th></tr>"]
+    for a in K["anomalies"]:
+        b.append(f"<tr><td><a class='mono' href='/source/{esc(a['src'])}'>{esc(a['src'])}</a></td>"
+                 f"<td>{a['score']:.3f}</td><td>{esc(a['rule_label'])}</td>"
+                 f"<td>{esc(', '.join(a['unusual']))}</td></tr>")
+    b.append("</table><h2>Random Forest vs logistic regression</h2>")
+    if not K["comparison"]:
+        b.append("<p class='meta'>Not enough sources in both classes to evaluate.</p>")
+        return layout("Models", "".join(b), "models")
+    b.append(f"<div class='note'>{meta['folds']}-fold cross-validation on weak labels. The "
+             "labels come from rules that use similar features, so these scores show "
+             "agreement with the rules, not real detection accuracy."
+             + (" This dataset is too small to compare models." if meta["sources"] < 200
+                else "") + "</div>")
+    b.append("<table><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th>"
+             "<th>ROC-AUC</th><th>False positives</th><th>Missed</th></tr>")
+    for key, name in (("random_forest", "Random Forest"), ("logistic", "Logistic regression")):
+        m = K["comparison"][key]
+        b.append(f"<tr><td>{name}</td><td>{m['precision']:.3f}</td><td>{m['recall']:.3f}</td>"
+                 f"<td>{m['f1']:.3f}</td><td>{m['roc_auc']:.3f}</td>"
+                 f"<td>{m['fp']}</td><td>{m['fn']}</td></tr>")
+    b.append("</table><h2>What the Random Forest relies on</h2>")
+    b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="% of split gain"))
+    return layout("Models", "".join(b), "models")
+
+
 def page_reports(datadir, R):
     K = load_correlation(datadir)
     files = sorted(glob.glob(os.path.join(datadir, "weekly-report-*.html")), reverse=True)
@@ -3220,6 +3267,8 @@ def make_handler(app):
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
             elif path == "/correlation":
                 self.send_html(200, page_correlation(app.dir, R))
+            elif path == "/models":
+                self.send_html(200, page_models(app.dir))
             elif path == "/reports":
                 self.send_html(200, page_reports(app.dir, R))
             elif path in ("/reports/incident", "/reports/findings.csv"):

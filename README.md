@@ -194,3 +194,11 @@ TRAFFIC export and is not counted as independent corroboration.
 
 `/reports` shows a report dashboard for the same findings, with a printable
 incident report (`/reports/incident`, print to PDF from the browser) and a CSV.
+
+## Anomaly detection
+
+`/models` ranks unusual sources with an Isolation Forest and compares a Random
+Forest with logistic regression (`tools/pan_models.py`, standard library only).
+Supervised scores use rule-derived weak labels.
+
+Tests: `python3 -m unittest discover -s tools`
