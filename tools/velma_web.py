@@ -2977,6 +2977,7 @@ def page_correlation(datadir, R):
         b.append("<div class='note'>No THREAT log loaded. THREAT columns are unknown, "
                  "not zero.</div>")
     b.append(charts.kpis(K, R))
+    b.append(charts.filter_bar(K))
     b.append(charts.plots(K, R))
     b.append("<h2>Coverage</h2><table><tr><th>Attack category</th><th>Corroborated</th>"
              "<th>Threat only</th><th>Traffic only</th></tr>")
@@ -3014,7 +3015,8 @@ def page_correlation(datadir, R):
             if f["alerts"]:
                 threat += (f"<div class='meta'>{f['linked']}/{f['alerts']} alerts "
                            "session-linked</div>")
-            b.append(f"<tr><td><a class='mono' href='/events?src={urllib.parse.quote(f['src'])}'>"
+            b.append(f"<tr {charts.tags(f['category'], f['status'], f['src'])}>"
+                     f"<td><a class='mono' href='/events?src={urllib.parse.quote(f['src'])}'>"
                      f"{esc(f['src'])}</a></td>"
                      f"<td class='meta'>{when(f['first'])}<br>{when(f['last'])}</td>"
                      f"<td><span class='tag {colour}'>{esc(f['status'])}</span></td>"
@@ -3023,7 +3025,7 @@ def page_correlation(datadir, R):
         b.append("</table>")
         if len(rows) > 50:
             b.append(f"<p class='meta'>showing 50 of {len(rows):,}</p>")
-    return layout("Correlation", "".join(b), "correlation")
+    return layout("Correlation", "".join(b) + charts.interactive(), "correlation")
 
 
 def page_models(datadir):
@@ -3042,16 +3044,19 @@ def page_models(datadir):
          "as a review queue.</p>",
          bars([(a["src"], a["score"] * 100) for a in K["anomalies"][:10]],
               unit="score"),
+         "<p><label>Minimum score <input id='minscore' type='range' min='0' max='1' "
+         "step='0.01' value='0'></label> <span class='meta' id='minout'></span></p>",
          "<table><tr><th>Source</th><th>Score</th><th>Rule label</th>"
          "<th>Furthest from average</th></tr>"]
     for a in K["anomalies"]:
-        b.append(f"<tr><td><a class='mono' href='/source/{esc(a['src'])}'>{esc(a['src'])}</a></td>"
+        b.append(f"<tr data-score='{a['score']}'>"
+                 f"<td><a class='mono' href='/source/{esc(a['src'])}'>{esc(a['src'])}</a></td>"
                  f"<td>{a['score']:.3f}</td><td>{esc(a['rule_label'])}</td>"
                  f"<td>{esc(', '.join(a['unusual']))}</td></tr>")
     b.append("</table><h2>Random Forest vs logistic regression</h2>")
     if not K["comparison"]:
         b.append("<p class='meta'>Not enough sources in both classes to evaluate.</p>")
-        return layout("Models", "".join(b), "models")
+        return layout("Models", "".join(b) + charts.interactive(), "models")
     b.append(f"<div class='note'>{meta['folds']}-fold cross-validation on weak labels. The "
              "labels come from rules that use similar features, so these scores show "
              "agreement with the rules, not real detection accuracy."
@@ -3066,7 +3071,7 @@ def page_models(datadir):
                  f"<td>{m['fp']}</td><td>{m['fn']}</td></tr>")
     b.append("</table><h2>What the Random Forest relies on</h2>")
     b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="%"))
-    return layout("Models", "".join(b), "models")
+    return layout("Models", "".join(b) + charts.interactive(), "models")
 
 
 def page_reports(datadir, R):
@@ -3089,7 +3094,7 @@ def page_reports(datadir, R):
         b.append("<h2>ML classification</h2><table><tr><th>Report</th><th>Size</th></tr>"
                  "<tr><td><a href='/classification-report'>CLASSIFICATION-REPORT.md</a></td>"
                  f"<td>{os.path.getsize(cr)//1024} KB</td></tr></table>")
-    return layout("Reports", "".join(b), "reports")
+    return layout("Reports", "".join(b) + charts.interactive(), "reports")
 
 
 class App:

@@ -29,6 +29,81 @@ CHART_CSS = """
 .key{display:flex;gap:16px;font-size:12px;margin-bottom:8px}
 .key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 """
+UI_CSS = """
+.bar{position:sticky;top:46px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+background:#0d1117;padding:10px 0}
+.pick{cursor:pointer}.vz rect:hover{filter:brightness(1.3)}.vz .off{opacity:.15}
+th.sort{cursor:pointer}th.sort:hover{color:var(--ink)}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+#tip{position:fixed;z-index:9;display:none;pointer-events:none;max-width:280px;background:#1f2630;
+border:1px solid #484f58;border-radius:6px;padding:6px 9px;font-size:12px}
+"""
+# Filtering, tooltips and sorting. No libraries; pages still read fine without it.
+UI_JS = """
+(function(){
+var $=function(i){return document.getElementById(i)};
+var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+all('.vz rect').forEach(function(r){
+  var t=r.querySelector('title');if(!t)return;
+  var text=t.textContent;r.setAttribute('aria-label',text);t.remove();
+  r.addEventListener('mousemove',function(e){
+    tip.textContent=text;tip.style.display='block';
+    tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';
+    tip.style.top=(e.clientY+14)+'px';});
+  r.addEventListener('mouseleave',function(){tip.style.display='none'});
+});
+function apply(){
+  if(!$('fc'))return;
+  var c=$('fc').value,s=$('fs').value,q=$('fq').value.trim(),shown=0,total=0;
+  all('[data-c]').forEach(function(el){
+    var src=el.getAttribute('data-q');
+    var ok=(!c||el.getAttribute('data-c')===c)&&(!s||el.getAttribute('data-s')===s)
+      &&(!q||!src||src.indexOf(q)>=0);
+    if(el.tagName==='TR'){total++;el.hidden=!ok;if(ok)shown++;}
+    else el.classList.toggle('off',!ok);
+  });
+  $('fn').textContent=shown+' of '+total+' rows shown';
+}
+if($('fc')){
+  ['fc','fs','fq'].forEach(function(i){$(i).addEventListener('input',apply)});
+  $('fx').addEventListener('click',function(){$('fc').value=$('fs').value=$('fq').value='';apply()});
+  all('.pick').forEach(function(m){m.addEventListener('click',function(){
+    $('fc').value=m.getAttribute('data-c');$('fs').value=m.getAttribute('data-s');
+    $('fq').value=m.getAttribute('data-q');apply();});});
+  apply();
+}
+all('table').forEach(function(t){
+  var heads=Array.prototype.slice.call(t.rows[0].cells);
+  heads.forEach(function(th,n){
+    th.className='sort';th.tabIndex=0;
+    function sort(){
+      var up=th.getAttribute('aria-sort')!=='ascending';
+      heads.forEach(function(h){h.removeAttribute('aria-sort')});
+      th.setAttribute('aria-sort',up?'ascending':'descending');
+      var rows=Array.prototype.slice.call(t.rows,1);
+      rows.sort(function(a,b){
+        var x=a.cells[n].textContent,y=b.cells[n].textContent;
+        return (up?1:-1)*x.localeCompare(y,undefined,{numeric:true});});
+      rows.forEach(function(r){r.parentNode.appendChild(r)});
+    }
+    th.addEventListener('click',sort);
+    th.addEventListener('keydown',function(e){if(e.key==='Enter')sort()});
+  });
+});
+var min=$('minscore');
+if(min)min.addEventListener('input',function(){
+  var shown=0;
+  all('tr[data-score]').forEach(function(r){
+    r.hidden=+r.getAttribute('data-score')<+min.value;if(!r.hidden)shown++;});
+  $('minout').textContent=(+min.value).toFixed(2)+' · '+shown+' sources';
+});
+})();
+"""
+
+
+def interactive():
+    return f"<style>{UI_CSS}</style><script>{UI_JS}</script>"
 
 
 def esc(v):
@@ -37,6 +112,23 @@ def esc(v):
 
 def when(t, fmt="%m-%d %H:%M"):
     return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime(fmt)
+
+
+def tags(category="", status="", source=""):
+    """Attributes the filter bar matches on."""
+    return f"data-c='{esc(category)}' data-s='{esc(status)}' data-q='{esc(source)}'"
+
+
+def filter_bar(K):
+    cats = "".join(f"<option value='{esc(c['key'])}'>{esc(c['name'])}</option>"
+                   for c in K["categories"])
+    stats = "".join(f"<option value='{k}'>{label}</option>" for k, _, label in STATUS)
+    return ("<div class='bar'><select id='fc' aria-label='Category'>"
+            f"<option value=''>All categories</option>{cats}</select>"
+            "<select id='fs' aria-label='Evidence'><option value=''>All evidence</option>"
+            f"{stats}</select><input id='fq' type='search' placeholder='Source IP' "
+            "aria-label='Source IP'><button class='btn ghost' id='fx' type='button'>Reset"
+            "</button><span class='meta' id='fn'></span></div>")
 
 
 def key():
@@ -60,7 +152,8 @@ def category_bars(K):
             if n:
                 w = 470 * n / top
                 out.append(f"<rect x='{x:.1f}' y='{y + 6}' width='{max(w - 2, 2):.1f}' "
-                           f"height='16' rx='3' fill='var({colour})'>"
+                           f"height='16' rx='3' fill='var({colour})' class='pick' "
+                           f"{tags(c['key'], status)}>"
                            f"<title>{esc(c['name'])}: {n} {label.lower()}</title></rect>")
                 x += w
         total = totals[c["key"]]
@@ -88,7 +181,8 @@ def swimlane(K):
         for f in (f for f in found if f["category"] == c["key"]):
             out.append(f"<rect x='{X(f['first']):.1f}' y='{y - 6}' "
                        f"width='{max(X(f['last']) - X(f['first']), 8):.1f}' height='12' rx='4' "
-                       f"fill='var({COLOUR[f['status']]})' fill-opacity='.9'>"
+                       f"fill='var({COLOUR[f['status']]})' fill-opacity='.9' class='pick' "
+                       f"{tags(f['category'], f['status'], f['src'])}>"
                        f"<title>{esc(f['src'])} · {esc(f['status'])} · "
                        f"{when(f['first'])} to {when(f['last'])} UTC</title></rect>")
     for k, anchor in ((0, "start"), (.5, "middle"), (1, "end")):
@@ -180,7 +274,7 @@ def action_table(K, limit, link=True):
         src = (f"<a class='mono' href='/source/{esc(f['src'])}'>{esc(f['src'])}</a>"
                if link else esc(f["src"]))
         evidence = "<br>".join(esc(x) for x in (f["traffic"] + f["threat"])[:3])
-        out.append(f"<tr><td>{i}</td><td>{src}</td><td>{esc(names[f['category']])}</td>"
+        out.append(f"<tr {tags(f['category'], f['status'], f['src'])}><td>{i}</td><td>{src}</td><td>{esc(names[f['category']])}</td>"
                    f"<td>{esc(f['status'])}<br>{evidence}</td>"
                    f"<td>{esc(f.get('severity') or 'not rated')}</td>"
                    f"<td>{esc(NEXT_STEP[f['category']])}</td></tr>")
@@ -215,7 +309,7 @@ def dashboard(K, R):
             "<p><a class='btn' href='/reports/incident'>Open printable report</a> "
             "<a class='btn ghost' href='/reports/incident?download=1'>Download HTML</a> "
             "<a class='btn ghost' href='/reports/findings.csv'>Findings CSV</a></p>"
-            + kpis(K, R) + f"<div class='note'>{esc(summary(K))}</div>"
+            + kpis(K, R) + f"<div class='note'>{esc(summary(K))}</div>" + filter_bar(K)
             + plots(K, R) + "<h2>What to review first</h2>" + action_table(K, 10))
 
 
