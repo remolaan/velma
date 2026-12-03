@@ -1,7 +1,7 @@
 # ML Source Classification
 
-Generated: 2026-12-03T16:19:14  
-Rows: 30 · train 22 · test 8  
+Generated: 2026-12-03T16:26:26
+Rows: 30 · train 22 · test 8
 Features: 28 · target classes: background, beacon, credential_or_flood, outbound_anomaly, scan_or_enum
 
 > **Weak labels.** Targets are derived from the existing rule engine. They are useful for triage, not ground truth. Do not present these metrics as proof of compromise.
@@ -17,7 +17,7 @@ Features: 28 · target classes: background, beacon, credential_or_flood, outboun
 ## Multi-class behaviour
 
 - Accuracy: 100.0%
-- Macro F1: 0.600
+- Macro F1 (evaluated classes): 1.000
 - Weighted F1: 1.000
 
 | Class | Support | Precision | Recall | F1 |

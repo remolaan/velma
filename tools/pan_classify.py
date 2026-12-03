@@ -317,12 +317,14 @@ def multiclass(rows, X, train_idx, test_idx):
         per[c] = {"support": support, "precision": round(prec, 3),
                   "recall": round(rec, 3), "f1": round(f1, 3)}
     acc = sum(1 for i in test_idx if preds[i] == rows[i]["target"]) / max(1, len(test_idx))
-    macro = sum(v["f1"] for v in per.values()) / max(1, len(per))
+    evaluated = [v for v in per.values() if v["support"] > 0]
+    macro = sum(v["f1"] for v in evaluated) / max(1, len(evaluated))
     weighted = sum(v["f1"] * v["support"] for v in per.values()) / max(1, sum(v["support"] for v in per.values()))
     return {
         "classes": classes,
         "accuracy": round(acc, 3),
         "macro_f1": round(macro, 3),
+        "evaluated_classes": len(evaluated),
         "weighted_f1": round(weighted, 3),
         "per_class": per,
         "confusion": {f"{a}|{b}": n for (a, b), n in confusion.items()},
@@ -366,8 +368,8 @@ def write_report(path, meta, binary, multi, importance):
     L = []
     L.append("# ML Source Classification")
     L.append("")
-    L.append(f"Generated: {meta['generated']}  ")
-    L.append(f"Rows: {meta['rows']:,} · train {meta['train']:,} · test {meta['test']:,}  ")
+    L.append(f"Generated: {meta['generated']}")
+    L.append(f"Rows: {meta['rows']:,} · train {meta['train']:,} · test {meta['test']:,}")
     L.append(f"Features: {len(meta['features'])} · target classes: {', '.join(meta['classes'])}")
     L.append("")
     L.append("> **Weak labels.** Targets are derived from the existing rule engine. "
@@ -385,7 +387,7 @@ def write_report(path, meta, binary, multi, importance):
     L.append("## Multi-class behaviour")
     L.append("")
     L.append(f"- Accuracy: {multi['accuracy']:.1%}")
-    L.append(f"- Macro F1: {multi['macro_f1']:.3f}")
+    L.append(f"- Macro F1 (evaluated classes): {multi['macro_f1']:.3f}")
     L.append(f"- Weighted F1: {multi['weighted_f1']:.3f}")
     L.append("")
     L.append("| Class | Support | Precision | Recall | F1 |")

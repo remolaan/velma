@@ -2519,7 +2519,7 @@ def page_classification(C, qs):
     b.append("<div class='kpis'>")
     for n, l in [(f"{len(attacks):,}", "predicted attack"),
                  (f"{len(high):,}", "high confidence"),
-                 (f"{mc['macro_f1']:.2f}", "macro F1"),
+                 (f"{mc['macro_f1']:.2f}", "macro F1 (evaluated)"),
                  (f"{bd['roc_auc']:.3f}", "ROC-AUC"),
                  (f"{bd['pr_auc']:.3f}", "PR-AUC"),
                  (f"{bd['precision']:.0%} / {bd['recall']:.0%}", "precision / recall")]:
@@ -2552,7 +2552,8 @@ def page_classification(C, qs):
 
     b.append("<h2>Multi-class behaviour</h2>")
     b.append(f"<div class='sub'>accuracy {mc['accuracy']:.1%} · macro F1 "
-             f"{mc['macro_f1']:.3f} · weighted F1 {mc['weighted_f1']:.3f}</div>")
+             f"{mc['macro_f1']:.3f} (evaluated classes) · weighted F1 "
+             f"{mc['weighted_f1']:.3f}</div>")
     b.append("<table><tr><th>Class</th><th>Support</th><th>Precision</th>"
              "<th>Recall</th><th>F1</th></tr>")
     for c, v in mc["per_class"].items():
