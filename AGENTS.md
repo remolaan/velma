@@ -2,6 +2,10 @@
 
 Orientation for any AI/code agent working on Velma.
 
+> **Start here:** [`AGENT-README.md`](AGENT-README.md) is the full handover:
+> product goal, current state, ML design, metrics, roadmap, open tasks, data
+> contracts and verification checklist. This file is the short rule sheet.
+
 ## What this project is
 
 Velma is an **investigation-first SOC console for honeypot traffic recorded by a

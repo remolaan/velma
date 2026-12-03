@@ -140,7 +140,8 @@ velma/
 ├── docs/                   # data sources, investigation, architecture, pipeline
 ├── deploy/                 # systemd unit + env example
 ├── grafana/                # dashboards and provisioning
-├── AGENTS.md               # orientation for AI/code agents
+├── AGENT-README.md         # full agent handover and roadmap
+├── AGENTS.md               # short orientation for AI/code agents
 └── README.md
 ```
 
@@ -165,6 +166,8 @@ velma/
 
 ## Documentation
 
+- [`AGENT-README.md`](AGENT-README.md) — full handover for another AI/code agent:
+  goals, current state, ML details, roadmap, tasks and invariants.
 - [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md) — where data comes from, fields,
   zones, NAT, export/privacy notes.
 - [`docs/INVESTIGATION.md`](docs/INVESTIGATION.md) — how the attack path, phases,
