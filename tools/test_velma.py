@@ -5,6 +5,7 @@ import unittest
 
 import pan_correlate as pc
 import pan_models as pm
+import pan_story as ps
 
 
 def row(t, src="a", port="80", elapsed=0, zone="INTERNET", sid="1"):
@@ -63,6 +64,21 @@ class Models(unittest.TestCase):
 
     def test_constant_features(self):
         self.assertEqual(len(pm.isolation_scores([[1, 1]] * 5)), 5)
+
+
+class Story(unittest.TestCase):
+    def test_port_ranges(self):
+        self.assertEqual(ps.port_ranges({"1", "2", "3", "7", "0", ""}), ["1-3", "7"])
+
+    def test_unreliable_ml_type_is_not_named(self):
+        self.assertFalse(ps.reliable({"tested": True, "examples": 3, "precision": 0, "recall": 0}))
+        self.assertFalse(ps.reliable({"tested": False, "examples": 1}))
+
+    def test_chapters_and_motive(self):
+        rows = [row(i, port="3389") for i in range(60)] + [row(2000, port="80")]
+        self.assertEqual([c["kind"] for c in ps.chapters(rows)], ["login", "web"])
+        self.assertIn("RDP", ps.motive(rows, set(), "")[0])
+        self.assertEqual(ps.motive([row(0)], set(), "")[0], "Unclear")
 
 
 if __name__ == "__main__":

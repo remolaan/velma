@@ -203,3 +203,8 @@ Forest with logistic regression (`tools/pan_models.py`, standard library only).
 Supervised scores use rule-derived weak labels.
 
 Tests: `python3 -m unittest discover -s tools`
+
+## Attack stories
+
+`/story` shows each source from first request to last, with a zoomable graph,
+port and IP ranges, a likely motive (an inference, not a fact) and an ML type.

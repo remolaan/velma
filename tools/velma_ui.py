@@ -6,7 +6,8 @@ esc = charts.esc
 # Five sections replace the old row of fifteen links. key, label, url
 SECTIONS = [
     ("Dashboard", [("home", "Today", "/"), ("overview", "Statistics", "/overview")]),
-    ("Investigate", [("investigate", "Cases", "/investigate"),
+    ("Investigate", [("story", "Attack stories", "/story"),
+                     ("investigate", "Cases", "/investigate"),
                      ("behavior", "Behaviour", "/behavior"),
                      ("sources", "Sources", "/sources")]),
     ("Detections", [("correlation", "Correlation", "/correlation"),
@@ -20,7 +21,18 @@ SECTIONS = [
                  ("ml", "ML lab", "/ml")]),
 ]
 
+ICONS = {
+    "Dashboard": "<path d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/>",
+    "Investigate": "<circle cx='10' cy='10' r='6'/><path d='M15 15l6 6'/>",
+    "Detections": "<path d='M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'/>",
+    "Logs": "<path d='M5 6h14M5 12h14M5 18h9'/>",
+    "Reports": "<path d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/>",
+}
+
 CSS = """
+.side a svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
+margin-right:10px;vertical-align:-3px;flex:none}
+.side a{white-space:nowrap}
 :root{--bg:#11151d;--panel:#191f2a;--line:#2c3444;--tx:#e1e6ef;--dim:#98a3b6;--blu:#7aa7ff}
 body{font-size:14px;font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
 .side{position:fixed;inset:0 auto 0 0;width:200px;background:#0c0f15;
@@ -89,7 +101,8 @@ document.querySelectorAll('.wrap p.explain').forEach(function(p){
 def shell(body, active):
     current = next((tabs for _, tabs in SECTIONS if any(k == active for k, _, _ in tabs)), [])
     side = "".join(
-        f"<a href='{tabs[0][2]}' class='{'on' if tabs is current else ''}'>{name}</a>"
+        f"<a href='{tabs[0][2]}' class='{'on' if tabs is current else ''}'>"
+        f"<svg viewBox='0 0 24 24' aria-hidden='true'>{ICONS[name]}</svg>{name}</a>"
         for name, tabs in SECTIONS)
     top = "".join(f"<a href='{u}' class='{'on' if k == active else ''}'>{t}</a>"
                   for k, t, u in current)
@@ -150,7 +163,7 @@ def home(R, K):
         b.append(f"<div class='case'><div><a class='ip' href='/source/{esc(src)}'>{esc(src)}</a>"
                  f"<small>{esc(d.get('country') or 'unknown country')}, {esc(why)}</small></div>"
                  + trail(d.get("label"), cats, loaded)
-                 + f"<a class='btn' href='/investigate/{esc(src)}'>Follow attack</a></div>")
+                 + f"<a class='btn' href='/story/{esc(src)}'>Follow attack</a></div>")
     if not order:
         b.append("<p>Nothing is flagged. Check <a href='/events'>the sessions</a>.</p>")
     b.append("</div>")

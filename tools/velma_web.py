@@ -31,6 +31,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import velma_charts as charts
+import velma_story
 import velma_ui as ui
 
 CSS = """
@@ -3253,6 +3254,19 @@ def make_handler(app):
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
             elif path == "/correlation":
                 self.send_html(200, page_correlation(app.dir, R))
+            elif path == "/story" or path.startswith("/story/"):
+                try:
+                    with open(os.path.join(app.dir, "story.json")) as fh:
+                        S = json.load(fh)
+                except (OSError, ValueError):
+                    S = None
+                ip = urllib.parse.unquote(path[len("/story/"):])
+                body = velma_story.story(S, ip) if ip else velma_story.index(S)
+                if body is None:
+                    self.send_html(404, layout("Not found", "<h1>No story for this source</h1>",
+                                               "story"))
+                else:
+                    self.send_html(200, layout("Attack story", body, "story"))
             elif path == "/models":
                 self.send_html(200, page_models(app.dir))
             elif path == "/reports":

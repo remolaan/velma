@@ -86,6 +86,7 @@ def load_traffic(path):
                 "bytes": num(x.get("Bytes")),
                 "szone": pick(x, "Source Zone"),
                 "sid": pick(x, "Session ID"),
+                "end_reason": pick(x, "Session End Reason"),
             })
     out.sort(key=lambda r: r["t"])
     return out
