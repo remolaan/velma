@@ -191,3 +191,6 @@ tools/run_pipeline.sh demo/sample-pan.csv analysis demo/sample-threat.csv
 
 `demo/sample-threat.csv` is synthetic. ACC-style context is recomputed from the
 TRAFFIC export and is not counted as independent corroboration.
+
+`/reports` shows a report dashboard for the same findings, with a printable
+incident report (`/reports/incident`, print to PDF from the browser) and a CSV.

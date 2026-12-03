@@ -30,6 +30,8 @@ import re
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import velma_charts as charts
+
 CSS = """
 :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--tx:#c9d1d9;--dim:#8b949e;
 --red:#f85149;--org:#d29922;--grn:#3fb950;--blu:#58a6ff;--pur:#bc8cff}
@@ -484,7 +486,7 @@ def layout(title, body, active=""):
     return (f"<!doctype html><html><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
             "<link rel='icon' href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%230d1117' stroke='%2358a6ff' stroke-width='3'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%2358a6ff' stroke-width='2'/%3E%3C/svg%3E\">"
-            f"<title>{esc(title)} · Velma</title><style>{CSS}</style></head><body>"
+            f"<title>{esc(title)} · Velma</title><style>{CSS}{charts.CHART_CSS}</style></head><body>"
             f"<header><nav><span class='brand'>VELMA</span>{nav}</nav></header>"
             f"<div class='wrap'>{body}</div></body></html>")
 
@@ -2930,11 +2932,32 @@ def page_ml(M, B=None):
              "<code>analysis/behavior.json</code>.</p>")
     return layout("ML Models", "".join(b), "ml")
 
-def page_correlation(datadir):
+def load_correlation(datadir):
     try:
         with open(os.path.join(datadir, "correlation.json")) as fh:
-            K = json.load(fh)
+            return json.load(fh)
     except (OSError, ValueError):
+        return None
+
+
+def findings_csv(K):
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["source", "category", "status", "severity", "first_utc", "last_utc",
+                "traffic_signal", "threat_signal"])
+    for f in charts.priority(K):
+        cells = [f["src"], f["category"], f["status"], f.get("severity", ""),
+                 charts.when(f["first"], "%Y-%m-%d %H:%M:%S"),
+                 charts.when(f["last"], "%Y-%m-%d %H:%M:%S"),
+                 "; ".join(f["traffic"]), "; ".join(f["threat"])]
+        # Log text is attacker-influenced: stop spreadsheets running it as a formula.
+        w.writerow(["'" + c if c.startswith(("=", "+", "-", "@")) else c for c in cells])
+    return out.getvalue()
+
+
+def page_correlation(datadir, R):
+    K = load_correlation(datadir)
+    if not K:
         return layout("Correlation", "<h1>No correlation data</h1><p class='meta'>Run "
                       "tools/pan_correlate.py first.</p>", "correlation")
     meta, found = K["meta"], K["findings"]
@@ -2949,6 +2972,8 @@ def page_correlation(datadir):
     else:
         b.append("<div class='note'>No THREAT log loaded. THREAT columns are unknown, "
                  "not zero.</div>")
+    b.append(charts.kpis(K, R))
+    b.append(charts.plots(K, R))
     b.append("<h2>Coverage</h2><table><tr><th>Attack category</th><th>Corroborated</th>"
              "<th>Threat only</th><th>Traffic only</th></tr>")
     for c in K["categories"]:
@@ -2997,9 +3022,12 @@ def page_correlation(datadir):
     return layout("Correlation", "".join(b), "correlation")
 
 
-def page_reports(datadir):
+def page_reports(datadir, R):
+    K = load_correlation(datadir)
     files = sorted(glob.glob(os.path.join(datadir, "weekly-report-*.html")), reverse=True)
-    b = ["<h1>Reports</h1>", "<div class='sub'>Generated weekly reports.</div>"]
+    b = [charts.dashboard(K, R) if K else
+         "<h1>Reports</h1><p class='meta'>Run tools/pan_correlate.py for the dashboard.</p>",
+         "<h2>Weekly reports</h2>"]
     if not files:
         b.append("<p class='meta'>none yet — run tools/pan_report.py</p>")
     else:
@@ -3191,9 +3219,26 @@ def make_handler(app):
             elif path == "/ml":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
             elif path == "/correlation":
-                self.send_html(200, page_correlation(app.dir))
+                self.send_html(200, page_correlation(app.dir, R))
             elif path == "/reports":
-                self.send_html(200, page_reports(app.dir))
+                self.send_html(200, page_reports(app.dir, R))
+            elif path in ("/reports/incident", "/reports/findings.csv"):
+                K = load_correlation(app.dir)
+                if not K:
+                    self.send_html(404, layout("404", "<h1>No correlation data</h1>"))
+                    return
+                is_csv = path.endswith(".csv")
+                raw = (findings_csv(K) if is_csv else charts.printable(K, R)).encode()
+                name = "velma-findings.csv" if is_csv else "velma-incident-report.html"
+                self.send_response(200)
+                self.send_header("Content-Type", ("text/csv" if is_csv else "text/html")
+                                 + "; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                if is_csv or "download=1" in parsed.query:
+                    self.send_header("Content-Disposition", f"attachment; filename={name}")
+                self.end_headers()
+                self.wfile.write(raw)
             elif path.startswith("/reports/"):
                 name = os.path.basename(path[len("/reports/"):])
                 if not re.fullmatch(r"weekly-report-[\w.-]+\.html", name):

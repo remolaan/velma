@@ -161,6 +161,14 @@ def peak_concurrent(rows):
     return best, at
 
 
+SEVERITY = ["critical", "high", "medium", "low", "informational"]
+
+
+def worst(a, b):
+    ranked = [s for s in (a, b) if s in SEVERITY]
+    return min(ranked, key=SEVERITY.index) if ranked else ""
+
+
 def traffic_signals(rows, scale=1.0):
     """{category: [(src, first, last, text)]}. scale<1 finds near-misses."""
     found = collections.defaultdict(list)
@@ -255,6 +263,7 @@ def correlate(rows, threats):
         if not f:
             f = findings[(cat, src)] = {"category": cat, "src": src, "first": first,
                                         "last": last, "traffic": [], "threat": [],
+                                        "severity": "",
                                         "alerts": 0, "linked": 0}
         f["first"], f["last"] = min(f["first"], first), max(f["last"], last)
         return f
@@ -275,6 +284,7 @@ def correlate(rows, threats):
             # In C2 alerts the internal host is the source; keep it that way.
             f = finding(cat, a["src"], a["t"], a["t"])
             f["alerts"] += 1
+            f["severity"] = worst(f["severity"], a["sev"])
             f["linked"] += a["linked"]
             text = f"{a['sub']}: {a['name']}" + (f" ({a['sev']})" if a["sev"] else "")
             if text not in f["threat"]:
@@ -298,6 +308,8 @@ def correlate(rows, threats):
                     f["traffic"].append(note)
                 f["threat"] = sorted({f"{x['sub']}: {x['name']} ({x['sev']})" for x in near})
                 f["alerts"] = len(near)
+                for x in near:
+                    f["severity"] = worst(f["severity"], x["sev"])
                 f["linked"] = sum(x["linked"] for x in near)
 
     out = []
@@ -308,7 +320,12 @@ def correlate(rows, threats):
         out.append(f)
     order = {"corroborated": 0, "threat only": 1, "traffic only": 2}
     out.sort(key=lambda f: (order[f["status"]], f["category"], f["first"]))
+    per_minute = collections.Counter(a["t"] // 60 * 60 for a in threats or [])
     return {
+        "alert_timeline": [
+            [datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), n]
+            for t, n in sorted(per_minute.items())],
+        "severity": dict(collections.Counter(a["sev"] for a in threats or [])),
         "meta": {"sessions": len(rows), "threat_loaded": threats is not None,
                  "alerts": len(threats or []),
                  "linked": sum(a["linked"] for a in threats or []),
