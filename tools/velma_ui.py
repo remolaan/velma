@@ -1,0 +1,166 @@
+"""Console shell (sidebar and section tabs), home screen and attack trail."""
+import velma_charts as charts
+
+esc = charts.esc
+
+# Five sections replace the old row of fifteen links. key, label, url
+SECTIONS = [
+    ("Dashboard", [("home", "Today", "/"), ("overview", "Statistics", "/overview")]),
+    ("Investigate", [("investigate", "Cases", "/investigate"),
+                     ("behavior", "Behaviour", "/behavior"),
+                     ("sources", "Sources", "/sources")]),
+    ("Detections", [("correlation", "Correlation", "/correlation"),
+                    ("models", "Anomalies", "/models"),
+                    ("matrix", "Attack matrix", "/matrix"),
+                    ("campaigns", "Campaigns", "/campaigns")]),
+    ("Logs", [("events", "Sessions", "/events"), ("traffic", "Traffic", "/traffic"),
+              ("timeline", "Timeline", "/timeline")]),
+    ("Reports", [("reports", "Reports", "/reports"),
+                 ("classification", "Classifier", "/classification"),
+                 ("ml", "ML lab", "/ml")]),
+]
+
+CSS = """
+:root{--bg:#11151d;--panel:#191f2a;--line:#2c3444;--tx:#e1e6ef;--dim:#98a3b6;--blu:#7aa7ff}
+body{font-size:14px;font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+.side{position:fixed;inset:0 auto 0 0;width:200px;background:#0c0f15;
+border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+max-width:none;margin:0;gap:2px}
+.side .brand{font-size:19px;font-weight:700;color:var(--tx);padding:0 10px 18px}
+.side a{color:var(--dim);padding:9px 10px;border-radius:6px;font-size:14px}
+.side a:hover{color:var(--tx);text-decoration:none;background:var(--panel)}
+.side a.on{color:var(--tx);background:#232d42;font-weight:600}
+.side .ext{margin-top:auto;font-size:13px}
+.main{margin-left:200px}
+.tabs{display:flex;gap:22px;padding:0 28px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{color:var(--dim);padding:14px 0 11px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--tx);border-color:var(--blu)}
+.tabs a:hover{text-decoration:none;color:var(--tx)}
+.wrap{max-width:1280px;margin:0;padding:26px 28px 80px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+h2{font-size:16px;font-weight:600;border:0;margin:30px 0 10px;padding:0}
+th{background:#202837;text-transform:none;letter-spacing:0;font-size:12px}
+.kpi .l,.hunt-stat span,.metric span{text-transform:none;letter-spacing:0;font-size:12px}
+.tablebox{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tablebox table{border:0;border-radius:0;overflow:visible}
+.tablebox th{position:sticky;top:0;z-index:1}
+details.how{margin:6px 0 12px;color:var(--dim)}details.how summary{cursor:pointer}
+.bar{top:0!important;background:var(--bg)!important}
+.drawer{top:16px}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.figures{display:flex;flex-wrap:wrap;gap:12px 44px;margin:18px 0 8px}
+.figures b{display:block;font-size:28px;font-weight:600;line-height:1.1}
+.figures span{color:var(--dim);font-size:13px}
+.cases{border-top:1px solid var(--line)}
+.case{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:20px;align-items:center;
+padding:14px 0;border-bottom:1px solid var(--line)}
+.case .ip{font:600 15px ui-monospace,Menlo,monospace}
+.case small{display:block;color:var(--dim);font-size:12px}
+.trail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.trail li{position:relative;padding-top:20px;font-size:12px;color:#6f7b90;text-align:center}
+.trail li::before{content:'';position:absolute;top:7px;left:0;right:0;height:2px;background:var(--line)}
+.trail li::after{content:'';position:absolute;top:2px;left:calc(50% - 6px);width:8px;height:8px;
+border-radius:50%;background:var(--bg);border:2px solid #465167}
+.trail li.hit{color:var(--tx);font-weight:600}
+.trail li.hit::after{background:#ff8a5c;border-color:#ff8a5c}
+.trail li.unknown::after{border-style:dashed}
+.steplist{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:14px 0;list-style:none;counter-reset:step}
+.steplist li{flex:1 0 150px;border-top:3px solid var(--blu);background:var(--panel);
+padding:8px 10px;border-radius:0 0 6px 6px}
+.steplist li{counter-increment:step}.steplist b::before{content:counter(step) ". "}
+.steplist b{display:block}.steplist span{color:var(--dim);font-size:12px}
+@media(max-width:860px){
+.side{position:static;width:auto;flex-direction:row;overflow-x:auto;padding:8px}
+.side .brand{padding:6px 10px}.side .ext{margin:0}.main{margin:0}
+.wrap,.tabs{padding-left:16px;padding-right:16px}
+.case{grid-template-columns:1fr;gap:8px}}
+"""
+
+# Long tables scroll in place and long explanations fold away.
+JS = """
+document.querySelectorAll('.wrap table:not(.matrix):not(.samples)').forEach(function(t){
+  var d=document.createElement('div');d.className='tablebox';t.parentNode.insertBefore(d,t);d.appendChild(t);});
+document.querySelectorAll('.wrap p.explain').forEach(function(p){
+  var d=document.createElement('details');d.className='how';d.innerHTML='<summary>How this works</summary>';
+  p.parentNode.insertBefore(d,p);d.appendChild(p);});
+"""
+
+
+def shell(body, active):
+    current = next((tabs for _, tabs in SECTIONS if any(k == active for k, _, _ in tabs)), [])
+    side = "".join(
+        f"<a href='{tabs[0][2]}' class='{'on' if tabs is current else ''}'>{name}</a>"
+        for name, tabs in SECTIONS)
+    top = "".join(f"<a href='{u}' class='{'on' if k == active else ''}'>{t}</a>"
+                  for k, t, u in current)
+    return (f"<nav class='side' aria-label='Sections'><span class='brand'>Velma</span>{side}"
+            "<a class='ext' href='/grafana/' target='_blank'>Grafana</a></nav>"
+            f"<div class='main'><div class='tabs'>{top}</div>"
+            f"<main class='wrap'>{body}</main></div><script>{JS}</script>")
+
+
+# name, rule labels, correlation categories, only visible in THREAT logs
+STAGES = [
+    ("Recon", {"port_scan", "enumeration"}, {"recon"}, False),
+    ("Login attempts", {"credential_attack"}, set(), False),
+    ("Exploit", set(), {"webexploit"}, True),
+    ("Malware", set(), {"malware"}, True),
+    ("Command and control", {"outbound_anomaly"}, {"c2"}, False),
+    ("Flood", {"flood"}, {"ddos", "appflood"}, False),
+]
+
+
+def trail(label, categories, threat_loaded):
+    out = ["<ol class='trail' aria-label='Attack stages'>"]
+    for name, labels, cats, needs_threat in STAGES:
+        if label in labels or categories & cats:
+            state, word = "hit", "observed"
+        elif needs_threat and not threat_loaded:
+            state, word = "unknown", "not evaluated"
+        else:
+            state, word = "", "not observed"
+        out.append(f"<li class='{state}' title='{name}: {word}'>{name}</li>")
+    return "".join(out) + "</ol>"
+
+
+def home(R, K):
+    dossiers = {d["src"]: d for d in R["dossiers"]}
+    found = K["findings"] if K else []
+    loaded = bool(K and K["meta"]["threat_loaded"])
+    order = [f["src"] for f in charts.priority(K)] if K else []
+    order += [d["src"] for d in sorted(R["dossiers"], key=lambda d: -d["risk"])
+              if d["label"] != "background"]
+    order = list(dict.fromkeys(order))
+    figures = [(f"{R['meta']['sessions']:,}", "sessions"),
+               (f"{R['meta']['sources']:,}", "sources"),
+               (f"{len(order):,}", "sources to review"),
+               (f"{K['meta']['alerts']:,}" if loaded else "Not loaded", "threat alerts")]
+    b = ["<h1>What needs attention</h1>",
+         f"<div class='sub'>{esc(R['meta']['start'])} to {esc(R['meta']['end'])}</div>",
+         "<div class='figures'>",
+         "".join(f"<div><b>{n}</b><span>{label}</span></div>" for n, label in figures),
+         "</div><div class='cases'>"]
+    for src in order[:8]:
+        d = dossiers.get(src, {})
+        mine = [f for f in found if f["src"] == src]
+        cats = {f["category"] for f in mine}
+        why = (mine[0]["status"] if mine else "rule label: " + d.get("label", "none"))
+        if not mine and d.get("label") == "beacon" and d.get("inbound"):
+            why = "inbound periodic check-ins, no attack stage"
+        b.append(f"<div class='case'><div><a class='ip' href='/source/{esc(src)}'>{esc(src)}</a>"
+                 f"<small>{esc(d.get('country') or 'unknown country')}, {esc(why)}</small></div>"
+                 + trail(d.get("label"), cats, loaded)
+                 + f"<a class='btn' href='/investigate/{esc(src)}'>Follow attack</a></div>")
+    if not order:
+        b.append("<p>Nothing is flagged. Check <a href='/events'>the sessions</a>.</p>")
+    b.append("</div>")
+    if len(order) > 8:
+        b.append(f"<p><a href='/investigate'>See all cases</a> ({len(order):,} to review)</p>")
+    if K:
+        b.append("<h2>Findings by attack category</h2><div class='card'>" + charts.key()
+                 + charts.category_bars(K) + "</div>")
+    else:
+        b.append("<p class='meta'>Run tools/pan_correlate.py to add correlation findings.</p>")
+    b.append("<h2>Sessions over time</h2><div class='card'>"
+             + charts.columns(R["meta"].get("timeline", []), "sessions") + "</div>")
+    return "".join(b) + charts.interactive()

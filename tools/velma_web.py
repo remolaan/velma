@@ -31,16 +31,17 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import velma_charts as charts
+import velma_ui as ui
 
 CSS = """
-:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--tx:#c9d1d9;--dim:#8b949e;
+:root{--bg:#11151d;--panel:#191f2a;--line:#2c3444;--tx:#c9d1d9;--dim:#8b949e;
 --red:#f85149;--org:#d29922;--grn:#3fb950;--blu:#58a6ff;--pur:#bc8cff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);
 font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--blu);text-decoration:none}
 a:hover{text-decoration:underline}
-header{position:sticky;top:0;z-index:5;background:#0d1117ee;backdrop-filter:blur(6px);
+header{position:sticky;top:0;z-index:5;background:#11151dee;backdrop-filter:blur(6px);
 border-bottom:1px solid var(--line)}
 nav{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;
 align-items:center;flex-wrap:wrap}
@@ -60,11 +61,11 @@ table{width:100%;border-collapse:collapse;background:var(--panel);
 border:1px solid var(--line);border-radius:8px;overflow:hidden}
 th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);
 font-size:13px;vertical-align:top}
-th{background:#1f2630;color:var(--dim);font-weight:600;font-size:11px;
+th{background:#202837;color:var(--dim);font-weight:600;font-size:11px;
 text-transform:uppercase;letter-spacing:.04em}
 tr:last-child td{border-bottom:none}
-tbody tr:hover{background:#1b2129}
-code{background:#21262d;padding:1px 5px;border-radius:4px;font-size:12px}
+tbody tr:hover{background:#1e2532}
+code{background:#232b39;padding:1px 5px;border-radius:4px;font-size:12px}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;
 border:1px solid var(--line);color:var(--dim);margin:1px}
 .tag.red{color:var(--red);border-color:#6e2a2a}
@@ -80,7 +81,7 @@ padding:14px 16px;margin:12px 0}
 .val{fill:var(--tx);font-size:11px;font-family:monospace}
 .note{background:#1c2128;border-left:3px solid var(--org);padding:10px 14px;
 margin:12px 0;color:var(--dim);font-size:13px}
-input,select{background:#0d1117;color:var(--tx);border:1px solid var(--line);
+input,select{background:#11151d;color:var(--tx);border:1px solid var(--line);
 border-radius:6px;padding:7px 10px;font-size:13px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
 gap:10px;align-items:end}
@@ -90,20 +91,20 @@ gap:10px;align-items:end}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .step{border:1px solid var(--line);border-radius:6px;padding:6px 10px;
-background:#1b2129;font-size:12px}
+background:#1e2532;font-size:12px}
 .step b{color:var(--blu)}
 .pill{font-size:11px;color:var(--dim)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:7px;background:#1b2129;
+.chip{display:inline-flex;align-items:center;gap:7px;background:#1e2532;
 border:1px solid var(--line);border-left:3px solid var(--blu);border-radius:6px;
 padding:2px 8px;font-size:12px;max-width:100%}
 .chip b{font-size:11px;min-width:13px;text-align:center}
 .chip em{font-style:normal;color:var(--dim);font-size:11px;white-space:nowrap}
 .chip a{white-space:nowrap}
-.meter{background:#21262d;border-radius:999px;height:7px;overflow:hidden;margin-top:7px}
+.meter{background:#232b39;border-radius:999px;height:7px;overflow:hidden;margin-top:7px}
 .meter>i{display:block;height:100%;border-radius:999px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .mcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
@@ -112,7 +113,7 @@ padding:2px 8px;font-size:12px;max-width:100%}
 .mcard .hint{color:var(--dim);font-size:12px;margin-top:6px}
 .matrix td{text-align:center;font-variant-numeric:tabular-nums;font-size:12px}
 .matrix th{text-align:center;font-size:11px}
-.matrix td.rowh{text-align:left;background:#1b2129;font-weight:600}
+.matrix td.rowh{text-align:left;background:#1e2532;font-weight:600}
 .cm-cell{padding:14px;border-radius:6px;text-align:center;border:1px solid var(--line)}
 .cm-cell .n{font-size:24px;font-weight:700}
 .cm-cell .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
@@ -131,7 +132,7 @@ margin-bottom:6px}
 .hunt-head h1{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}
 .hunt-badges{display:flex;gap:6px;flex-wrap:wrap}
 .hbadge{font-size:11px;border:1px solid var(--line);border-radius:999px;
-padding:2px 9px;color:var(--dim);background:#161b22}
+padding:2px 9px;color:var(--dim);background:#191f2a}
 .hbadge.hi{color:#ffa198;border-color:#6e2a2a;background:#f8514911}
 .hunt-actions{display:flex;gap:8px;flex-wrap:wrap}
 .hunt-story{font-size:12px;color:var(--dim);background:#12161c;border:1px solid var(--line);
@@ -144,25 +145,25 @@ align-items:start}
 .hunt-main{min-width:0}
 .hunt-stage{position:relative;height:640px;border:1px solid var(--line);
 border-radius:14px;overflow:hidden;
-background:radial-gradient(900px 500px at 50% 0%,#12233b 0%,#0d1117 60%,#0a0d12 100%)}
+background:radial-gradient(900px 500px at 50% 0%,#12233b 0%,#11151d 60%,#0a0d12 100%)}
 .hunt-stage svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .hunt-stage svg:active{cursor:grabbing}
 .hunt-tools{position:absolute;top:12px;left:12px;display:flex;gap:5px;z-index:3}
-.hunt-tools button{background:#161b22e6;border:1px solid var(--line);color:var(--tx);
+.hunt-tools button{background:#191f2ae6;border:1px solid var(--line);color:var(--tx);
 width:32px;height:30px;border-radius:6px;font-size:14px;cursor:pointer}
 .hunt-tools button:hover{border-color:var(--blu);color:var(--blu)}
 .hunt-hud{position:absolute;top:12px;right:12px;z-index:3;display:flex;
 flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}
 #hunt-clock{font-family:ui-monospace,monospace;font-size:15px;color:#e6edf3;
-background:#0d1117cc;border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+background:#11151dcc;border:1px solid var(--line);border-radius:6px;padding:3px 9px}
 #hunt-state{font-size:10px;color:#6e7681;text-transform:uppercase;letter-spacing:.08em;max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hunt-legend{position:absolute;left:12px;bottom:10px;display:flex;gap:12px;
-flex-wrap:wrap;font-size:10px;color:#8b949e;background:#0d1117b8;padding:5px 9px;
-border-radius:6px;border:1px solid #21262d;max-width:calc(100% - 24px)}
+flex-wrap:wrap;font-size:10px;color:#8b949e;background:#11151db8;padding:5px 9px;
+border-radius:6px;border:1px solid #232b39;max-width:calc(100% - 24px)}
 .hunt-legend span{display:inline-flex;align-items:center;gap:5px}
 .hunt-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .hunt-scrub{display:flex;align-items:center;gap:12px;margin-top:10px}
-.hunt-scrub button{background:#161b22;border:1px solid var(--line);color:var(--tx);
+.hunt-scrub button{background:#191f2a;border:1px solid var(--line);color:var(--tx);
 border-radius:7px;padding:7px 12px;cursor:pointer;font-size:12px;white-space:nowrap}
 .hunt-scrub button:hover{border-color:var(--blu);color:var(--blu)}
 .hunt-scrub input{flex:1;accent-color:#58a6ff}
@@ -172,11 +173,11 @@ border-radius:7px;padding:7px 12px;cursor:pointer;font-size:12px;white-space:now
 margin-top:9px;font-size:10px}
 .hunt-mini{position:absolute;right:8px;top:58px;bottom:26px;width:18px;z-index:3}
 .hunt-mini::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;
-background:#21262d;border-radius:2px}
+background:#232b39;border-radius:2px}
 #minifill{position:absolute;left:8px;top:0;width:2px;height:100%;border-radius:2px;
 background:linear-gradient(#58a6ff,#bc8cff);opacity:.75}
 .mini-dot{position:absolute;left:3px;width:12px;height:12px;border-radius:50%;
-border:1px solid #0d1117;padding:0;cursor:pointer;transform:translateY(-50%)}
+border:1px solid #11151d;padding:0;cursor:pointer;transform:translateY(-50%)}
 .mini-dot:hover{box-shadow:0 0 0 3px #58a6ff55}
 .node.kind-scan .halo{animation:pulse 2.4s ease-in-out infinite}
 .node.kind-auth .halo{animation:pulse 2.9s ease-in-out infinite}
@@ -197,7 +198,7 @@ border:1px solid #0d1117;padding:0;cursor:pointer;transform:translateY(-50%)}
 .edge{transition:opacity .25s}
 .edge.future{opacity:.10}
 .elabel{fill:#6e7681;font:9px ui-monospace,monospace;paint-order:stroke;
-stroke:#0d1117;stroke-width:3}
+stroke:#11151d;stroke-width:3}
 .raildot{cursor:pointer;transition:r .2s,opacity .2s}
 .raildot:hover{r:6;opacity:1}
 .drawer{background:var(--panel);border:1px solid var(--line);border-radius:14px;
@@ -207,10 +208,10 @@ text-transform:uppercase;margin-bottom:4px}
 .drawer h2{margin:0 0 2px;font-size:18px;border:0;padding:0}
 .drawer-sub{color:var(--dim);font-size:12px;margin-bottom:4px}
 .drawer-time{font-family:ui-monospace,monospace;font-size:12px;color:#e6edf3;
-background:#0d1117;border:1px solid var(--line);border-radius:6px;
+background:#11151d;border:1px solid var(--line);border-radius:6px;
 padding:3px 8px;display:inline-block;margin:8px 0}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
-.metric{background:#0d1117;border:1px solid #21262d;border-radius:7px;padding:7px 9px;
+.metric{background:#11151d;border:1px solid #232b39;border-radius:7px;padding:7px 9px;
 min-width:0}
 .metric span{display:block;font-size:9px;color:#6e7681;text-transform:uppercase;
 letter-spacing:.06em}
@@ -232,13 +233,13 @@ letter-spacing:.06em}
 .hunt-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .hunt-filters input{min-width:260px;flex:1;max-width:420px}
 .hunt-cats{display:flex;gap:5px;flex-wrap:wrap}
-.hunt-cats button{background:#161b22;border:1px solid var(--line);color:var(--dim);
+.hunt-cats button{background:#191f2a;border:1px solid var(--line);color:var(--dim);
 border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer}
 .hunt-cats button span{color:#6e7681;font-size:10px}
 .hunt-cats button.on{color:var(--tx);border-color:var(--blu);background:#1f6feb22}
 .hunt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
 gap:12px}
-.casecard{display:block;background:linear-gradient(160deg,#161b22,#11161d);
+.casecard{display:block;background:linear-gradient(160deg,#191f2a,#11161d);
 border:1px solid var(--line);border-left:3px solid var(--accent,#58a6ff);
 border-radius:12px;padding:13px 14px;color:var(--tx);transition:transform .15s,
 border-color .15s,box-shadow .15s;min-width:0}
@@ -255,7 +256,7 @@ overflow:hidden;line-height:1.35}
 color:#6e7681;font-family:ui-monospace,monospace;white-space:nowrap;
 overflow:hidden}
 .cc-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;
-color:#8b949e;margin-top:7px;border-top:1px solid #21262d;padding-top:6px}
+color:#8b949e;margin-top:7px;border-top:1px solid #232b39;padding-top:6px}
 @media(max-width:1040px){
  .hunt-shell{grid-template-columns:1fr}
  .drawer{position:static;max-height:none;order:2}
@@ -322,7 +323,7 @@ def sparkline(series, w=1100, h=118, color="#58a6ff", xlabels=None, ylabel=""):
     for f in (0, .5, 1):
         y = Y(mx * f)
         out.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{w-mr}" y2="{y:.1f}" '
-                   f'stroke="#30363d" stroke-dasharray="3 4"/>')
+                   f'stroke="#2c3444" stroke-dasharray="3 4"/>')
         out.append(f'<text x="{ml-7}" y="{y+4:.1f}" class="lbl" '
                    f'text-anchor="end">{compact_num(mx*f)}</text>')
     pts = " ".join(f"{X(i):.1f},{Y(c):.1f}" for i, c in series)
@@ -360,7 +361,7 @@ def bars(items, color="#58a6ff", width=900, unit=""):
     for f in (0, .25, .5, .75, 1):
         x = lw + pw * f
         out.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" '
-                   f'y2="{top+len(items)*row}" stroke="#30363d" '
+                   f'y2="{top+len(items)*row}" stroke="#2c3444" '
                    f'stroke-dasharray="3 4"/>')
         out.append(f'<text x="{x:.1f}" y="{h-10}" class="lbl" '
                    f'text-anchor="middle">{compact_num(mx*f)}</text>')
@@ -398,7 +399,7 @@ def diverging_bars(items, width=900):
     for f in (-1, -.5, 0, .5, 1):
         x = mid + (pw / 2) * f
         out.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" '
-                   f'y2="{top+len(items)*row}" stroke="#30363d" '
+                   f'y2="{top+len(items)*row}" stroke="#2c3444" '
                    f'stroke-dasharray="3 4"/>')
         out.append(f'<text x="{x:.1f}" y="{h-12}" class="lbl" '
                    f'text-anchor="middle">{compact_num(mx*f)}</text>')
@@ -465,31 +466,11 @@ def pct(a, b):
 
 
 def layout(title, body, active=""):
-    nav = "".join(
-        f'<a class="{"on" if k==active else ""}" href="{u}">{esc(t)}</a>'
-        for k, t, u in [
-            ("investigate", "Investigate", "/"),
-            ("overview", "Overview", "/overview"),
-            ("traffic", "Traffic", "/traffic"),
-            ("timeline", "Timeline", "/timeline"),
-            ("sources", "Sources", "/sources"),
-            ("campaigns", "Campaigns", "/campaigns"),
-            ("matrix", "Attack Matrix", "/matrix"),
-            ("correlation", "Correlation", "/correlation"),
-            ("behavior", "Behaviour", "/behavior"),
-            ("events", "Events", "/events"),
-            ("classification", "Classification", "/classification"),
-            ("ml", "ML Lab", "/ml"),
-            ("models", "Anomalies", "/models"),
-            ("reports", "Reports", "/reports"),
-        ])
-    nav += '<a href="/grafana/" target="_blank">Grafana</a>'
     return (f"<!doctype html><html><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            "<link rel='icon' href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%230d1117' stroke='%2358a6ff' stroke-width='3'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%2358a6ff' stroke-width='2'/%3E%3C/svg%3E\">"
-            f"<title>{esc(title)} · Velma</title><style>{CSS}{charts.CHART_CSS}</style></head><body>"
-            f"<header><nav><span class='brand'>VELMA</span>{nav}</nav></header>"
-            f"<div class='wrap'>{body}</div></body></html>")
+            "<link rel='icon' href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2311151d' stroke='%2358a6ff' stroke-width='3'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%2358a6ff' stroke-width='2'/%3E%3C/svg%3E\">"
+            f"<title>{esc(title)} · Velma</title><style>{CSS}{charts.CHART_CSS}{ui.CSS}</style></head><body>"
+            f"{ui.shell(body, active)}</body></html>")
 
 
 class Data:
@@ -1459,12 +1440,11 @@ def page_investigate(B, ev, ip, C=None):
         story["nodes"][0]["facts"] = story["nodes"][0]["facts"] + [
             f"ML class: {cp['predicted']} (p attack {cp['p_attack']:.1%}, "
             f"confidence {cp['confidence']})"]
-    sentence = " <span class='arr'>→</span> ".join(
-        f"<b>{esc(n['title'])}</b> <span class='muted'>"
-        f"{datetime.datetime.fromtimestamp(n['ts']).strftime('%H:%M:%S')}</span>"
-        for n in story["nodes"][1:])
+    steps = "".join(
+        f"<li><b>{esc(n['title'])}</b><span>"
+        f"{datetime.datetime.fromtimestamp(n['ts']).strftime('%H:%M:%S')}, "
+        f"{esc(n['sub'])}</span></li>" for n in story["nodes"][1:])
     b = [f"<div class='hunt-head'><div>"
-         f"<div class='hunt-kicker'>INTERACTIVE ATTACK PATH</div>"
          f"<h1 class='mono'>{esc(ip)}</h1>"
          f"<div class='hunt-badges'>"
          f"<span class='hbadge'>{esc(c['country'] or 'unknown')}</span>"
@@ -1480,13 +1460,13 @@ def page_investigate(B, ev, ip, C=None):
             if cp else "")
          + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
          f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
-    b.append(f"<div class='hunt-story'>{sentence}</div>")
+    b.append(f"<ol class='steplist' aria-label='What happened, in order'>{steps}</ol>")
     b.append("<div class='hunt-shell'><div class='hunt-main'>")
     b.append("<div class='hunt-stage' id='stage'>"
              "<svg id='graph' role='img' aria-label='attack path graph'>"
              "<defs>"
              "<pattern id='gridp' width='44' height='44' patternUnits='userSpaceOnUse'>"
-             "<path d='M44 0H0V44' fill='none' stroke='#1b2129' stroke-width='1'/>"
+             "<path d='M44 0H0V44' fill='none' stroke='#1e2532' stroke-width='1'/>"
              "</pattern>"
              "<filter id='glow' x='-60%' y='-60%' width='220%' height='220%'>"
              "<feGaussianBlur stdDeviation='5' result='b'/>"
@@ -1644,7 +1624,7 @@ HUNT_JS = r"""
       transform:'translate('+p.x+','+p.y+')',style:'--c:'+col},nodesG);
     g.dataset.id=n.id; g.dataset.ts=n.ts;
     el('circle',{r:r+13,fill:col,opacity:'0.10',class:'halo',filter:'url(#glow)'},g);
-    el('circle',{r:r,fill:'#0d1117',stroke:col,'stroke-width':2.5,class:'ring'},g);
+    el('circle',{r:r,fill:'#11151d',stroke:col,'stroke-width':2.5,class:'ring'},g);
     el('circle',{r:r-7,fill:col,opacity:'0.16',class:'core'},g);
     var ip=iconPath(n.kind); g.appendChild(ip);
     var t=el('text',{y:-(r+12),class:'ntime','text-anchor':'middle'},g);
@@ -2311,7 +2291,7 @@ def sigmoid_svg(w=760, h=230):
     for p in (0, .25, .5, .75, 1):
         y = Y(p)
         o.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{w-mr}" y2="{y:.1f}" '
-                 f'stroke="#30363d" stroke-dasharray="3 4"/>')
+                 f'stroke="#2c3444" stroke-dasharray="3 4"/>')
         o.append(f'<text x="{ml-8}" y="{y+4:.1f}" class="lbl" '
                  f'text-anchor="end">{p:.2f}</text>')
     for z in (-8, -4, 0, 4, 8):
@@ -2358,11 +2338,11 @@ def scatter_svg(points, w=1000, h=380):
         x = ml + pw * frac
         y = mt + ph - ph * frac
         o.append(f'<line x1="{x:.1f}" y1="{mt}" x2="{x:.1f}" y2="{mt+ph}" '
-                 f'stroke="#30363d" stroke-dasharray="3 4"/>')
+                 f'stroke="#2c3444" stroke-dasharray="3 4"/>')
         o.append(f'<text x="{x:.1f}" y="{h-22}" class="lbl" '
                  f'text-anchor="middle">{xmax*frac:.1f}</text>')
         o.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{w-mr}" y2="{y:.1f}" '
-                 f'stroke="#30363d" stroke-dasharray="3 4"/>')
+                 f'stroke="#2c3444" stroke-dasharray="3 4"/>')
         o.append(f'<text x="{ml-8}" y="{y+4:.1f}" class="lbl" '
                  f'text-anchor="end">{ymax*frac:.1f}</text>')
     for p in points:
@@ -2398,7 +2378,7 @@ def hist_svg(H, w=900, h=280):
         frac = k / 4
         y = mt + ph - ph * frac
         o.append(f'<line x1="{ml}" y1="{y:.1f}" x2="{w-mr}" y2="{y:.1f}" '
-                 f'stroke="#30363d" stroke-dasharray="3 4"/>')
+                 f'stroke="#2c3444" stroke-dasharray="3 4"/>')
         o.append(f'<text x="{ml-8}" y="{y+4:.1f}" class="lbl" '
                  f'text-anchor="end">{compact_num(mx*frac)}</text>')
     for i in range(n):
@@ -3202,7 +3182,8 @@ def make_handler(app):
                 return
 
             if path == "/":
-                self.send_html(200, page_hunt_index(app.data.load_behavior()))
+                self.send_html(200, layout("Dashboard", ui.home(R, load_correlation(app.dir)),
+                                            "home"))
             elif path == "/overview":
                 self.send_html(200, page_overview(R, M, app.data.stats(), C))
             elif path == "/traffic":

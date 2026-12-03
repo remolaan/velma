@@ -22,7 +22,7 @@ NEXT_STEP = {
     "blended": "Review the full session history; each signal alone is weak.",
 }
 CHART_CSS = """
-:root{--c1:#3987e5;--c2:#d95926;--c3:#199e70;--grid:#30363d;--ink:#c9d1d9;--mute:#8b949e}
+:root{--c1:#3987e5;--c2:#d95926;--c3:#199e70;--grid:#2c3444;--ink:#c9d1d9;--mute:#8b949e}
 .vz{display:block;width:100%;height:auto}
 .vz text{fill:var(--mute);font:11px ui-monospace,Menlo,monospace}
 .vz text.v{fill:var(--ink)}
@@ -31,11 +31,11 @@ CHART_CSS = """
 """
 UI_CSS = """
 .bar{position:sticky;top:46px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
-background:#0d1117;padding:10px 0}
+background:#11151d;padding:10px 0}
 .pick{cursor:pointer}.vz rect:hover{filter:brightness(1.3)}.vz .off{opacity:.15}
 th.sort{cursor:pointer}th.sort:hover{color:var(--ink)}
 th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
-#tip{position:fixed;z-index:9;display:none;pointer-events:none;max-width:280px;background:#1f2630;
+#tip{position:fixed;z-index:9;display:none;pointer-events:none;max-width:280px;background:#202837;
 border:1px solid #484f58;border-radius:6px;padding:6px 9px;font-size:12px}
 """
 # Filtering, tooltips and sorting. No libraries; pages still read fine without it.

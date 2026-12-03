@@ -101,7 +101,8 @@ python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
 
 | Path | What it shows |
 |---|---|
-| `/` | Investigation Studio: searchable wall of case files |
+| `/` | Dashboard: sources needing attention, with attack trails |
+| `/investigate` | Investigation Studio: searchable wall of case files |
 | `/investigate/<ip>` | Interactive node/path graph with evidence, replay and minimap |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns and model snapshot |
 | `/traffic` | Ports, applications, protocols, actions, end reasons, destinations |

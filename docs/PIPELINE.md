@@ -40,7 +40,8 @@ Pages:
 
 | Path | Content |
 |---|---|
-| `/` | Investigation Studio: searchable/filterable wall of case files, each opening a replayable attack path |
+| `/` | Dashboard: sources needing attention, with attack trails |
+| `/investigate` | Searchable wall of case files, each opening a replayable attack path |
 | `/overview` | KPIs, traffic timeline, class/risk charts, top sources, campaigns, model snapshot |
 | `/traffic` | ports, apps, protocols, actions, end reasons, destinations (all with axes) |
 | `/timeline` | sessions, bytes and unique sources per minute |

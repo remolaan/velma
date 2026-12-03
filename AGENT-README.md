@@ -379,7 +379,7 @@ THREAT context is simply zero/empty.
 
 | Route | Purpose |
 |---|---|
-| `/` | Investigation Studio case wall |
+| `/` | Dashboard: what needs attention, with attack trails |
 | `/investigate/<ip>` | Interactive attack path, replay, evidence |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns, ML summary |
 | `/traffic` | Ports, apps, protocols, actions, end reasons, destinations |
