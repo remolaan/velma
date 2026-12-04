@@ -26,6 +26,9 @@ If you only remember five things:
 
 ---
 
+> **Latest changes:** read [`docs/CHANGES.md`](docs/CHANGES.md). It is newer than
+> this file on UI, routes, pipeline and models.
+
 ## 1. What Velma is
 
 Velma turns raw PAN-OS TRAFFIC sessions from a T-Pot honeypot estate into
