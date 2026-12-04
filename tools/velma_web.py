@@ -18,6 +18,7 @@ import base64
 import collections
 import csv
 import datetime
+import functools
 import glob
 import gzip
 import hmac
@@ -1955,6 +1956,7 @@ def parse_filters(qs):
     return {k: (qs.get(k) or [""])[0].strip() for k in EVENT_FILTERS}
 
 
+@functools.lru_cache(maxsize=256)
 def _port_ranges(spec):
     ranges = []
     for part in re.split(r"[,\s]+", spec.strip()):
@@ -2006,6 +2008,8 @@ def filter_events(ev, f):
         minb = 0
     src_q = f["src"].lower()
     dst_q = f["dst"].lower()
+    dport_spec = f["dport"]
+    sport_spec = f["sport"]
     for src, rows in ev.items():
         if src_q and src_q not in src.lower():
             continue
@@ -2013,9 +2017,9 @@ def filter_events(ev, f):
             ts, dst, dport, sport, proto, app, action, nbytes, elapsed, end, rule = e
             if dst_q and dst_q not in str(dst).lower():
                 continue
-            if not _port_match(f["dport"], dport):
+            if dport_spec and not _port_match(dport_spec, dport):
                 continue
-            if not _port_match(f["sport"], sport):
+            if sport_spec and not _port_match(sport_spec, sport):
                 continue
             if f["proto"] and f["proto"].lower() not in str(proto).lower():
                 continue
@@ -3079,6 +3083,11 @@ def page_reports(datadir, R):
     return layout("Reports", "".join(b) + charts.interactive(), "reports")
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128
+
+
 class App:
     def __init__(self, datadir, auth=None):
         self.data = Data(datadir)
@@ -3089,6 +3098,8 @@ class App:
 def make_handler(app):
     class H(BaseHTTPRequestHandler):
         server_version = "velma/1.0"
+        protocol_version = "HTTP/1.1"
+        timeout = 30
 
         def log_message(self, fmt, *args):
             pass
@@ -3230,26 +3241,18 @@ def make_handler(app):
             elif path == "/events.csv":
                 qs = urllib.parse.parse_qs(parsed.query)
                 body = events_csv(app.data.load_events(), qs).encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/csv; charset=utf-8")
-                self.send_header("Content-Disposition",
-                                 "attachment; filename=events.csv")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self._send_payload(200, body, "text/csv; charset=utf-8",
+                                   [("Content-Disposition",
+                                     "attachment; filename=events.csv")])
             elif path == "/classification":
                 qs = urllib.parse.parse_qs(parsed.query)
                 self.send_html(200, page_classification(C, qs))
             elif path == "/classification.csv":
                 qs = urllib.parse.parse_qs(parsed.query)
                 body = classification_csv(C, qs) if C else b""
-                self.send_response(200)
-                self.send_header("Content-Type", "text/csv; charset=utf-8")
-                self.send_header("Content-Disposition",
-                                 "attachment; filename=classification.csv")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self._send_payload(200, body, "text/csv; charset=utf-8",
+                                   [("Content-Disposition",
+                                     "attachment; filename=classification.csv")])
             elif path == "/classification-report":
                 fp = os.path.join(app.dir, "CLASSIFICATION-REPORT.md")
                 if not os.path.exists(fp):
@@ -3507,7 +3510,7 @@ def main():
 
     app = App(args.data, auth)
     app.data.load()
-    srv = ThreadingHTTPServer((args.host, args.port), make_handler(app))
+    srv = Server((args.host, args.port), make_handler(app))
     print(f"Velma console on http://{args.host}:{args.port} "
           f"(auth {'on' if auth else 'OFF'})", flush=True)
     try:

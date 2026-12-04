@@ -5,6 +5,7 @@ light printable report.
 """
 import collections
 import datetime
+import functools
 import html
 
 STATUS = [("corroborated", "--c1", "Corroborated"),
@@ -191,12 +192,17 @@ def swimlane(K):
     return "".join(out) + "</svg>"
 
 
+@functools.lru_cache(maxsize=65536)
+def _minute_key(s):
+    return int(datetime.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(
+        tzinfo=datetime.timezone.utc).timestamp()) // 60
+
+
 def columns(points, label, span=()):
     """[(minute text, count)] as one column chart with its own axis."""
     if not points:
         return "<p>No data.</p>"
-    parse = lambda s: int(datetime.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(
-        tzinfo=datetime.timezone.utc).timestamp()) // 60
+    parse = _minute_key
     data = {parse(m): n for m, n in points}
     others = [parse(m) for m, _ in span]
     lo, hi = min(list(data) + others), max(list(data) + others)
