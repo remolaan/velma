@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Foundation · Velma{% endblock %}
+{% block content %}
+<h1>Flask foundation ready</h1>
+<p class="sub">This is the B1 migration shell. The legacy console remains available
+while pages and data access move across.</p>
+
+<div class="cards">
+  <section class="card">
+    <h2>Application factory</h2>
+    <p>Flask creates the app from environment-backed configuration.</p>
+  </section>
+  <section class="card">
+    <h2>Basic auth</h2>
+    <p>Authentication is enforced with the existing <code>VELMA_AUTH</code> format.</p>
+  </section>
+  <section class="card">
+    <h2>WSGI entrypoint</h2>
+    <p>Gunicorn can load <code>velma_app.wsgi:app</code> on localhost.</p>
+  </section>
+</div>
+
+<h2>Next migration steps</h2>
+<table>
+  <tr><th>Phase</th><th>Work</th></tr>
+  <tr><td>B2</td><td>SQLite schema, migration runner and JSON importer</td></tr>
+  <tr><td>B3</td><td>Repository queries for runs, sources, events and findings</td></tr>
+  <tr><td>B4</td><td>Jinja2 page migration in route groups</td></tr>
+</table>
+{% endblock %}

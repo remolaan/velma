@@ -884,7 +884,7 @@ Add to `requirements.txt`:
 
 ```text
 Flask>=3.1,<4
-gunicorn>=23,<24
+gunicorn>=23,<27
 ```
 
 Keep development-only tools separate:
