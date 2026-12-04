@@ -16,8 +16,8 @@ the sharp edges are. It is intentionally more detailed than `README.md`.
 If you only remember five things:
 
 1. Velma is an **investigation-first** console, not a generic chart dashboard.
-2. The runtime is **Python standard library only** — no pandas, numpy, Flask,
-   React or chart libraries.
+2. The runtime is **Python 3.10+**. Add third-party packages to
+   `requirements.txt` and pin them; do not rely on globally installed packages.
 3. Never commit real telemetry, credentials, tokens, private exports, test-source
    addresses or `analysis/` output.
 4. ML labels are **weak labels** derived from rules. Report model metrics
@@ -559,7 +559,7 @@ recommended order.
 
 2. **Improve scan precision and calibration.**
    - tune class weights/thresholds on a validation split;
-   - add calibration (Platt/isotonic if implemented in stdlib);
+   - add calibration (Platt/isotonic; use a declared library if needed);
    - report precision-recall curves by class;
    - avoid defaulting to “attack” for every high-recall case.
 
@@ -607,7 +607,7 @@ recommended order.
 
 5. **Richer sequence models.**
    - event-level sequences rather than repeated 5-minute states;
-   - hidden Markov / gradient models only if runtime dependency policy allows;
+   - hidden Markov / gradient models; declare any new dependency;
    - evaluate next-action prediction honestly.
 
 ### Long term
@@ -621,9 +621,9 @@ recommended order.
 
 ### ML guardrails
 
-- Do not add pandas/numpy/scikit-learn to the runtime without explicit approval.
-  If scikit-learn is used, train offline, export coefficients/JSON, and keep the
-  production server stdlib-only.
+- Declare any new ML dependency in `requirements.txt`. If scikit-learn is used,
+  train offline, export coefficients/JSON, and keep training-only packages out of
+  the production web process where practical.
 - Do not call a keyword engine “ML”.
 - Do not report training-set metrics as held-out performance.
 - Do not hide class imbalance.
@@ -650,7 +650,7 @@ recommended order.
 
 - It works on the synthetic demo.
 - It is covered by at least a smoke test or reproducible command.
-- It does not require a new runtime dependency without approval.
+- It declares any new runtime dependency in `requirements.txt`.
 - It does not expose real telemetry, credentials or the test source.
 - It updates the relevant docs and screenshots.
 - It preserves the monitor-only language.
@@ -694,8 +694,9 @@ velma/
 
 ## 14. Golden rules
 
-- **Python standard library only.** The app must run on a bare Python 3.10+
-  install.
+- **Declare runtime dependencies.** Python 3.10+ is required. Add third-party
+  packages to `requirements.txt` and pin them; do not rely on globally installed
+  packages.
 - **No real telemetry in git.** `analysis/`, `exports/`, `data/` and `tests/` are
   local only. `demo/` is synthetic and safe.
 - **No secrets in files.** Use environment variables for auth and Grafana
@@ -758,7 +759,7 @@ Decisions already made:
 - THREAT analysis is a private production extension for now.
 - Source classifier is the first ML deliverable.
 - THREAT evidence is post-prediction context, not a training feature.
-- Runtime stays stdlib-only.
+- Runtime dependencies are declared in `requirements.txt`.
 - The firewall remains monitor-only.
 
 Open questions for the owner:

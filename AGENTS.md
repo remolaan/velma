@@ -26,8 +26,9 @@ metadata only. Read these before changing behaviour:
 
 ## Golden rules
 
-- **Python standard library only.** Do not add numpy, pandas, Flask, React or a
-  chart library. The app must run on a bare Python 3.10+ install.
+- **Declare runtime dependencies.** Python 3.10+ is required. Add third-party
+  packages to `requirements.txt` and pin them; do not rely on globally installed
+  packages.
 - **Do not commit real telemetry.** `exports/`, `analysis/`, `data/`, `tests/`
   and anything containing real source IPs, firewall rules or credentials must stay
   local. `.gitignore` enforces this. The committed `demo/` data is synthetic.
