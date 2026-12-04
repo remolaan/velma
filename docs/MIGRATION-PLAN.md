@@ -824,3 +824,451 @@ Do not expose Gunicorn directly to the network. Bind it to localhost.
 - The existing analysis pipeline remains the source of JSON artifacts.
 - Private production extensions are handled separately and are not part of the
   public migration.
+
+---
+
+## 13. Backend migration stack
+
+### Recommended stack
+
+```text
+Python 3.12
+Flask 3.x
+Jinja2
+sqlite3 (stdlib)
+Gunicorn
+Caddy 2
+```
+
+No SQLAlchemy, Alembic, Celery, Redis or async framework in the first migration.
+The app is server-rendered and read-mostly, so this stack gives the shortest path
+with the fewest failure modes.
+
+### Backend architecture
+
+```text
+Caddy :443
+  │  TLS, compression, headers
+  ▼
+Gunicorn :8081
+  │  2 workers, 4 threads
+  ▼
+Flask app factory
+  ├── pages
+  ├── investigate
+  ├── detections
+  ├── logs
+  ├── reports
+  ├── api
+  └── health
+        │
+        ▼
+Repository layer
+        │
+        ▼
+SQLite instance/velma.sqlite3
+        ▲
+        │ atomic import
+tools/import_analysis.py
+        ▲
+        │
+analysis/*.json from existing pipeline
+```
+
+The existing analysis pipeline stays in charge of generating JSON. SQLite is the
+web read model, not a replacement for the ML/correlation pipeline.
+
+### Package and runtime decisions
+
+Add to `requirements.txt`:
+
+```text
+Flask>=3.1,<4
+gunicorn>=23,<24
+```
+
+Keep development-only tools separate:
+
+```text
+pytest
+```
+
+Decisions:
+
+- Use Flask's application factory: `velma_app:create_app()`.
+- Use Blueprints, not one large route file.
+- Use `sqlite3` directly with a small repository layer.
+- Use Jinja2 autoescaping.
+- Use Gunicorn with `gthread` workers.
+- Use Caddy for TLS, compression and reverse proxy.
+- Keep the analysis pipeline as a CLI process; do not run it inside Flask.
+
+### Application structure
+
+```text
+velma_app/
+├── __init__.py          # create_app()
+├── config.py            # env, DB path, auth
+├── db.py                # connections, PRAGMAs, transactions
+├── auth.py              # Basic auth
+├── repo/
+│   ├── runs.py
+│   ├── sources.py
+│   ├── events.py
+│   ├── behavior.py
+│   ├── classification.py
+│   ├── correlation.py
+│   ├── models.py
+│   ├── stories.py
+│   └── reports.py
+├── routes/
+│   ├── pages.py
+│   ├── investigate.py
+│   ├── detections.py
+│   ├── logs.py
+│   ├── reports.py
+│   ├── api.py
+│   └── health.py
+├── services/
+│   ├── charts.py
+│   ├── formatting.py
+│   ├── filters.py
+│   └── story_builder.py
+├── templates/
+│   ├── base.html
+│   ├── partials/
+│   └── pages/
+└── wsgi.py
+```
+
+### SQLite backend design
+
+#### Connection policy
+
+Web requests:
+
+- one connection per request
+- `sqlite3.Row`
+- `PRAGMA query_only = ON`
+- `PRAGMA foreign_keys = ON`
+- `PRAGMA busy_timeout = 5000`
+
+Importer:
+
+- one writer
+- `BEGIN IMMEDIATE`
+- insert a new `runs` row
+- import all child tables
+- switch `active` run atomically
+- commit
+
+Database settings:
+
+```sql
+PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+```
+
+Do not open the web app in write mode. Only `tools/import_analysis.py` writes.
+
+#### Schema strategy
+
+Normalize the data that needs filtering or pagination:
+
+- `runs`
+- `sources`
+- `events`
+- `behavior_cases`
+- `predictions`
+- `correlation_findings`
+- `anomalies`
+- `stories`
+- `story_ranges`
+- `reports`
+
+Keep deeply nested structures as JSON columns:
+
+- `top_ports_json`
+- `top_apps_json`
+- `beacons_json`
+- `chain_json`
+- `features_json`
+- `evidence_json`
+- `p_class_json`
+- `traffic_json`
+- `threat_json`
+
+Store large secondary payloads in `artifacts`:
+
+- `ml_metrics`
+- `models`
+- `story`
+- `research_meta`
+- `campaigns`
+- `coordinated`
+
+This avoids over-normalizing the analysis output while still making events and
+findings queryable.
+
+#### Important indexes
+
+```sql
+CREATE INDEX events_run_src_ts ON events(run_id, src, ts);
+CREATE INDEX events_run_ts ON events(run_id, ts);
+CREATE INDEX events_run_dst ON events(run_id, dst);
+CREATE INDEX events_run_dport ON events(run_id, dport);
+
+CREATE INDEX corr_run_category ON correlation_findings(run_id, category);
+CREATE INDEX corr_run_status ON correlation_findings(run_id, status);
+CREATE INDEX corr_run_src ON correlation_findings(run_id, src);
+```
+
+#### Import behavior
+
+```bash
+python3.12 tools/import_analysis.py \
+  --analysis analysis \
+  --db instance/velma.sqlite3
+```
+
+Requirements:
+
+- validate JSON files before touching the DB
+- fail on schema mismatch
+- import in one transaction
+- keep historical runs
+- prune only with an explicit flag
+- record row counts for verification
+- support `--dry-run`
+
+### Flask request flow
+
+For a normal page:
+
+```text
+request
+  → auth check
+  → get active run id
+  → repository query
+  → Jinja template
+  → Caddy gzip
+```
+
+For a filtered event page:
+
+```text
+request
+  → parse source/destination/port/app/action filters
+  → build parameterized SQL WHERE
+  → count query
+  → LIMIT/OFFSET query
+  → Jinja table + pagination
+```
+
+For CSV:
+
+```text
+request
+  → same filters as HTML page
+  → streaming CSV response
+  → formula-injection guard
+```
+
+Rules:
+
+- Never build SQL with string concatenation.
+- Whitelist sort columns.
+- Use `LIMIT` and `OFFSET`.
+- Do not load entire JSON files for normal page requests.
+- Do not expose DB internals in error messages.
+
+### Authentication and security
+
+Initial approach: keep the existing Basic auth model.
+
+- `VELMA_AUTH=user:password` from environment.
+- compare with `hmac.compare_digest`.
+- `/healthz` remains unauthenticated.
+- All other routes require auth.
+- Caddy terminates TLS.
+
+Later, Caddy can do Basic auth itself, but that is optional and should not be part
+of the first cutover.
+
+Other security requirements:
+
+- Jinja autoescape on.
+- Do not use `|safe` on database text.
+- Keep the CSV formula-injection guard.
+- Escape `<` inside embedded JSON.
+- Add security headers at Caddy.
+- Do not serve `.env`, DB files or analysis JSON directly.
+- Do not commit real telemetry or credentials.
+
+### Gunicorn and Caddy
+
+#### Gunicorn
+
+```bash
+gunicorn \
+  --workers 2 \
+  --threads 4 \
+  --worker-class gthread \
+  --bind 127.0.0.1:8081 \
+  --timeout 60 \
+  --access-logfile - \
+  --error-logfile - \
+  velma_app.wsgi:app
+```
+
+Start with 2 workers and 4 threads. Benchmark the production-size dataset before
+increasing.
+
+SQLite read concurrency is fine because the UI is read-only. The importer must
+be the only writer.
+
+#### Caddy
+
+```caddyfile
+velma.example.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:8081
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        X-Frame-Options SAMEORIGIN
+    }
+}
+```
+
+Keep Gunicorn bound to `127.0.0.1`. Do not expose it publicly.
+
+#### Cutover
+
+```text
+current app on 127.0.0.1:8080
+new Flask app on 127.0.0.1:8081
+Caddy upstream switches 8080 → 8081
+```
+
+Keep the old service alive until Flask parity is verified.
+
+Rollback:
+
+```text
+Caddy upstream 8081 → 8080
+```
+
+### Health and operations
+
+Add:
+
+- `/healthz` — process is alive, no auth
+- `/readyz` — DB exists, schema version matches, active run exists
+
+Logs:
+
+- Gunicorn access/error logs to stderr
+- systemd journal captures them
+- no duplicate request logging inside Flask
+- include request ID only if needed
+
+Backups:
+
+- back up SQLite with `sqlite3 .backup` or `VACUUM INTO`
+- back up JSON analysis artifacts separately
+- keep one previous run in the DB
+
+### Backend migration phases
+
+| Phase | Work | Depends on |
+|---|---|---|
+| B1 | Flask app factory, config, auth, health, Gunicorn entrypoint | — |
+| B2 | SQLite schema, migration runner, importer | B1 |
+| B3 | Repository layer for runs, sources, events, findings | B2 |
+| B4 | Jinja page routes moved from legacy renderers | B1 + B3 |
+| B5 | CSV exports and JSON/Grafana APIs | B3 |
+| B6 | Caddy, systemd, cutover, rollback | B4 + B5 |
+| B7 | Remove legacy `velma_web.py` | B6 |
+
+B1 and B2 can run in parallel. B3 starts after B2. Page and API agents can then
+work in parallel because they touch different routes/templates.
+
+### Backend agent split
+
+#### Backend foundation agent
+
+Owns:
+
+- `velma_app/__init__.py`
+- `config.py`
+- `auth.py`
+- `wsgi.py`
+- `requirements.txt`
+- base template and shared static assets
+
+#### Database agent
+
+Owns:
+
+- `migrations/001_initial.sql`
+- `velma_app/db.py`
+- `velma_app/repo/*`
+- `tools/import_analysis.py`
+- importer/repository tests
+
+#### Page agents
+
+Each owns one route group and its templates:
+
+- dashboard/statistics
+- investigate/stories
+- detections
+- logs/events
+- reports/ML
+
+#### API agent
+
+Owns:
+
+- `velma_app/routes/api.py`
+- Grafana API compatibility
+- API contract tests
+
+#### Deployment agent
+
+Owns:
+
+- `Caddyfile`
+- `deploy/velma-web.service`
+- `deploy/velma.env.example`
+- cutover and rollback docs
+
+#### QA agent
+
+Owns:
+
+- route smoke tests
+- screenshot parity
+- auth/security tests
+- performance checks
+- test-source and secret scans
+
+### Backend acceptance criteria
+
+- Flask app starts with `create_app()`.
+- All existing URLs return equivalent status and content.
+- Page requests use SQLite, not full JSON scans.
+- Importer is atomic and idempotent.
+- `/healthz` works without auth.
+- Auth still returns `401` without credentials.
+- Events filters, pagination and CSV exports work.
+- Grafana API keys remain compatible.
+- Gunicorn runs behind Caddy on localhost.
+- Rollback to the old service is tested.
+- No real telemetry, secrets or test-source address appear in output.
+
+This backend stack is the simplest migration that still supports the existing
+investigation workflows, Grafana integration and production-size data.
