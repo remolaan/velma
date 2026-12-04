@@ -1,0 +1,31 @@
+{% set sections = [
+  ("Dashboard", [("home", "Today", "/"), ("overview", "Statistics", "/overview")]),
+  ("Investigate", [("story", "Attack stories", "/story"),
+                   ("investigate", "Cases", "/investigate"),
+                   ("behavior", "Behaviour", "/behavior"),
+                   ("sources", "Sources", "/sources")]),
+  ("Detections", [("correlation", "Correlation", "/correlation"),
+                  ("models", "Anomalies", "/models"),
+                  ("matrix", "Attack matrix", "/matrix"),
+                  ("campaigns", "Campaigns", "/campaigns")]),
+  ("Logs", [("events", "Sessions", "/events"), ("traffic", "Traffic", "/traffic"),
+            ("timeline", "Timeline", "/timeline")]),
+  ("Reports", [("reports", "Reports", "/reports"),
+               ("classification", "Classifier", "/classification"),
+               ("ml", "ML lab", "/ml")]),
+] %}
+{% set current = namespace(name="") %}
+{% for name, tabs in sections %}
+  {% for tab in tabs %}
+    {% if tab[0] == active %}{% set current.name = name %}{% endif %}
+  {% endfor %}
+{% endfor %}
+<nav class="side" aria-label="Sections">
+  <a class="brand" href="/">Velma</a>
+  {% for name, tabs in sections %}
+  <a href="{{ tabs[0][2] }}" class="{% if name == current.name %}on{% endif %}">
+    {{ name }}
+  </a>
+  {% endfor %}
+  <a class="ext" href="/grafana/" target="_blank" rel="noreferrer">Grafana</a>
+</nav>
