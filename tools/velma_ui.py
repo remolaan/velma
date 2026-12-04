@@ -1,5 +1,6 @@
 """Console shell (sidebar and section tabs), home screen and attack trail."""
 import velma_charts as charts
+import velma_refine
 import velma_trends
 
 esc = charts.esc
@@ -92,8 +93,19 @@ padding:8px 10px;border-radius:0 0 6px 6px}
 
 # Long tables scroll in place and long explanations fold away.
 JS = """
+var filtered=!!document.querySelector('.wrap input,.wrap select');
 document.querySelectorAll('.wrap table:not(.matrix):not(.samples)').forEach(function(t){
-  var d=document.createElement('div');d.className='tablebox';t.parentNode.insertBefore(d,t);d.appendChild(t);});
+  if(t.rows.length<2){var e=document.createElement('div');e.className='empty';
+    e.textContent='Nothing to show here for this data.';t.parentNode.replaceChild(e,t);return;}
+  var d=document.createElement('div');d.className='tablebox';t.parentNode.insertBefore(d,t);d.appendChild(t);
+  if(!filtered&&t.rows.length>11){
+    var q=document.createElement('input');q.type='search';q.className='tablefind';
+    q.placeholder='Search this table';q.setAttribute('aria-label','Search this table');
+    d.parentNode.insertBefore(q,d);
+    q.addEventListener('input',function(){var v=q.value.toLowerCase();
+      Array.prototype.slice.call(t.rows,1).forEach(function(r){
+        r.hidden=r.textContent.toLowerCase().indexOf(v)<0});});
+  }});
 document.querySelectorAll('.wrap p.explain').forEach(function(p){
   var d=document.createElement('details');d.className='how';d.innerHTML='<summary>How this works</summary>';
   p.parentNode.insertBefore(d,p);d.appendChild(p);});
@@ -111,7 +123,8 @@ def shell(body, active):
     return (f"<nav class='side' aria-label='Sections'><span class='brand'>Velma</span>{side}"
             "<a class='ext' href='/grafana/' target='_blank'>Grafana</a></nav>"
             f"<div class='main'><div class='tabs'>{top}</div>"
-            f"<main class='wrap'>{body}</main></div><script>{JS}</script>")
+            f"<main class='wrap'>{body}</main></div><style>{velma_refine.CSS}</style>"
+            f"<script>{JS}</script>")
 
 
 # name, rule labels, correlation categories, only visible in THREAT logs

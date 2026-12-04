@@ -95,7 +95,7 @@ all('table').forEach(function(t){
 var min=$('minscore');
 if(min)min.addEventListener('input',function(){
   var shown=0;
-  all('tr[data-score]').forEach(function(r){
+  all('[data-score]').forEach(function(r){
     r.hidden=+r.getAttribute('data-score')<+min.value;if(!r.hidden)shown++;});
   $('minout').textContent=(+min.value).toFixed(2)+' · '+shown+' sources';
 });

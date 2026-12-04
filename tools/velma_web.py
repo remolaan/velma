@@ -33,6 +33,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import velma_charts as charts
+import velma_refine as refine
 import velma_story
 import velma_trends
 import velma_ui as ui
@@ -2923,6 +2924,31 @@ def page_ml(M, B=None):
              "<code>analysis/behavior.json</code>.</p>")
     return layout("ML Models", "".join(b), "ml")
 
+def load_json(datadir, name):
+    try:
+        with open(os.path.join(datadir, name)) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
+def with_source_header(app, R, page, ip, current):
+    """Add the per-source view tabs, listing only views that exist for this IP."""
+    stories = (load_json(app.dir, "story.json") or {}).get("sources", {})
+    cases = app.data.load_behavior() or {}
+    available = set()
+    if ip in stories:
+        available.add("story")
+    if any(c["src"] == ip for c in cases.get("cases", [])):
+        available.update(("investigate", "case"))
+    if any(d["src"] == ip for d in R["dossiers"]):
+        available.add("source")
+    if current not in available:
+        return page
+    mark = "<main class='wrap'>"
+    return page.replace(mark, mark + refine.source_header(ip, current, available), 1)
+
+
 def load_correlation(datadir):
     try:
         with open(os.path.join(datadir, "correlation.json")) as fh:
@@ -3013,52 +3039,6 @@ def page_correlation(datadir, R):
         if len(rows) > 50:
             b.append(f"<p class='meta'>showing 50 of {len(rows):,}</p>")
     return layout("Correlation", "".join(b) + charts.interactive(), "correlation")
-
-
-def page_models(datadir):
-    try:
-        with open(os.path.join(datadir, "models.json")) as fh:
-            K = json.load(fh)
-    except (OSError, ValueError):
-        return layout("Models", "<h1>No model data</h1><p class='meta'>Run "
-                      "tools/pan_models.py first.</p>", "models")
-    meta = K["meta"]
-    b = ["<h1>Anomaly Detection and Model Comparison</h1>",
-         f"<div class='sub'>{meta['sources']:,} sources · {meta['positives']:,} flagged "
-         "by the rules</div>",
-         "<h2>Most unusual sources (Isolation Forest)</h2>",
-         "<p class='explain'>Uses no labels. Unusual does not mean malicious: treat these "
-         "as a review queue.</p>",
-         bars([(a["src"], a["score"] * 100) for a in K["anomalies"][:10]],
-              unit="score"),
-         "<p><label>Minimum score <input id='minscore' type='range' min='0' max='1' "
-         "step='0.01' value='0'></label> <span class='meta' id='minout'></span></p>",
-         "<table><tr><th>Source</th><th>Score</th><th>Rule label</th>"
-         "<th>Furthest from average</th></tr>"]
-    for a in K["anomalies"]:
-        b.append(f"<tr data-score='{a['score']}'>"
-                 f"<td><a class='mono' href='/source/{esc(a['src'])}'>{esc(a['src'])}</a></td>"
-                 f"<td>{a['score']:.3f}</td><td>{esc(a['rule_label'])}</td>"
-                 f"<td>{esc(', '.join(a['unusual']))}</td></tr>")
-    b.append("</table><h2>Random Forest vs logistic regression</h2>")
-    if not K["comparison"]:
-        b.append("<p class='meta'>Not enough sources in both classes to evaluate.</p>")
-        return layout("Models", "".join(b) + charts.interactive(), "models")
-    b.append(f"<div class='note'>{meta['folds']}-fold cross-validation on weak labels. The "
-             "labels come from rules that use similar features, so these scores show "
-             "agreement with the rules, not real detection accuracy."
-             + (" This dataset is too small to compare models." if meta["sources"] < 200
-                else "") + "</div>")
-    b.append("<table><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th>"
-             "<th>ROC-AUC</th><th>False positives</th><th>Missed</th></tr>")
-    for key, name in (("random_forest", "Random Forest"), ("logistic", "Logistic regression")):
-        m = K["comparison"][key]
-        b.append(f"<tr><td>{name}</td><td>{m['precision']:.3f}</td><td>{m['recall']:.3f}</td>"
-                 f"<td>{m['f1']:.3f}</td><td>{m['roc_auc']:.3f}</td>"
-                 f"<td>{m['fp']}</td><td>{m['fn']}</td></tr>")
-    b.append("</table><h2>What the Random Forest relies on</h2>")
-    b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="%"))
-    return layout("Models", "".join(b) + charts.interactive(), "models")
 
 
 def page_reports(datadir, R):
@@ -3218,14 +3198,15 @@ def make_handler(app):
                 self.send_html(200, page_hunt_index(app.data.load_behavior()))
             elif path.startswith("/investigate/"):
                 tip = urllib.parse.unquote(path[len("/investigate/"):])
-                self.send_html(200, page_investigate(app.data.load_behavior(),
-                                                     app.data.load_events(), tip, C))
+                page = page_investigate(app.data.load_behavior(), app.data.load_events(), tip, C)
+                self.send_html(200, with_source_header(app, R, page, tip, "investigate"))
             elif path == "/sources":
                 self.send_html(200, page_sources(R))
             elif path.startswith("/source/"):
                 ip = urllib.parse.unquote(path[len("/source/"):])
                 qs = urllib.parse.parse_qs(parsed.query)
-                self.send_html(200, page_source(R, app.data.load_events(), ip, qs, C))
+                page = page_source(R, app.data.load_events(), ip, qs, C)
+                self.send_html(200, with_source_header(app, R, page, ip, "source"))
             elif path == "/campaigns":
                 self.send_html(200, page_campaigns(R))
             elif path == "/matrix":
@@ -3234,7 +3215,8 @@ def make_handler(app):
                 self.send_html(200, page_behavior(app.data.load_behavior()))
             elif path.startswith("/case/"):
                 ip = urllib.parse.unquote(path[len("/case/"):])
-                self.send_html(200, page_case(app.data.load_behavior(), ip, C))
+                page = page_case(app.data.load_behavior(), ip, C)
+                self.send_html(200, with_source_header(app, R, page, ip, "case"))
             elif path == "/events":
                 qs = urllib.parse.parse_qs(parsed.query)
                 self.send_html(200, page_events(R, app.data.load_events(), qs,
@@ -3284,9 +3266,11 @@ def make_handler(app):
                     self.send_html(404, layout("Not found", "<h1>No story for this source</h1>",
                                                "story"))
                 else:
-                    self.send_html(200, layout("Attack story", body, "story"))
+                    page = layout("Attack story", body, "story")
+                    self.send_html(200, with_source_header(app, R, page, ip, "story") if ip else page)
             elif path == "/models":
-                self.send_html(200, page_models(app.dir))
+                self.send_html(200, layout("Anomalies", refine.models(load_json(app.dir, "models.json")),
+                                            "models"))
             elif path == "/reports":
                 self.send_html(200, page_reports(app.dir, R))
             elif path in ("/reports/incident", "/reports/findings.csv"):
