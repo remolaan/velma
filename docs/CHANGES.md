@@ -146,3 +146,13 @@ and estimated session start.
 path, Dossier, Case file, Sessions), rebuilds `/models` as review cards (moved
 out of `velma_web.py`) and styles the story list. Long tables on pages without
 their own filters get a search box; empty tables show a message.
+
+## 13. Investigation workspace (added later)
+
+`tools/velma_cases.py` replaces the node-graph pages. `/investigate` is a case
+queue with every source on a shared time axis and a preview panel.
+`/investigate/<ip>` plays the attack step by step over a sessions and port plot
+(steps still come from `build_story`). `/case/<ip>` is a card layout of the same
+case data. The old graph CSS and JS were removed from `velma_web.py`. Times are
+aligned to the wall-clock text in `behavior.json`, because epoch values in
+`events.json` depend on the time zone of the machine that built them.
