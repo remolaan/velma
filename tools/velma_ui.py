@@ -1,5 +1,6 @@
 """Console shell (sidebar and section tabs), home screen and attack trail."""
 import velma_charts as charts
+import velma_trends
 
 esc = charts.esc
 
@@ -10,7 +11,8 @@ SECTIONS = [
                      ("investigate", "Cases", "/investigate"),
                      ("behavior", "Behaviour", "/behavior"),
                      ("sources", "Sources", "/sources")]),
-    ("Detections", [("correlation", "Correlation", "/correlation"),
+    ("Detections", [("trends", "Trends", "/trends"),
+                    ("correlation", "Correlation", "/correlation"),
                     ("models", "Anomalies", "/models"),
                     ("matrix", "Attack matrix", "/matrix"),
                     ("campaigns", "Campaigns", "/campaigns")]),
@@ -174,6 +176,11 @@ def home(R, K):
                  + charts.category_bars(K) + "</div>")
     else:
         b.append("<p class='meta'>Run tools/pan_correlate.py to add correlation findings.</p>")
-    b.append("<h2>Sessions over time</h2><div class='card'>"
-             + charts.columns(R["meta"].get("timeline", []), "sessions") + "</div>")
+    trends = (K or {}).get("trends")
+    if trends:
+        b.append("<h2>Anomaly timeline</h2>" + velma_trends.timeline_card(trends["timeline"])
+                 + "<p><a href='/trends'>See what stood out and the port heatmap</a></p>")
+    else:
+        b.append("<h2>Sessions over time</h2><div class='card'>"
+                 + charts.columns(R["meta"].get("timeline", []), "sessions") + "</div>")
     return "".join(b) + charts.interactive()

@@ -129,3 +129,13 @@ Thresholds are in `TH` in `pan_correlate.py`. They are untuned starting values.
 - Make correlation, report and anomaly pages interactive
 - Redesign console: sidebar sections, dashboard with attack trails, new theme
 - Add attack stories: icons, zoomable graph, port and IP ranges, motive, ML type
+
+## 11. Trends (added later)
+
+`/trends` and the dashboard show an anomaly timeline; `/trends` also shows a
+destination-port-by-hour heatmap. `tools/velma_trends.py` computes both and
+draws them; `pan_correlate.py` stores the result under `trends` in
+`correlation.json`. A period is unusual when its sessions or distinct ports
+exceed median + max(3.5 × 1.4826 × MAD, 3 × sqrt(median + 1)). Only high values
+are flagged, against the whole log, with no hour-of-day baseline. Uses log time
+and estimated session start.

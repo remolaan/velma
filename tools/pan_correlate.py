@@ -18,6 +18,8 @@ import json
 import os
 import statistics
 
+import velma_trends
+
 TH = {
     "scan_targets_60s": 15,    # distinct (dst, dport) from one source
     "flood_conns_60s": 300,    # new sessions to one (dst, dport)
@@ -345,7 +347,9 @@ def main():
     ap.add_argument("--outdir", default="analysis")
     args = ap.parse_args()
     threats = load_threat(args.threat_csv) if args.threat_csv else None
-    result = correlate(load_traffic(args.csv), threats)
+    rows = load_traffic(args.csv)
+    result = correlate(rows, threats)
+    result["trends"] = velma_trends.compute(rows, threats)
     os.makedirs(args.outdir, exist_ok=True)
     with open(os.path.join(args.outdir, "correlation.json"), "w") as fh:
         json.dump(result, fh, indent=1)

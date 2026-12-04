@@ -34,6 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import velma_charts as charts
 import velma_story
+import velma_trends
 import velma_ui as ui
 
 CSS = """
@@ -3266,6 +3267,9 @@ def make_handler(app):
                     self.wfile.write(body)
             elif path == "/ml":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
+            elif path == "/trends":
+                self.send_html(200, layout("Trends", velma_trends.page(
+                    load_correlation(app.dir)), "trends"))
             elif path == "/correlation":
                 self.send_html(200, page_correlation(app.dir, R))
             elif path == "/story" or path.startswith("/story/"):
