@@ -1,0 +1,11 @@
+Receive Time,Type,Threat/Content Type,Source address,Destination address,Destination Port,Session ID,Threat/Content Name,thr_category,Severity,Action
+2026/11/13 14:00:00,THREAT,scan,203.0.113.45,198.51.100.10,664,100001,DEMO TCP Port Scan,,medium,alert
+2026/11/13 14:00:03,THREAT,scan,203.0.113.45,198.51.100.10,809,100002,DEMO TCP Port Scan,,medium,alert
+2026/11/13 14:00:06,THREAT,scan,203.0.113.45,198.51.100.10,99,100003,DEMO TCP Port Scan,,medium,alert
+2026/11/13 14:00:08,THREAT,vulnerability,198.51.100.5,198.51.100.10,80,101061,DEMO SQL Injection Attempt,code-execution,high,alert
+2026/11/13 14:00:22,THREAT,virus,198.51.100.5,198.51.100.10,8080,101063,DEMO Test Malware File,,medium,alert
+2026/11/13 14:00:36,THREAT,vulnerability,198.51.100.5,198.51.100.10,80,101065,DEMO SQL Injection Attempt,code-execution,high,alert
+2026/11/13 14:01:04,THREAT,vulnerability,198.51.100.5,198.51.100.10,80,101069,DEMO SQL Injection Attempt,code-execution,high,alert
+2026/11/13 14:05:00,THREAT,spyware,10.0.0.10,203.0.113.200,443,101182,DEMO Command-and-Control Check-in,command-and-control,critical,alert
+2026/11/13 14:09:00,THREAT,spyware,10.0.0.10,203.0.113.200,443,101183,DEMO Command-and-Control Check-in,command-and-control,critical,alert
+2026/11/13 14:17:00,THREAT,spyware,10.0.0.10,203.0.113.200,443,101185,DEMO Command-and-Control Check-in,command-and-control,critical,alert

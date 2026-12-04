@@ -114,7 +114,7 @@ indicators, not ground truth.
 
 ## Recommended analyst workflow
 
-1. Open `/` and sort the case wall by automation/risk.
+1. Open `/investigate` and sort the case wall by automation/risk.
 2. Search an IP or filter by credential bots, scanners, beacons, console.
 3. Open the case. Read the story sentence at the top.
 4. Replay the path once to see the order of actions.

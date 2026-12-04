@@ -26,6 +26,9 @@ If you only remember five things:
 
 ---
 
+> **Latest changes:** read [`docs/CHANGES.md`](docs/CHANGES.md). It is newer than
+> this file on UI, routes, pipeline and models.
+
 ## 1. What Velma is
 
 Velma turns raw PAN-OS TRAFFIC sessions from a T-Pot honeypot estate into
@@ -379,7 +382,7 @@ THREAT context is simply zero/empty.
 
 | Route | Purpose |
 |---|---|
-| `/` | Investigation Studio case wall |
+| `/` | Dashboard: what needs attention, with attack trails |
 | `/investigate/<ip>` | Interactive attack path, replay, evidence |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns, ML summary |
 | `/traffic` | Ports, apps, protocols, actions, end reasons, destinations |

@@ -101,7 +101,8 @@ python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
 
 | Path | What it shows |
 |---|---|
-| `/` | Investigation Studio: searchable wall of case files |
+| `/` | Dashboard: sources needing attention, with attack trails |
+| `/investigate` | Investigation Studio: searchable wall of case files |
 | `/investigate/<ip>` | Interactive node/path graph with evidence, replay and minimap |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns and model snapshot |
 | `/traffic` | Ports, applications, protocols, actions, end reasons, destinations |
@@ -180,3 +181,30 @@ velma/
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Log correlation
+
+`/correlation` maps TRAFFIC and optional THREAT evidence to seven attack categories:
+
+```bash
+tools/run_pipeline.sh demo/sample-pan.csv analysis demo/sample-threat.csv
+```
+
+`demo/sample-threat.csv` is synthetic. ACC-style context is recomputed from the
+TRAFFIC export and is not counted as independent corroboration.
+
+`/reports` shows a report dashboard for the same findings, with a printable
+incident report (`/reports/incident`, print to PDF from the browser) and a CSV.
+
+## Anomaly detection
+
+`/models` ranks unusual sources with an Isolation Forest and compares a Random
+Forest with logistic regression (`tools/pan_models.py`, standard library only).
+Supervised scores use rule-derived weak labels.
+
+Tests: `python3 -m unittest discover -s tools`
+
+## Attack stories
+
+`/story` shows each source from first request to last, with a zoomable graph,
+port and IP ranges, a likely motive (an inference, not a fact) and an ML type.
