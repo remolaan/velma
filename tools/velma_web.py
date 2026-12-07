@@ -2763,6 +2763,10 @@ def make_handler(app):
         def do_POST(self):
             path = urllib.parse.urlparse(self.path).path
             if path == "/grafana" or path.startswith("/grafana/"):
+                # Grafana POSTs must not bypass the Velma login.
+                if not self.authorized():
+                    self.deny()
+                    return
                 self.proxy_grafana()
             else:
                 self.send_error(405)
