@@ -6,6 +6,7 @@ import unittest
 import pan_correlate as pc
 import pan_models as pm
 import pan_story as ps
+import velma_trends as vt
 
 
 def row(t, src="a", port="80", elapsed=0, zone="INTERNET", sid="1"):
@@ -79,6 +80,34 @@ class Story(unittest.TestCase):
         self.assertEqual([c["kind"] for c in ps.chapters(rows)], ["login", "web"])
         self.assertIn("RDP", ps.motive(rows, set(), "")[0])
         self.assertEqual(ps.motive([row(0)], set(), "")[0], "Unclear")
+
+
+class Trends(unittest.TestCase):
+    def test_burst_is_flagged_and_steady_traffic_is_not(self):
+        steady = [row(i * 10) for i in range(600)]
+        self.assertEqual(vt.timeline(steady, None)["unusual"], [])
+        burst = steady + [row(3000, port=str(p)) for p in range(100)]
+        found = vt.timeline(sorted(burst, key=lambda r: r["t"]), None)
+        self.assertEqual(found["unusual"][0]["t"], 3000)
+        self.assertIsNone(found["alerts"])
+
+    def test_back_to_back_periods_are_one_event(self):
+        steady = [row(i * 10) for i in range(600)]
+        burst = [row(3000 + i % 180, port=str(i)) for i in range(300)]
+        found = vt.timeline(sorted(steady + burst, key=lambda r: r["t"]), None)
+        self.assertEqual(len(found["flagged"]), 3)
+        self.assertEqual(len(found["unusual"]), 1)
+        self.assertEqual(found["unusual"][0]["end"] - found["unusual"][0]["t"], 180)
+
+    def test_heatmap_keeps_every_session(self):
+        rows = [row(i * 3600, port=str(i % 30)) for i in range(200)]
+        h = vt.heatmap(rows)
+        self.assertTrue(h["by_hour_of_day"])
+        self.assertEqual(sum(map(sum, h["grid"])), 200)
+
+    def test_empty_log(self):
+        self.assertIsNone(vt.timeline([], None))
+        self.assertIsNone(vt.heatmap([]))
 
 
 if __name__ == "__main__":

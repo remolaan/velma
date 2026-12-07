@@ -32,8 +32,11 @@ import re
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import velma_cases as cases
 import velma_charts as charts
+import velma_refine as refine
 import velma_story
+import velma_trends
 import velma_ui as ui
 
 CSS = """
@@ -128,143 +131,7 @@ font-size:13px;cursor:pointer}
 .btn:hover{background:#1f6feb33;text-decoration:none}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
 .btn.ghost:hover{color:var(--tx)}
-.hunt-head{display:flex;justify-content:space-between;align-items:flex-end;
-gap:20px;flex-wrap:wrap;margin-bottom:14px}
-.hunt-kicker{font-size:10px;letter-spacing:.28em;color:var(--blu);font-weight:700;
-margin-bottom:6px}
-.hunt-head h1{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}
-.hunt-badges{display:flex;gap:6px;flex-wrap:wrap}
-.hbadge{font-size:11px;border:1px solid var(--line);border-radius:999px;
-padding:2px 9px;color:var(--dim);background:#191f2a}
-.hbadge.hi{color:#ffa198;border-color:#6e2a2a;background:#f8514911}
-.hunt-actions{display:flex;gap:8px;flex-wrap:wrap}
-.hunt-story{font-size:12px;color:var(--dim);background:#12161c;border:1px solid var(--line);
-border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.8}
-.hunt-story b{color:var(--tx);font-weight:600}
-.hunt-story .muted{color:#6e7681;font-family:monospace;font-size:11px}
-.hunt-story .arr{color:var(--blu);margin:0 4px}
-.hunt-shell{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;
-align-items:start}
-.hunt-main{min-width:0}
-.hunt-stage{position:relative;height:640px;border:1px solid var(--line);
-border-radius:14px;overflow:hidden;
-background:radial-gradient(900px 500px at 50% 0%,#12233b 0%,#11151d 60%,#0a0d12 100%)}
-.hunt-stage svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-.hunt-stage svg:active{cursor:grabbing}
-.hunt-tools{position:absolute;top:12px;left:12px;display:flex;gap:5px;z-index:3}
-.hunt-tools button{background:#191f2ae6;border:1px solid var(--line);color:var(--tx);
-width:32px;height:30px;border-radius:6px;font-size:14px;cursor:pointer}
-.hunt-tools button:hover{border-color:var(--blu);color:var(--blu)}
-.hunt-hud{position:absolute;top:12px;right:12px;z-index:3;display:flex;
-flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}
-#hunt-clock{font-family:ui-monospace,monospace;font-size:15px;color:#e6edf3;
-background:#11151dcc;border:1px solid var(--line);border-radius:6px;padding:3px 9px}
-#hunt-state{font-size:10px;color:#6e7681;text-transform:uppercase;letter-spacing:.08em;max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hunt-legend{position:absolute;left:12px;bottom:10px;display:flex;gap:12px;
-flex-wrap:wrap;font-size:10px;color:#8b949e;background:#11151db8;padding:5px 9px;
-border-radius:6px;border:1px solid #232b39;max-width:calc(100% - 24px)}
-.hunt-legend span{display:inline-flex;align-items:center;gap:5px}
-.hunt-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.hunt-scrub{display:flex;align-items:center;gap:12px;margin-top:10px}
-.hunt-scrub button{background:#191f2a;border:1px solid var(--line);color:var(--tx);
-border-radius:7px;padding:7px 12px;cursor:pointer;font-size:12px;white-space:nowrap}
-.hunt-scrub button:hover{border-color:var(--blu);color:var(--blu)}
-.hunt-scrub input{flex:1;accent-color:#58a6ff}
-#scrub-label{font-size:11px;color:var(--dim);min-width:76px;text-align:right}
 
-.hunt-legend.out{position:static;background:transparent;border:0;padding:0;
-margin-top:9px;font-size:10px}
-.hunt-mini{position:absolute;right:8px;top:58px;bottom:26px;width:18px;z-index:3}
-.hunt-mini::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;
-background:#232b39;border-radius:2px}
-#minifill{position:absolute;left:8px;top:0;width:2px;height:100%;border-radius:2px;
-background:linear-gradient(#58a6ff,#bc8cff);opacity:.75}
-.mini-dot{position:absolute;left:3px;width:12px;height:12px;border-radius:50%;
-border:1px solid #11151d;padding:0;cursor:pointer;transform:translateY(-50%)}
-.mini-dot:hover{box-shadow:0 0 0 3px #58a6ff55}
-.node.kind-scan .halo{animation:pulse 2.4s ease-in-out infinite}
-.node.kind-auth .halo{animation:pulse 2.9s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.12}50%{opacity:.42}}
-.node .ring{transition:stroke-width .2s, filter .2s}
-.node .halo{opacity:.12;transition:opacity .2s}
-.node:hover .halo{opacity:.36}
-.node.sel .halo{opacity:.5}
-.node.sel .ring{stroke-width:4}
-.node.future{opacity:.16}
-.node{cursor:pointer;transition:opacity .25s}
-.node .ntitle{fill:#e6edf3;font:600 13px/1.2 -apple-system,Segoe UI,Roboto,sans-serif}
-.node .ntitle.big{font-size:15px;font-family:ui-monospace,monospace}
-.node .nsub{fill:#8b949e;font:11px -apple-system,Segoe UI,Roboto,sans-serif}
-.node .ntime{fill:#6e7681;font:10px ui-monospace,monospace;letter-spacing:.5px}
-.node .nmeta{fill:#58a6ff;font:9px ui-monospace,monospace;opacity:.8}
-.node .icon{color:inherit}
-.edge{transition:opacity .25s}
-.edge.future{opacity:.10}
-.elabel{fill:#6e7681;font:9px ui-monospace,monospace;paint-order:stroke;
-stroke:#11151d;stroke-width:3}
-.raildot{cursor:pointer;transition:r .2s,opacity .2s}
-.raildot:hover{r:6;opacity:1}
-.drawer{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-padding:16px;position:sticky;top:78px;max-height:calc(100vh - 100px);overflow:auto}
-.drawer-kicker{font-size:9px;letter-spacing:.2em;color:var(--blu);
-text-transform:uppercase;margin-bottom:4px}
-.drawer h2{margin:0 0 2px;font-size:18px;border:0;padding:0}
-.drawer-sub{color:var(--dim);font-size:12px;margin-bottom:4px}
-.drawer-time{font-family:ui-monospace,monospace;font-size:12px;color:#e6edf3;
-background:#11151d;border:1px solid var(--line);border-radius:6px;
-padding:3px 8px;display:inline-block;margin:8px 0}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
-.metric{background:#11151d;border:1px solid #232b39;border-radius:7px;padding:7px 9px;
-min-width:0}
-.metric span{display:block;font-size:9px;color:#6e7681;text-transform:uppercase;
-letter-spacing:.06em}
-.metric b{display:block;font-size:13px;color:var(--tx);font-weight:600;
-overflow-wrap:anywhere}
-.drawer-sec{font-size:9px;letter-spacing:.18em;color:#6e7681;text-transform:uppercase;
-margin:14px 0 6px}
-.drawer .facts{margin:0;padding-left:16px;font-size:12px;color:var(--dim)}
-.drawer .facts li{margin-bottom:5px}
-.samples{font-size:10px}
-.samples th,.samples td{padding:4px 5px}
-.drawer-links{margin-top:14px;font-size:12px}
-.hunt-stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
-.hunt-stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid;
-border-radius:8px;padding:8px 14px;min-width:120px}
-.hunt-stat b{font-size:21px;display:block;line-height:1.1}
-.hunt-stat span{font-size:10px;color:var(--dim);text-transform:uppercase;
-letter-spacing:.06em}
-.hunt-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.hunt-filters input{min-width:260px;flex:1;max-width:420px}
-.hunt-cats{display:flex;gap:5px;flex-wrap:wrap}
-.hunt-cats button{background:#191f2a;border:1px solid var(--line);color:var(--dim);
-border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer}
-.hunt-cats button span{color:#6e7681;font-size:10px}
-.hunt-cats button.on{color:var(--tx);border-color:var(--blu);background:#1f6feb22}
-.hunt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-gap:12px}
-.casecard{display:block;background:linear-gradient(160deg,#191f2a,#11161d);
-border:1px solid var(--line);border-left:3px solid var(--accent,#58a6ff);
-border-radius:12px;padding:13px 14px;color:var(--tx);transition:transform .15s,
-border-color .15s,box-shadow .15s;min-width:0}
-.casecard:hover{transform:translateY(-2px);border-color:var(--accent,#58a6ff);
-box-shadow:0 10px 24px #0008;text-decoration:none}
-.cc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cc-ip{font-size:14px;font-weight:700;letter-spacing:.01em}
-.cc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent,#58a6ff);
-box-shadow:0 0 10px var(--accent,#58a6ff)}
-.cc-verdict{font-size:12px;color:var(--dim);margin:6px 0 2px;height:34px;
-overflow:hidden;line-height:1.35}
-.cc-path{width:100%;height:36px;display:block;margin:2px 0 4px}
-.cc-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;
-color:#6e7681;font-family:ui-monospace,monospace;white-space:nowrap;
-overflow:hidden}
-.cc-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;
-color:#8b949e;margin-top:7px;border-top:1px solid #232b39;padding-top:6px}
-@media(max-width:1040px){
- .hunt-shell{grid-template-columns:1fr}
- .drawer{position:static;max-height:none;order:2}
- .hunt-stage{height:560px}
-}
 """
 
 
@@ -1309,522 +1176,21 @@ def build_story(c, rows):
     }
 
 
-HUNT_CATS = [
-    ("all", "all cases"), ("auth", "credential / exploit"),
-    ("scan", "scanners & crawlers"), ("beacon", "beacons"),
-    ("console", "console / human"), ("outbound", "outbound"),
-    ("flood", "flood"), ("probe", "probe"),
-]
-
-
-def _hunt_cat(v):
-    v = v.lower()
-    if "crawler" in v or "scanner" in v:
-        return "scan"
-    if "beacon" in v:
-        return "beacon"
-    if "credential" in v or "exploit" in v:
-        return "auth"
-    if "console" in v or "interactive" in v:
-        return "console"
-    if "outbound" in v:
-        return "outbound"
-    if "flood" in v or "sip" in v:
-        return "flood"
-    return "probe"
-
-
-def page_hunt_index(B):
-    if not B or not B.get("cases"):
-        return layout("Investigate", "<h1>Investigation Studio</h1>"
-                      "<p class='meta'>No behaviour data.</p>", "investigate")
-    cases = [c for c in B["cases"] if not c["verdict"].startswith("background")]
-    cases.sort(key=lambda c: (-c["automation_score"], -c["risk"], -c["sessions"]))
-    cats = collections.Counter(_hunt_cat(c["verdict"]) for c in cases)
-    b = ["<div class='hunt-kicker'>INVESTIGATION STUDIO</div>",
-         "<h1>Follow the attack, node by node</h1>",
-         f"<div class='sub'>{len(cases):,} flagged cases · click a case file to replay "
-         f"its path from first packet to last</div>"]
-    b.append("<div class='hunt-stats'>")
-    for label, key, col in [("credential bots", "auth", "#f85149"),
-                            ("scanners", "scan", "#d29922"),
-                            ("beacons", "beacon", "#39c5cf"),
-                            ("console", "console", "#bc8cff")]:
-        b.append(f"<div class='hunt-stat' style='border-left-color:{col}'>"
-                 f"<b>{cats.get(key, 0)}</b><span>{label}</span></div>")
-    b.append("</div>")
-    b.append("<div class='hunt-filters'>"
-             "<input id='caseq' placeholder='search IP, country, verdict…'>"
-             "<div class='hunt-cats'>")
-    for key, label in HUNT_CATS:
-        n = len(cases) if key == "all" else cats.get(key, 0)
-        b.append(f"<button class='catbtn{' on' if key == 'all' else ''}' "
-                 f"data-cat='{key}'>{esc(label)} <span>{n}</span></button>")
-    b.append("</div><span class='meta' id='casecount'></span></div>")
-    b.append("<div class='hunt-grid' id='casegrid'>")
-    for c in cases:
-        cat = _hunt_cat(c["verdict"])
-        col = {"auth": "#f85149", "scan": "#d29922", "beacon": "#39c5cf",
-               "console": "#bc8cff", "outbound": "#ff7b72", "flood": "#f0883e",
-               "probe": "#58a6ff"}.get(cat, "#8b949e")
-        search = " ".join([c["src"], c["country"] or "", c["verdict"],
-                           c["label"]]).lower()
-        b.append(f"<a class='casecard' href='/investigate/{esc(c['src'])}' "
-                 f"data-cat='{cat}' data-search='{esc(search)}' "
-                 f"style='--accent:{col}'>"
-                 f"<div class='cc-top'><span class='cc-ip mono'>{esc(c['src'])}</span>"
-                 f"<span class='cc-dot'></span></div>"
-                 f"<div class='cc-verdict'>{esc(c['verdict'])}</div>"
-                 f"<svg class='cc-path' viewBox='0 0 260 36' aria-hidden='true'>"
-                 f"<path d='M6 20 C 50 4, 82 32, 130 18 S 210 6, 254 20' "
-                 f"stroke='{col}' fill='none' opacity='.45'/>"
-                 f"<circle cx='6' cy='20' r='3' fill='{col}'/>"
-                 f"<circle cx='66' cy='13' r='3' fill='{col}'/>"
-                 f"<circle cx='130' cy='18' r='3' fill='{col}'/>"
-                 f"<circle cx='192' cy='12' r='3' fill='{col}'/>"
-                 f"<circle cx='254' cy='20' r='3' fill='{col}'/></svg>"
-                 f"<div class='cc-meta'><span>{c['sessions']:,} sessions</span>"
-                 f"<span>{esc(c['first'])}–{esc(c['last'])}</span></div>"
-                 f"<div class='cc-foot'><span>{esc(c['country'] or '?')}</span>"
-                 f"<span>risk {c['risk']} · auto {c['automation_score']}</span></div>"
-                 f"</a>")
-    b.append("</div>")
-    b.append(HUNT_INDEX_JS)
-    return layout("Investigate", "".join(b), "investigate")
-
-
-HUNT_INDEX_JS = r"""
-<script>
-(function(){
-  var q=document.getElementById('caseq');
-  var cards=[].slice.call(document.querySelectorAll('.casecard'));
-  var btns=[].slice.call(document.querySelectorAll('.catbtn'));
-  var cnt=document.getElementById('casecount');
-  var cat='all';
-  function apply(){
-    var s=(q.value||'').toLowerCase().trim();
-    var vis=0;
-    cards.forEach(function(c){
-      var ok=(cat==='all'||c.dataset.cat===cat)&&(!s||c.dataset.search.indexOf(s)>=0);
-      c.style.display=ok?'':'none'; if(ok) vis++;
-    });
-    cnt.textContent=vis+' of '+cards.length+' cases';
-  }
-  q.addEventListener('input',apply);
-  btns.forEach(function(b){b.addEventListener('click',function(){
-    cat=b.dataset.cat;
-    btns.forEach(function(x){x.classList.toggle('on',x===b);});
-    apply();
-  });});
-  apply();
-})();
-</script>
-"""
+def page_hunt_index(B, ev):
+    return layout("Cases", cases.index(B, ev), "investigate")
 
 
 def page_investigate(B, ev, ip, C=None):
-    if not B:
-        return layout("Investigate", "<h1>Investigation</h1>"
-                      "<p class='meta'>No behaviour data.</p>", "investigate")
-    c = next((x for x in B["cases"] if x["src"] == ip), None)
-    if not c:
-        return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
-                      f"<p class='meta'>No case for this source. "
-                      f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</p>",
-                      "investigate")
+    case = next((x for x in (B or {}).get("cases", []) if x["src"] == ip), None)
     rows = ev.get(ip) or []
-    if not rows:
-        return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
-                      f"<p class='meta'>No raw sessions for this source. "
-                      f"<a href='/case/{esc(ip)}'>Case file</a>.</p>", "investigate")
-    story = build_story(c, rows)
-    cp = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
-    if cp:
-        story["nodes"][0]["facts"] = story["nodes"][0]["facts"] + [
-            f"ML class: {cp['predicted']} (p attack {cp['p_attack']:.1%}, "
-            f"confidence {cp['confidence']})"]
-    steps = "".join(
-        f"<li><b>{esc(n['title'])}</b><span>"
-        f"{datetime.datetime.fromtimestamp(n['ts']).strftime('%H:%M:%S')}, "
-        f"{esc(n['sub'])}</span></li>" for n in story["nodes"][1:])
-    b = [f"<div class='hunt-head'><div>"
-         f"<h1 class='mono'>{esc(ip)}</h1>"
-         f"<div class='hunt-badges'>"
-         f"<span class='hbadge'>{esc(c['country'] or 'unknown')}</span>"
-         f"<span class='hbadge hi'>{esc(c['verdict'])}</span>"
-         f"<span class='hbadge'>confidence {esc(c['confidence'])}</span>"
-         f"<span class='hbadge'>label <code>{esc(c['label'])}</code></span>"
-         + (f"<span class='hbadge'>ML {esc(cp['predicted'])} · {cp['p_attack']:.0%}</span>"
-            if cp else "")
-         + f"</div></div><div class='hunt-actions'>"
-         f"<a class='btn' href='/case/{esc(ip)}'>case file</a>"
-         f"<a class='btn' href='/source/{esc(ip)}'>dossier</a>"
-         + (f"<a class='btn' href='/classification?q={esc(ip)}'>classifier</a>"
-            if cp else "")
-         + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
-         f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
-    b.append(f"<ol class='steplist' aria-label='What happened, in order'>{steps}</ol>")
-    b.append("<div class='hunt-shell'><div class='hunt-main'>")
-    b.append("<div class='hunt-stage' id='stage'>"
-             "<svg id='graph' role='img' aria-label='attack path graph'>"
-             "<defs>"
-             "<pattern id='gridp' width='44' height='44' patternUnits='userSpaceOnUse'>"
-             "<path d='M44 0H0V44' fill='none' stroke='#1e2532' stroke-width='1'/>"
-             "</pattern>"
-             "<filter id='glow' x='-60%' y='-60%' width='220%' height='220%'>"
-             "<feGaussianBlur stdDeviation='5' result='b'/>"
-             "<feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge>"
-             "</filter>"
-             "<linearGradient id='scan' x1='0' x2='1'>"
-             "<stop offset='0' stop-color='#58a6ff' stop-opacity='0'/>"
-             "<stop offset='.5' stop-color='#58a6ff' stop-opacity='.7'/>"
-             "<stop offset='1' stop-color='#58a6ff' stop-opacity='0'/>"
-             "</linearGradient></defs>"
-             "<rect width='100%' height='100%' fill='url(#gridp)'/>"
-             "<g id='viewport'>"
-             "<line id='spine' x1='0' y1='0' x2='0' y2='0'/>"
-             "<line id='scanline' x1='40' y1='0' x2='860' y2='0' stroke='url(#scan)' "
-             "stroke-width='2' opacity='0'/>"
-             "<g id='edges'></g><g id='nodes'></g>"
-             "</g></svg>"
-             "<div class='hunt-mini' id='mini'></div>"
-             "<div class='hunt-tools'>"
-             "<button id='zin' title='zoom in'>+</button>"
-             "<button id='zout' title='zoom out'>−</button>"
-             "<button id='fit' title='fit all'>fit</button>"
-             "<button id='top' title='back to start'>top</button></div>"
-             "<div class='hunt-hud'><span id='hunt-clock'>--:--:--</span>"
-             "<span id='hunt-state'>scroll / drag to move</span></div>"
-             "</div>")
-    b.append("<div class='hunt-scrub'>"
-             "<button id='playbtn'>▶ replay</button>"
-             "<input id='scrub' type='range' min='0' max='1000' value='1000'>"
-             "<span id='scrub-label' class='mono'>full window</span></div>")
-    b.append("<div class='hunt-legend out'>"
-             "<span><i style='background:#58a6ff'></i>actor / contact</span>"
-             "<span><i style='background:#d29922'></i>sweep / probe</span>"
-             "<span><i style='background:#f85149'></i>credentials</span>"
-             "<span><i style='background:#39c5cf'></i>beacon</span>"
-             "<span><i style='background:#bc8cff'></i>console</span>"
-             "<span><i style='background:#ff7b72'></i>outbound</span>"
-             "<span><i style='background:#f0883e'></i>flood</span>"
-             "<span><i style='background:#8b949e'></i>stop</span></div>")
-    b.append("</div>")
-    b.append("<aside class='drawer' id='drawer'>"
-             "<div class='drawer-kicker'>SELECT A NODE</div>"
-             "<h2>Read the path</h2>"
-             "<p class='meta'>Each circle is the first packet, an activity phase, "
-             "or the point where traffic stopped. Click a node to see the sessions "
-             "behind it. Use replay to walk the path in time.</p>"
-             "<ul class='facts'>"
-             + "".join(f"<li>{esc(x)}</li>" for x in c["evidence"]) +
-             "</ul></aside></div>")
-    data = json.dumps(story, separators=(",", ":"), default=str).replace("<", "\\u003c")
-    b.append(f"<script id='story-data' type='application/json'>{data}</script>")
-    b.append("<script>" + HUNT_JS + "</script>")
-    return layout(f"Investigate {ip}", "".join(b), "investigate")
-
-HUNT_JS = r"""
-(function(){
-  var story = JSON.parse(document.getElementById('story-data').textContent);
-  if(!story || !story.nodes || !story.nodes.length) return;
-  var NS='http://www.w3.org/2000/svg';
-  var svg=document.getElementById('graph');
-  var viewport=document.getElementById('viewport');
-  var edgesG=document.getElementById('edges');
-  var nodesG=document.getElementById('nodes');
-  var spine=document.getElementById('spine');
-  var scanline=document.getElementById('scanline');
-  var drawer=document.getElementById('drawer');
-  var clock=document.getElementById('hunt-clock');
-  var state=document.getElementById('hunt-state');
-  var slider=document.getElementById('scrub');
-  var label=document.getElementById('scrub-label');
-  var playbtn=document.getElementById('playbtn');
-  var KIND={actor:'#58a6ff',contact:'#58a6ff',scan:'#d29922',auth:'#f85149',
-            console:'#bc8cff',beacon:'#39c5cf',outbound:'#ff7b72',
-            flood:'#f0883e',probe:'#58a6ff',stop:'#8b949e'};
-  var ICON={
-    actor:'M0 -9V9M-9 0H9M0 0m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-    contact:'M-2 -11L7 -2H2L5 11L-6 0H-1Z',
-    scan:'M-13 0A13 13 0 0 1 13 0M-8 0A8 8 0 0 1 8 0M-3 0A3 3 0 0 1 3 0M0 0L9 -7',
-    auth:'M-8 -4a4 4 0 1 0 8 0a4 4 0 1 0-8 0M0 0L11 11M8 8L11 5M10 10L13 7',
-    console:'M-11 -8H11V8H-11ZM-7 -3L-3 1L-7 5M0 5H7',
-    beacon:'M-2 9H2M0 9V5M-7 2A9 9 0 0 1 7 2M-12 7A16 16 0 0 1 12 7',
-    outbound:'M-9 9L9 -9M0 -9H9V0',
-    flood:'M-11 9Q-5 -9 0 0T11 9M-11 3Q-5 -15 0 -6T11 3',
-    probe:'M-9 9L9 -9M-9 -9H9V9',
-    stop:'M-7 -7H7V7H-7ZM-4 0H4'
-  };
-  var W=900, STEP=132;
-  var H=Math.max(720, 190+(story.nodes.length-1)*STEP);
-  var pos={};
-  story.nodes.forEach(function(n,i){
-    if(i===0) pos[n.id]={x:W/2,y:78};
-    else { var k=i-1; pos[n.id]={x:(k%2? W/2+150:W/2-150), y:170+k*STEP}; }
-  });
-  var lastNode=story.nodes[story.nodes.length-1];
-  var off=Math.max(0,(H-(pos[lastNode.id].y-78)-140)/2);
-  if(off>0){ story.nodes.forEach(function(n){ pos[n.id].y+=off; }); }
-  function el(tag,attrs,parent){
-    var e=document.createElementNS(NS,tag);
-    for(var k in attrs) e.setAttribute(k,attrs[k]);
-    if(parent) parent.appendChild(e);
-    return e;
-  }
-  function cut(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function fmtClock(ts){
-    var d=new Date(ts*1000);
-    function p(n){ return (n<10?'0':'')+n; }
-    return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
-  }
-  function fmtGap(s){
-    if(!s||s<1) return '';
-    if(s<90) return '+' + Math.round(s) + 's';
-    if(s<5400) return '+' + Math.round(s/60) + 'm';
-    return '+' + (s/3600).toFixed(1) + 'h';
-  }
-  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
-
-  // spine
-  var last=pos[story.nodes[story.nodes.length-1].id];
-  spine.setAttribute('x1',W/2); spine.setAttribute('x2',W/2);
-  spine.setAttribute('y1',78); spine.setAttribute('y2',last.y+40);
-
-  var edgeEls=[];
-  story.nodes.forEach(function(n,i){
-    if(i===0) return;
-    var p=story.nodes[i-1];
-    var a=pos[p.id], b=pos[n.id];
-    var ra=p.kind==='actor'?40:28, rb=n.kind==='actor'?40:28;
-    var d='M'+a.x+','+(a.y+ra)+' C'+a.x+','+(a.y+74)+' '+b.x+','+(b.y-74)+' '+b.x+','+(b.y-rb);
-    var col=KIND[n.kind]||'#58a6ff';
-    var path=el('path',{d:d,fill:'none',stroke:col,'stroke-width':2,
-      'stroke-opacity':'0.55','stroke-dasharray':'7 7',class:'edge'},edgesG);
-    var gap=fmtGap(n.ts - p.te);
-    if(gap){
-      var tx=el('text',{x:W/2,y:(a.y+b.y)/2+4,class:'elabel','text-anchor':'middle'},edgesG);
-      tx.textContent=gap;
-    }
-    var spark=el('circle',{r:2.6,fill:col,opacity:'0.9'},edgesG);
-    el('animateMotion',{dur:'3.4s',repeatCount:'indefinite',path:d},spark);
-    edgeEls.push({el:path,ts:n.ts});
-  });
-
-  function iconPath(kind){
-    var p=el('path',{d:ICON[kind]||ICON.probe,fill:'none',stroke:'currentColor',
-      'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',
-      transform:'scale(.82)',class:'icon'},null);
-    return p;
-  }
-
-  story.nodes.forEach(function(n,i){
-    var p=pos[n.id], col=KIND[n.kind]||'#58a6ff';
-    var r=n.kind==='actor'?40:28;
-    var g=el('g',{class:'node kind-'+n.kind+(i===0?' actor':''),
-      transform:'translate('+p.x+','+p.y+')',style:'--c:'+col},nodesG);
-    g.dataset.id=n.id; g.dataset.ts=n.ts;
-    el('circle',{r:r+13,fill:col,opacity:'0.10',class:'halo',filter:'url(#glow)'},g);
-    el('circle',{r:r,fill:'#11151d',stroke:col,'stroke-width':2.5,class:'ring'},g);
-    el('circle',{r:r-7,fill:col,opacity:'0.16',class:'core'},g);
-    var ip=iconPath(n.kind); g.appendChild(ip);
-    var t=el('text',{y:-(r+12),class:'ntime','text-anchor':'middle'},g);
-    t.textContent=fmtClock(n.ts);
-    if(n.kind==='actor'){
-      var a1=el('text',{y:r+24,class:'ntitle big','text-anchor':'middle'},g);
-      a1.textContent=n.title;
-      var a2=el('text',{y:r+42,class:'nsub','text-anchor':'middle'},g);
-      a2.textContent=cut(n.sub,44);
-    } else {
-      var left=p.x<W/2;
-      var lx=left?-(r+16):(r+16);
-      var a=left?'end':'start';
-      var t1=el('text',{x:lx,y:-2,class:'ntitle','text-anchor':a},g);
-      t1.textContent=cut(n.title,30);
-      var t2=el('text',{x:lx,y:14,class:'nsub','text-anchor':a},g);
-      t2.textContent=cut(n.sub,36);
-      if(n.ports_top && n.ports_top.length){
-        var t3=el('text',{x:lx,y:29,class:'nmeta','text-anchor':a},g);
-        t3.textContent=cut('ports '+n.ports_top.join(' · '),34);
-      }
-    }
-    g.addEventListener('click',function(e){
-      e.stopPropagation();
-      if(dragMoved) return;
-      pick(n);
-    });
-  });
-
-  var mini=document.getElementById('mini');
-  var miniFill=document.createElement('i'); miniFill.id='minifill'; mini.appendChild(miniFill);
-  var topY=pos[story.nodes[0].id].y, botY=pos[lastNode.id].y;
-  story.nodes.forEach(function(n){
-    var b=document.createElement('button');
-    b.className='mini-dot';
-    b.style.top=(((pos[n.id].y-topY)/Math.max(1,botY-topY))*100)+'%';
-    b.style.background=KIND[n.kind]||'#58a6ff';
-    b.title=n.title;
-    b.onclick=function(e){e.stopPropagation(); pick(n); focus(n);};
-    mini.appendChild(b);
-  });
-  function setMini(y){
-    miniFill.style.height=(((y-topY)/Math.max(1,botY-topY))*100)+'%';
-  }
-
-  var selected=null;
-  function select(n){
-    selected=n;
-    Array.prototype.forEach.call(nodesG.querySelectorAll('.node'),function(g){
-      g.classList.toggle('sel',g.dataset.id===n.id);
-    });
-    state.textContent=n.title;
-  }
-
-  function show(n){
-    var html='';
-    html+='<div class="drawer-kicker">'+esc(n.kind)+' node</div>';
-    html+='<h2>'+esc(n.title)+'</h2>';
-    html+='<div class="drawer-sub">'+esc(n.sub||'')+'</div>';
-    html+='<div class="drawer-time">'+fmtClock(n.ts)+(n.te>n.ts?' → '+fmtClock(n.te):'')+'</div>';
-    html+='<div class="metrics">';
-    (n.metrics||[]).forEach(function(m){
-      html+='<div class="metric"><span>'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>';
-    });
-    html+='</div>';
-    if(n.facts && n.facts.length){
-      html+='<div class="drawer-sec">evidence</div><ul class="facts">';
-      n.facts.forEach(function(f){html+='<li>'+esc(f)+'</li>';});
-      html+='</ul>';
-    }
-    if(n.samples && n.samples.length){
-      html+='<div class="drawer-sec">sample sessions</div>';
-      html+='<table class="samples"><tr><th>time</th><th>port</th><th>app</th><th>bytes</th><th>end</th></tr>';
-      n.samples.forEach(function(s){
-        html+='<tr><td>'+esc(s.t)+'</td><td>'+esc(s.dport)+'</td><td>'+esc(s.app)+'</td><td>'+esc(s.bytes)+'</td><td>'+esc(s.end)+'</td></tr>';
-      });
-      html+='</table>';
-    }
-    html+='<div class="drawer-links"><a href="/events?src='+encodeURIComponent(story.ip)+'">all raw sessions</a> · <a href="/source/'+encodeURIComponent(story.ip)+'">dossier</a> · <a href="/case/'+encodeURIComponent(story.ip)+'">case file</a></div>';
-    drawer.innerHTML=html;
-  }
-
-  function pick(n){
-    if(n.kind!=='actor'){ stopPlay(); setTime(n.te||n.ts); }
-    select(n); show(n);
-  }
-
-  // viewBox pan/zoom
-  var vb={x:0,y:0,w:W,h:720};
-  function apply(){
-    svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);
-  }
-  function focus(n){
-    var p=pos[n.id];
-    var target=clamp(p.y-vb.h*0.45,0,Math.max(0,H-vb.h));
-    vb.y=target;
-    apply();
-  }
-  function follow(y){
-    var target=clamp(y-vb.h*0.45,0,Math.max(0,H-vb.h));
-    vb.y += (target-vb.y)*0.3;
-    apply();
-  }
-  function zoom(f,cx,cy){
-    var nw=clamp(vb.w*f,300,W*1.7);
-    var nh=vb.h*(nw/vb.w);
-    var mx=(cx==null)?vb.x+vb.w/2:vb.x+cx*vb.w;
-    var my=(cy==null)?vb.y+vb.h/2:vb.y+cy*vb.h;
-    vb.x=mx-(mx-vb.x)*(nw/vb.w);
-    vb.y=my-(my-vb.y)*(nh/vb.h);
-    vb.w=nw; vb.h=nh;
-    apply();
-  }
-  svg.addEventListener('wheel',function(e){
-    e.preventDefault();
-    var r=svg.getBoundingClientRect();
-    zoom(e.deltaY>0?1.12:0.89,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
-  },{passive:false});
-  var drag=null, dragMoved=false;
-  svg.addEventListener('pointerdown',function(e){
-    if(e.target.closest('.node')) return;
-    drag={sx:e.clientX,sy:e.clientY,x:vb.x,y:vb.y};
-    dragMoved=false; svg.setPointerCapture(e.pointerId);
-  });
-  svg.addEventListener('pointermove',function(e){
-    if(!drag) return;
-    var r=svg.getBoundingClientRect();
-    var dx=(e.clientX-drag.sx)*vb.w/r.width;
-    var dy=(e.clientY-drag.sy)*vb.h/r.height;
-    if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>4) dragMoved=true;
-    vb.x=drag.x-dx; vb.y=drag.y-dy; apply();
-  });
-  svg.addEventListener('pointerup',function(){drag=null;setTimeout(function(){dragMoved=false;},60);});
-  document.getElementById('zin').onclick=function(){zoom(0.82);};
-  document.getElementById('zout').onclick=function(){zoom(1.22);};
-  document.getElementById('fit').onclick=function(){vb={x:0,y:0,w:W,h:H};apply();};
-  document.getElementById('top').onclick=function(){vb={x:0,y:0,w:W,h:720};apply();};
-
-  // time
-  function yForTime(t){
-    var prev=story.nodes[0], next=null;
-    for(var i=0;i<story.nodes.length;i++){
-      if(story.nodes[i].ts<=t+0.5) prev=story.nodes[i];
-      else { next=story.nodes[i]; break; }
-    }
-    if(!next) return pos[prev.id].y;
-    var a=pos[prev.id].y, b=pos[next.id].y;
-    var f=clamp((t-prev.ts)/Math.max(1,next.ts-prev.ts),0,1);
-    return a+(b-a)*f;
-  }
-  function setTime(t){
-    var span=Math.max(1,story.t1-story.t0);
-    var v=clamp((t-story.t0)/span*1000,0,1000);
-    slider.value=v;
-    clock.textContent=fmtClock(t);
-    label.textContent=(v>=999.5)?'full window':fmtClock(t);
-    var y=yForTime(t);
-    scanline.setAttribute('y1',y); scanline.setAttribute('y2',y);
-    scanline.setAttribute('opacity','0.9');
-    setMini(y);
-    Array.prototype.forEach.call(nodesG.querySelectorAll('.node'),function(g){
-      g.classList.toggle('future',(+g.dataset.ts)>t+0.5);
-    });
-    edgeEls.forEach(function(e){ e.el.classList.toggle('future',e.ts>t+0.5); });
-    return y;
-  }
-  var timer=null;
-  function stopPlay(){ if(timer){clearInterval(timer);timer=null;} playbtn.textContent='▶ replay'; }
-  function play(){
-    if(timer){stopPlay();return;}
-    setTime(story.t0);
-    var v=0; playbtn.textContent='⏸ pause';
-    timer=setInterval(function(){
-      v+=2;
-      if(v>=1000){v=1000;setTime(story.t1);stopPlay();return;}
-      var yy=setTime(story.t0+(story.t1-story.t0)*v/1000);
-      follow(yy);
-    },80);
-  }
-  playbtn.onclick=play;
-  slider.addEventListener('input',function(){
-    stopPlay();
-    follow(setTime(story.t0+(story.t1-story.t0)*(+slider.value)/1000));
-  });
-  document.addEventListener('keydown',function(e){
-    if(e.code==='Space' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
-      e.preventDefault(); play();
-    }
-  });
-
-  apply();
-  var first=story.nodes[0];
-  select(first); show(first);
-  setTime(story.t1);
-  state.textContent='drag · click · replay';
-})();
-"""
+    if not case or not rows:
+        return layout("Cases", f"<h1 class='mono'>{esc(ip)}</h1><div class='empty'>"
+                      f"No case with raw sessions for this source. "
+                      f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</div>", "investigate")
+    rows = cases.shifted(rows, cases.log_offset(case, rows))
+    prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
+    story = build_story(case, rows)
+    return layout(f"Attack path {ip}", cases.path(case, story, rows, prediction), "investigate")
 
 
 def page_behavior(B):
@@ -1863,88 +1229,13 @@ def page_behavior(B):
 
 
 def page_case(B, ip, C=None):
-    if not B:
-        return layout("Case", "<h1>Behaviour</h1><p class='meta'>No behaviour data.</p>", "behavior")
-    c = next((x for x in B["cases"] if x["src"] == ip), None)
-    if not c:
-        return layout("Case", f"<h1 class='mono'>{esc(ip)}</h1><p class='meta'>No behavioural "
-                      f"case for this source. <a href='/source/{esc(ip)}'>Open the dossier</a>.</p>",
-                      "behavior")
-    f = c["features"]
-    b = [f"<h1 class='mono'>{esc(ip)}</h1>",
-         f"<div class='sub'>{esc(c['country'])} · risk {c['risk']} · label "
-         f"<code>{esc(c['label'])}</code> · <b>{esc(c['verdict'])}</b> "
-         f"(confidence {esc(c['confidence'])})</div>",
-         f"<p><a class='btn' href='/investigate/{esc(ip)}'>▶ open interactive attack path</a> "
-         f"<a class='btn ghost' href='/events?src={esc(ip)}'>raw sessions</a></p>"]
-    b.append("<div class='kpis'>")
-    for n, l in [(f"{c['automation_score']}/100", "automation score"),
-                 (f"{c['sessions']:,}", "sessions"),
-                 (fmt_bytes(c["bytes"]), "volume"),
-                 (f"{c['span_s']/60:.0f} min", "active span"),
-                 (f"{f['peak_sec']}/s", "peak rate"),
-                 (f"{f['phases_n']}", "activity phases")]:
-        b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
-    b.append("</div>")
-    if C:
-        cp = next((x for x in C["predictions"] if x["src"] == ip), None)
-        if cp:
-            b.append(f"<div class='note'><b>ML classification:</b> "
-                     f"<code>{esc(cp['predicted'])}</code> · p(attack) "
-                     f"{cp['p_attack']:.1%} · confidence {esc(cp['confidence'])}. "
-                     f"<a href='/classification?q={esc(ip)}'>open classifier →</a></div>")
-    b.append("<h2>Why this verdict</h2><div class='card'><ul>")
-    for e in c["evidence"]:
-        b.append(f"<li>{esc(e)}</li>")
-    b.append("</ul>")
-    b.append("<p class='meta'>Flow: " + " → ".join(
-        f"{esc(d['stage'])} ({esc(d['first'])}, {d['n']})" for d in c.get("chain", [])) + "</p>"
-        if c.get("chain") else "")
-    b.append("</div>")
-
-    b.append("<h2>First contact</h2><table><tr><th>time</th><th>dport</th><th>app</th>"
-             "<th>bytes</th><th>elapsed</th><th>end</th></tr>")
-    for e in f["first_events"]:
-        b.append(f"<tr><td class='mono'>{esc(e['t'])}</td><td class='mono'>{esc(e['dport'])}</td>"
-                 f"<td>{esc(e['app'])}</td><td>{e['bytes']:,}</td>"
-                 f"<td>{e['elapsed']}s</td><td class='mono'>{esc(e['end'])}</td></tr>")
-    b.append("</table>")
-
-    b.append("<h2>Progression</h2><table><tr><th>#</th><th>window</th><th>minutes</th>"
-             "<th>sessions</th><th>rate/s</th><th>top ports</th><th>apps</th></tr>")
-    for i, p in enumerate(f["phases"], 1):
-        b.append(f"<tr><td>{i}</td><td class='mono'>{esc(p['start'])}–{esc(p['end'])}</td>"
-                 f"<td>{p['seconds']/60:.1f}</td><td>{p['sessions']:,}</td><td>{p['rate']}</td>"
-                 f"<td class='mono'>{esc(', '.join(p['ports']))}</td>"
-                 f"<td>{esc(', '.join(p['apps']))}</td></tr>")
-    b.append("</table>")
-
-    b.append("<h2>Fingerprint</h2><table>")
-    rows = [("distinct destination ports", f["uniq_ports"]),
-            ("top port / share", f"{f['top_port']} ({f['top_share']}%)"),
-            ("port step sequentiality", f["sequential"]),
-            ("median / mean gap", f"{f['iat_median']} s / {f['iat_mean']} s"),
-            ("inter-arrival CV", f["iat_cv"]),
-            ("session bytes mean", fmt_bytes(f["bytes_mean"])),
-            ("zero-byte sessions", f"{f['zero_pct']}%"),
-            ("duration mean / max", f"{f['dur_mean']} s / {f['dur_max']} s"),
-            ("protocol", f["proto"]),
-            ("end reasons", ", ".join(f"{e} ×{n:,}" for e, n in f["ends"]))]
-    for k, v in rows:
-        b.append(f"<tr><th>{esc(k)}</th><td>{esc(str(v))}</td></tr>")
-    b.append("</table>")
-
-    b.append("<h2>Last seen</h2><table><tr><th>time</th><th>dport</th><th>app</th>"
-             "<th>bytes</th><th>elapsed</th><th>end</th></tr>")
-    for e in f["last_events"]:
-        b.append(f"<tr><td class='mono'>{esc(e['t'])}</td><td class='mono'>{esc(e['dport'])}</td>"
-                 f"<td>{esc(e['app'])}</td><td>{e['bytes']:,}</td>"
-                 f"<td>{e['elapsed']}s</td><td class='mono'>{esc(e['end'])}</td></tr>")
-    b.append("</table>")
-    b.append(f"<p class='meta'><a href='/source/{esc(ip)}'>full dossier</a> · "
-             f"<a href='/events?src={esc(ip)}'>all events</a> · "
-             f"<a href='/behavior'>← all cases</a></p>")
-    return layout(f"Case {ip}", "".join(b), "behavior")
+    case = next((x for x in (B or {}).get("cases", []) if x["src"] == ip), None)
+    if not case:
+        return layout("Case file", f"<h1 class='mono'>{esc(ip)}</h1><div class='empty'>"
+                      f"No behavioural case for this source. "
+                      f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</div>", "investigate")
+    prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
+    return layout(f"Case {ip}", cases.casefile(case, prediction), "investigate")
 
 
 EVENT_FILTERS = ("src", "dst", "dport", "sport", "proto", "app",
@@ -2922,6 +2213,31 @@ def page_ml(M, B=None):
              "<code>analysis/behavior.json</code>.</p>")
     return layout("ML Models", "".join(b), "ml")
 
+def load_json(datadir, name):
+    try:
+        with open(os.path.join(datadir, name)) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
+def with_source_header(app, R, page, ip, current):
+    """Add the per-source view tabs, listing only views that exist for this IP."""
+    stories = (load_json(app.dir, "story.json") or {}).get("sources", {})
+    cases = app.data.load_behavior() or {}
+    available = set()
+    if ip in stories:
+        available.add("story")
+    if any(c["src"] == ip for c in cases.get("cases", [])):
+        available.update(("investigate", "case"))
+    if any(d["src"] == ip for d in R["dossiers"]):
+        available.add("source")
+    if current not in available:
+        return page
+    mark = "<main class='wrap'>"
+    return page.replace(mark, mark + refine.source_header(ip, current, available), 1)
+
+
 def load_correlation(datadir):
     try:
         with open(os.path.join(datadir, "correlation.json")) as fh:
@@ -3012,52 +2328,6 @@ def page_correlation(datadir, R):
         if len(rows) > 50:
             b.append(f"<p class='meta'>showing 50 of {len(rows):,}</p>")
     return layout("Correlation", "".join(b) + charts.interactive(), "correlation")
-
-
-def page_models(datadir):
-    try:
-        with open(os.path.join(datadir, "models.json")) as fh:
-            K = json.load(fh)
-    except (OSError, ValueError):
-        return layout("Models", "<h1>No model data</h1><p class='meta'>Run "
-                      "tools/pan_models.py first.</p>", "models")
-    meta = K["meta"]
-    b = ["<h1>Anomaly Detection and Model Comparison</h1>",
-         f"<div class='sub'>{meta['sources']:,} sources · {meta['positives']:,} flagged "
-         "by the rules</div>",
-         "<h2>Most unusual sources (Isolation Forest)</h2>",
-         "<p class='explain'>Uses no labels. Unusual does not mean malicious: treat these "
-         "as a review queue.</p>",
-         bars([(a["src"], a["score"] * 100) for a in K["anomalies"][:10]],
-              unit="score"),
-         "<p><label>Minimum score <input id='minscore' type='range' min='0' max='1' "
-         "step='0.01' value='0'></label> <span class='meta' id='minout'></span></p>",
-         "<table><tr><th>Source</th><th>Score</th><th>Rule label</th>"
-         "<th>Furthest from average</th></tr>"]
-    for a in K["anomalies"]:
-        b.append(f"<tr data-score='{a['score']}'>"
-                 f"<td><a class='mono' href='/source/{esc(a['src'])}'>{esc(a['src'])}</a></td>"
-                 f"<td>{a['score']:.3f}</td><td>{esc(a['rule_label'])}</td>"
-                 f"<td>{esc(', '.join(a['unusual']))}</td></tr>")
-    b.append("</table><h2>Random Forest vs logistic regression</h2>")
-    if not K["comparison"]:
-        b.append("<p class='meta'>Not enough sources in both classes to evaluate.</p>")
-        return layout("Models", "".join(b) + charts.interactive(), "models")
-    b.append(f"<div class='note'>{meta['folds']}-fold cross-validation on weak labels. The "
-             "labels come from rules that use similar features, so these scores show "
-             "agreement with the rules, not real detection accuracy."
-             + (" This dataset is too small to compare models." if meta["sources"] < 200
-                else "") + "</div>")
-    b.append("<table><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th>"
-             "<th>ROC-AUC</th><th>False positives</th><th>Missed</th></tr>")
-    for key, name in (("random_forest", "Random Forest"), ("logistic", "Logistic regression")):
-        m = K["comparison"][key]
-        b.append(f"<tr><td>{name}</td><td>{m['precision']:.3f}</td><td>{m['recall']:.3f}</td>"
-                 f"<td>{m['f1']:.3f}</td><td>{m['roc_auc']:.3f}</td>"
-                 f"<td>{m['fp']}</td><td>{m['fn']}</td></tr>")
-    b.append("</table><h2>What the Random Forest relies on</h2>")
-    b.append(bars([(n, v * 100) for n, v in K["importance"]], unit="%"))
-    return layout("Models", "".join(b) + charts.interactive(), "models")
 
 
 def page_reports(datadir, R):
@@ -3214,17 +2484,18 @@ def make_handler(app):
             elif path == "/timeline":
                 self.send_html(200, page_timeline(R, app.data.stats()))
             elif path == "/investigate":
-                self.send_html(200, page_hunt_index(app.data.load_behavior()))
+                self.send_html(200, page_hunt_index(app.data.load_behavior(), app.data.load_events()))
             elif path.startswith("/investigate/"):
                 tip = urllib.parse.unquote(path[len("/investigate/"):])
-                self.send_html(200, page_investigate(app.data.load_behavior(),
-                                                     app.data.load_events(), tip, C))
+                page = page_investigate(app.data.load_behavior(), app.data.load_events(), tip, C)
+                self.send_html(200, with_source_header(app, R, page, tip, "investigate"))
             elif path == "/sources":
                 self.send_html(200, page_sources(R))
             elif path.startswith("/source/"):
                 ip = urllib.parse.unquote(path[len("/source/"):])
                 qs = urllib.parse.parse_qs(parsed.query)
-                self.send_html(200, page_source(R, app.data.load_events(), ip, qs, C))
+                page = page_source(R, app.data.load_events(), ip, qs, C)
+                self.send_html(200, with_source_header(app, R, page, ip, "source"))
             elif path == "/campaigns":
                 self.send_html(200, page_campaigns(R))
             elif path == "/matrix":
@@ -3233,7 +2504,8 @@ def make_handler(app):
                 self.send_html(200, page_behavior(app.data.load_behavior()))
             elif path.startswith("/case/"):
                 ip = urllib.parse.unquote(path[len("/case/"):])
-                self.send_html(200, page_case(app.data.load_behavior(), ip, C))
+                page = page_case(app.data.load_behavior(), ip, C)
+                self.send_html(200, with_source_header(app, R, page, ip, "case"))
             elif path == "/events":
                 qs = urllib.parse.parse_qs(parsed.query)
                 self.send_html(200, page_events(R, app.data.load_events(), qs,
@@ -3266,6 +2538,9 @@ def make_handler(app):
                     self.wfile.write(body)
             elif path == "/ml":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
+            elif path == "/trends":
+                self.send_html(200, layout("Trends", velma_trends.page(
+                    load_correlation(app.dir)), "trends"))
             elif path == "/correlation":
                 self.send_html(200, page_correlation(app.dir, R))
             elif path == "/story" or path.startswith("/story/"):
@@ -3280,9 +2555,11 @@ def make_handler(app):
                     self.send_html(404, layout("Not found", "<h1>No story for this source</h1>",
                                                "story"))
                 else:
-                    self.send_html(200, layout("Attack story", body, "story"))
+                    page = layout("Attack story", body, "story")
+                    self.send_html(200, with_source_header(app, R, page, ip, "story") if ip else page)
             elif path == "/models":
-                self.send_html(200, page_models(app.dir))
+                self.send_html(200, layout("Anomalies", refine.models(load_json(app.dir, "models.json")),
+                                            "models"))
             elif path == "/reports":
                 self.send_html(200, page_reports(app.dir, R))
             elif path in ("/reports/incident", "/reports/findings.csv"):
@@ -3486,6 +2763,10 @@ def make_handler(app):
         def do_POST(self):
             path = urllib.parse.urlparse(self.path).path
             if path == "/grafana" or path.startswith("/grafana/"):
+                # Grafana POSTs must not bypass the Velma login.
+                if not self.authorized():
+                    self.deny()
+                    return
                 self.proxy_grafana()
             else:
                 self.send_error(405)

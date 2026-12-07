@@ -129,3 +129,30 @@ Thresholds are in `TH` in `pan_correlate.py`. They are untuned starting values.
 - Make correlation, report and anomaly pages interactive
 - Redesign console: sidebar sections, dashboard with attack trails, new theme
 - Add attack stories: icons, zoomable graph, port and IP ranges, motive, ML type
+
+## 11. Trends (added later)
+
+`/trends` and the dashboard show an anomaly timeline; `/trends` also shows a
+destination-port-by-hour heatmap. `tools/velma_trends.py` computes both and
+draws them; `pan_correlate.py` stores the result under `trends` in
+`correlation.json`. A period is unusual when its sessions or distinct ports
+exceed median + max(3.5 × 1.4826 × MAD, 3 × sqrt(median + 1)). Only high values
+are flagged, against the whole log, with no hour-of-day baseline. Uses log time
+and estimated session start.
+
+## 12. UI refinement (added later)
+
+`tools/velma_refine.py` adds tabs linking every view of one source (Story, Attack
+path, Dossier, Case file, Sessions), rebuilds `/models` as review cards (moved
+out of `velma_web.py`) and styles the story list. Long tables on pages without
+their own filters get a search box; empty tables show a message.
+
+## 13. Investigation workspace (added later)
+
+`tools/velma_cases.py` replaces the node-graph pages. `/investigate` is a case
+queue with every source on a shared time axis and a preview panel.
+`/investigate/<ip>` plays the attack step by step over a sessions and port plot
+(steps still come from `build_story`). `/case/<ip>` is a card layout of the same
+case data. The old graph CSS and JS were removed from `velma_web.py`. Times are
+aligned to the wall-clock text in `behavior.json`, because epoch values in
+`events.json` depend on the time zone of the machine that built them.

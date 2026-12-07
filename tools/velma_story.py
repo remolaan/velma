@@ -3,6 +3,7 @@ import json
 import urllib.parse
 
 import velma_charts as charts
+import velma_refine as refine
 
 esc = charts.esc
 
@@ -33,6 +34,12 @@ stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 .story li{display:grid;grid-template-columns:34px 150px minmax(0,1fr);gap:10px;padding:10px 0;
 border-bottom:1px solid var(--line);cursor:pointer}
 .story li:hover,.story li.on{background:#232d42}
+.story li{position:relative}
+.story li::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:2px;background:var(--line)}
+.story li:first-child::before{top:18px}.story li:last-child::before{bottom:auto;height:18px}
+.story li>.ico{position:relative;background:var(--bg);border-radius:50%;padding:3px;width:28px;height:28px;
+margin:-4px 0 0 3px!important}
+.story .vchips{margin-top:6px}
 .story li .ico{color:var(--blu);margin-left:6px}
 #plot{width:100%;height:340px;display:block;background:var(--panel);border:1px solid var(--line);
 border-radius:8px;cursor:crosshair;touch-action:none}
@@ -88,19 +95,36 @@ addEventListener('resize',draw);draw();
 
 def index(S):
     if not S:
-        return "<h1>No stories yet</h1><p>Run tools/pan_story.py first.</p>"
-    b = [CSS, "<h1>Attack stories</h1><h2>Sources</h2><table><tr><th>Source</th>"
-         "<th>Activity</th><th>Likely motive</th><th>ML type</th><th>Sessions</th>"
-         "<th>Ports</th></tr>"]
-    for src, s in sorted(S["sources"].items(), key=lambda x: (-len(x[1]["categories"]),
-                                                             -x[1]["sessions"]))[:300]:
-        kinds = dict.fromkeys(c["kind"] for c in s["chapters"])
-        icons = " ".join(f"<span title='{NAMES[k]}'>{icon(k)}</span>" for k in kinds)
-        b.append(f"<tr><td><a class='mono' href='/story/{urllib.parse.quote(src)}'>{esc(src)}</a>"
-                 f"</td><td>{icons}</td><td>{esc(s['motive'])}</td>"
-                 f"<td>{esc(s['ml']['kind'])}</td><td>{s['sessions']:,}</td>"
-                 f"<td>{s['ports']:,}</td></tr>")
-    b.append("</table><h2>Attacks from the same IP range</h2>")
+        return ("<h1>Attack stories</h1><div class='empty'>No stories yet. Run the pipeline, "
+                "or tools/pan_story.py.</div>")
+    ordered = sorted(S["sources"].items(), key=lambda x: (-len(x[1]["categories"]),
+                                                          -x[1]["sessions"]))[:300]
+    motives = "".join(f"<option>{esc(m)}</option>"
+                      for m in sorted({s["motive"] for _, s in ordered}))
+    b = [CSS, "<h1>Attack stories</h1><div class='sub'>Pick a source to follow it from its "
+         "first request to its last.</div><div class='vtools'>"
+         "<input id='sq' type='search' placeholder='Search IP or motive' aria-label='Search'>"
+         f"<select id='sm' aria-label='Motive'><option value=''>All motives</option>{motives}"
+         "</select><select id='so' aria-label='Sort by'><option value='rank'>Most evidence first"
+         "</option><option value='sessions'>Most sessions</option><option value='ports'>Most ports"
+         "</option><option value='unusual'>Most unusual</option></select>"
+         "<span class='meta' id='sn' aria-live='polite'></span></div><div class='cards' id='cards'>"]
+    for n, (src, s) in enumerate(ordered):
+        kinds = list(dict.fromkeys(c["kind"] for c in s["chapters"]))
+        icons = "".join(f"<span title='{NAMES[k]}'>{icon(k)}</span> " for k in kinds)
+        chips = "".join(f"<span class='vchip'>{NAMES[k]}</span>" for k in kinds)
+        b.append(f"<a class='tile' href='/story/{urllib.parse.quote(src)}' "
+                 f"data-motive='{esc(s['motive'])}' data-rank='{len(ordered) - n}' "
+                 f"data-sessions='{s['sessions']}' data-ports='{s['ports']}' "
+                 f"data-unusual='{s['unusual']}'><div class='top'><span class='ip'>{esc(src)}</span>"
+                 f"<span>{icons}</span></div><div class='why'>{esc(s['motive'])}</div>"
+                 f"<div class='vchips'>{chips}</div><div class='facts'><span>sessions "
+                 f"{s['sessions']:,}</span><span>ports {s['ports']:,}</span>"
+                 f"<span>confidence {esc(s['confidence'])}</span></div></a>")
+    b.append("</div>")
+    if len(S["sources"]) > len(ordered):
+        b.append(f"<p class='meta'>Showing {len(ordered)} of {len(S['sources']):,} sources.</p>")
+    b.append("<h2>Attacks from the same IP range</h2>")
     if S["ip_ranges"]:
         b.append("<table><tr><th>Network</th><th>Sources</th><th>Sessions</th><th>Motives</th></tr>")
         for r in S["ip_ranges"][:50]:
@@ -120,27 +144,39 @@ def index(S):
         b.append(f"<tr><td>{esc(cls)}</td><td>{q['examples']}</td>{nums}</tr>")
     b.append("</table><p class='meta'>Measured against rule-derived labels, not confirmed "
              "attacks.</p>")
-    return "".join(b)
+    return "".join(b) + refine.LIST_JS
 
 
 def ml_text(ml):
     if ml["kind"] == "unsure":
-        return "ML type: unsure (no reliable match)."
-    return f"ML type: {esc(ml['kind'])} ({ml['p']:.0%})."
+        return "Unsure (no reliable match)"
+    return f"{esc(ml['kind'].replace('_', ' '))} ({ml['p']:.0%})"
+
+
+def lasted(seconds):
+    if seconds < 90:
+        return f"{seconds} s"
+    return f"{seconds / 60:.0f} min" if seconds < 5400 else f"{seconds / 3600:.1f} h"
 
 
 def story(S, src):
     s = (S or {}).get("sources", {}).get(src)
     if not s:
         return None
-    ranges = ", ".join(s["port_ranges"]) + (" and more" if s["range_count"] > 40 else "")
     figures = [(f"{s['sessions']:,}", "sessions"), (f"{s['ports']:,}", "ports"),
                (f"{s['targets']:,}", "targets"),
                (f"{(s['last'] - s['first']) / 60:.0f} min", "first to last")]
-    b = [CSS, f"<h1 class='mono'>{esc(src)}</h1><div class='motive'>{esc(s['motive'])}</div>"
-         f"<div class='sub'>Likely motive, inferred from {esc(s['evidence'])}. Confidence: "
-         f"{esc(s['confidence'])}. {ml_text(s['ml'])} "
-         f"Unusualness: {s['unusual']:.2f}.</div><div class='figures'>",
+    level = {"low": 1 / 3, "medium": 2 / 3, "high": 1}.get(s["confidence"], 0)
+    b = [CSS, f"<h1>{esc(s['motive'])}</h1><div class='sub'>Likely motive for {esc(src)}, "
+         "inferred from log metadata. It is not proof of intent.</div><div class='cards four'>"
+         f"<div class='tile'><span class='meta'>Evidence</span><span class='why'>"
+         f"{esc(s['evidence'])}</span></div>"
+         f"<div class='tile'><span class='meta'>Confidence</span><span class='why'>"
+         f"{esc(s['confidence'])}</span>{refine.meter(level, 'confidence')}</div>"
+         f"<div class='tile'><span class='meta'>Unusualness (0 to 1)</span><span class='why'>"
+         f"{s['unusual']:.2f}</span>{refine.meter(s['unusual'], 'unusualness')}</div>"
+         f"<div class='tile'><span class='meta'>Machine learning</span><span class='why'>"
+         f"{ml_text(s['ml'])}</span></div></div><div class='figures'>",
          "".join(f"<div><b>{n}</b><span>{t}</span></div>" for n, t in figures),
          "</div><h2>Every request over time</h2><div class='pctl'>"
          "<button class='btn' id='pplay' type='button'>Replay</button>"
@@ -153,15 +189,20 @@ def story(S, src):
     for c in shown:
         b.append(f"<li tabindex='0' data-a='{c['start']}' data-b='{c['end']}'>{icon(c['kind'])}"
                  f"<span class='meta'>{charts.when(c['start'], '%m-%d %H:%M:%S')} UTC</span>"
-                 f"<span><b>{NAMES[c['kind']]}</b>: sessions: {c['sessions']:,}, ports "
-                 f"{esc(', '.join(c['ports']))}</span></li>")
+                 f"<span><b>{NAMES[c['kind']]}</b> <span class='meta'>lasted {lasted(c['end'] - c['start'])}"
+                 f"</span><span class='vchips'><span class='vchip'>sessions {c['sessions']:,}</span>"
+                 + "".join(f"<span class='vchip'>port {esc(p)}</span>" for p in c["ports"])
+                 + "</span></span></li>")
     b.append(f"<li>{icon('stop')}<span class='meta'>{charts.when(s['last'], '%m-%d %H:%M:%S')} "
              f"UTC</span><span><b>Activity ends</b>: {esc(s['ended'])}. Logs do not show "
              "whether any attempt succeeded.</span></li></ol>")
     if len(s["chapters"]) > 100:
         b.append(f"<p class='meta'>Showing 100 of {len(s['chapters']):,} steps.</p>")
-    b.append(f"<h2>Port ranges touched</h2><p class='mono'>{esc(ranges) or 'none'}</p>"
-             f"<p><a href='/events?src={urllib.parse.quote(src)}'>Raw sessions</a></p>")
+    b.append("<h2>Port ranges touched</h2><div class='vchips'>"
+             + ("".join(f"<span class='vchip mono'>{esc(x)}</span>" for x in s["port_ranges"])
+                or "<span class='meta'>none</span>")
+             + ("<span class='vchip'>and more</span>" if s["range_count"] > 40 else "")
+             + "</div>")
     data = json.dumps({k: s[k] for k in ("first", "last", "points")}).replace("<", "\\u003c")
     b.append(f"<script type='application/json' id='d'>{data}</script><script>{JS}</script>")
     return "".join(b)
