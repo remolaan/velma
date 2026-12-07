@@ -10,6 +10,7 @@
 .env
 *.env
 config.local.*
+/instance/
 
 # python
 __pycache__/

@@ -71,14 +71,20 @@ The detailed field mapping, zones/NAT rules and privacy notes are in
 
 ## Quick start (synthetic demo, no data needed)
 
-Requires Python 3.10+ and **no third-party packages**.
+Requires Python 3.10+ and Flask/Gunicorn (`pip install -r requirements.txt`).
 
 ```bash
 git clone https://github.com/remolaan/velma.git
 cd velma
+python3 -m pip install -r requirements.txt
 
-python3 tools/velma_web.py --data demo/analysis --host 127.0.0.1 --port 8080
-# open http://127.0.0.1:8080
+# build the SQLite read model from the demo JSON
+python3 tools/import_analysis.py --analysis demo/analysis --db instance/velma.sqlite3
+
+# serve it
+VELMA_DATA=demo/analysis VELMA_DB=instance/velma.sqlite3 \
+  python3 -m velma_app
+# open http://127.0.0.1:8081
 ```
 
 The demo dataset is generated from documentation IP ranges
@@ -91,11 +97,16 @@ See `tools/make_demo_data.py`.
 # one CSV export -> analysis output
 python3 tools/run_pipeline.sh /path/to/pan-traffic.csv analysis
 
-# serve the result
-python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
+# import the JSON output into the read model
+python3 tools/import_analysis.py --analysis analysis --db instance/velma.sqlite3
+
+# serve with Gunicorn
+VELMA_DATA=analysis VELMA_DB=instance/velma.sqlite3 \
+  python3 -m gunicorn --workers 2 --threads 4 \
+  --bind 127.0.0.1:8081 velma_app.wsgi:app
 ```
 
-`run_pipeline.sh` runs research, ML, behaviour, source classification and report generation in order. The classifier writes `classification.json` and `CLASSIFICATION-REPORT.md`; the UI loads it automatically.
+`run_pipeline.sh` runs research, ML, behaviour, source classification and report generation in order. The classifier writes `classification.json` and `CLASSIFICATION-REPORT.md`; the UI loads it automatically. JSON stays the pipeline contract; SQLite is a read model that can be rebuilt at any time.
 
 ## Pages
 
@@ -116,8 +127,9 @@ python3 tools/velma_web.py --data analysis --host 127.0.0.1 --port 8080
 | `/events` | Raw session search and CSV export |
 | `/classification` | Supervised source classifier: held-out metrics, confusion matrices, feature weights, prediction explorer and CSV |
 | `/ml` | Logistic models, probability plots, weights, pattern rules, Markov matrix |
+| `/trends` | Anomaly timeline and port-by-hour heatmap |
 | `/reports` | Generated weekly reports |
-| `/grafana/` | Optional Grafana reverse proxy |
+| `/grafana/` | Optional Grafana reverse proxy (legacy bridge only) |
 
 JSON APIs: `/api/summary`, `/api/sources`, `/api/source/<ip>`, plus the
 `/api/grafana/*` endpoints used by the provisioned dashboards.
@@ -126,8 +138,17 @@ JSON APIs: `/api/summary`, `/api/sources`, `/api/source/<ip>`, plus the
 
 ```text
 velma/
+├── velma_app/              # Flask app: routes, Jinja2 shell, SQLite repositories
+│   ├── __init__.py         # create_app() application factory
+│   ├── db.py               # read-only SQLite connections
+│   ├── repo/               # runs, sources, events, findings, stories, reports
+│   ├── routes/             # pages, investigate, detections, logs, reports, api
+│   └── services/           # SQLite payloads + chart/story helper adapters
+├── migrations/
+│   └── 001_initial.sql     # SQLite read-model schema
 ├── tools/
-│   ├── velma_web.py        # web console (stdlib http.server + SVG charts)
+│   ├── import_analysis.py  # JSON analysis -> SQLite read model
+│   ├── velma_web.py        # legacy console, kept for rollback/parity
 │   ├── pan_research.py     # dossiers, events, features, sequences, campaigns
 │   ├── pan_ml.py           # binary/multiclass logistic + Markov models
 │   ├── pan_classify.py     # supervised source classifier + metrics

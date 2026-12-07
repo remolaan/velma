@@ -1,11 +1,14 @@
 [Unit]
-Description=Velma honeypot investigation console
+Description=Velma honeypot investigation console (Flask + SQLite)
 After=network.target
 
 [Service]
 WorkingDirectory=%h/velma
 EnvironmentFile=-%h/.config/velma.env
-ExecStart=/usr/bin/python3.12 %h/velma/tools/velma_web.py --data %h/velma/analysis --host 127.0.0.1 --port 8080
+Environment=VELMA_DATA=%h/analysis
+Environment=VELMA_DB=%h/velma/instance/velma.sqlite3
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3.12 -m gunicorn --workers 2 --threads 4 --timeout 120 --bind 127.0.0.1:8080 velma_app.wsgi:app
 Restart=always
 RestartSec=3
 
