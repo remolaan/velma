@@ -156,3 +156,33 @@ queue with every source on a shared time axis and a preview panel.
 case data. The old graph CSS and JS were removed from `velma_web.py`. Times are
 aligned to the wall-clock text in `behavior.json`, because epoch values in
 `events.json` depend on the time zone of the machine that built them.
+
+## 14. Flask + SQLite migration (added later)
+
+The console now runs on Flask behind Gunicorn. `tools/import_analysis.py` loads
+the pipeline JSON into `instance/velma.sqlite3` (schema in
+`migrations/001_initial.sql`); page requests open read-only SQLite connections
+through `velma_app/db.py` and `velma_app/repo/`.
+
+- `velma_app/__init__.py` is the application factory. It registers Basic auth
+  (`VELMA_AUTH` or `CSOC_AUTH`), `/healthz`, every page, export and JSON route.
+- `velma_app/services/console.py` builds the payloads the existing chart, story
+  and case renderers expect, so the dark UI and "inference, not proof" wording
+  are unchanged. Output was verified byte-identical to the legacy console on the
+  synthetic demo data.
+- `velma_app/routes/` splits dashboard, investigation, detections, logs, reports
+  and the `/api/*` endpoints (including the Grafana datasource routes).
+- The legacy `tools/velma_web.py` remains runnable for rollback. It is no longer
+  the deployed entrypoint.
+
+Run order:
+
+```bash
+python3 tools/import_analysis.py --analysis analysis --db instance/velma.sqlite3
+VELMA_DATA=analysis VELMA_DB=instance/velma.sqlite3 \
+  python3 -m gunicorn --workers 2 --threads 4 --bind 127.0.0.1:8080 velma_app.wsgi:app
+```
+
+`deploy/velma-web.service` runs that command under the user systemd instance.
+The service should be restarted after each pipeline import so new runs are read
+from the same database (the importer marks exactly one run active).
