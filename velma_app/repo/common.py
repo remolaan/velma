@@ -56,7 +56,9 @@ def require_run_id(conn: sqlite3.Connection, run_id: int | None = None) -> int:
     return resolved
 
 
-def page_window(limit: int = 50, offset: int = 0) -> tuple[int, int]:
+def page_window(
+    limit: int = 50, offset: int = 0, max_limit: int = 1000
+) -> tuple[int, int]:
     """Clamp user-supplied pagination values."""
     try:
         limit = int(limit)
@@ -66,7 +68,7 @@ def page_window(limit: int = 50, offset: int = 0) -> tuple[int, int]:
         offset = int(offset)
     except (TypeError, ValueError):
         offset = 0
-    return max(1, min(limit, 1000)), max(0, offset)
+    return max(1, min(limit, max_limit)), max(0, offset)
 
 
 def like(value: str) -> str:

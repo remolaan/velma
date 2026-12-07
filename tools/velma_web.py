@@ -132,6 +132,47 @@ font-size:13px;cursor:pointer}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
 .btn.ghost:hover{color:var(--tx)}
 
+/* sources + behaviour workbenches */
+.pagehead{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.pagehead .sub{margin:2px 0 0}
+.statusline{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:12px;margin:10px 0 0}
+.statusline b{color:var(--tx)}
+.howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:10px 0 4px}
+.howgrid h3{margin:0 0 6px}
+.howlist{margin:0;padding-left:18px;color:var(--dim);font-size:12px}
+.howlist li{margin:4px 0}
+.howlist b{color:var(--tx)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.toolbar input[type=search]{min-width:250px}
+.rangebox{display:flex;align-items:center;gap:9px;background:#11151d;border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+.rangebox input[type=range]{width:110px;padding:0}
+.rangebox b{color:var(--tx);min-width:20px;text-align:right;font-variant-numeric:tabular-nums}
+.switch{display:inline-flex;align-items:center;gap:7px;color:var(--dim);font-size:12px;white-space:nowrap;cursor:pointer}
+.classchip{display:inline-flex;align-items:center;gap:7px;background:#1e2532;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.classchip b{color:var(--tx);font-variant-numeric:tabular-nums}
+.classchip.on{border-color:var(--blu);color:var(--tx);background:#1f2b44}
+.classchip:hover{color:var(--tx)}
+.badge{display:inline-block;min-width:48px;text-align:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line)}
+.badge.hi{color:var(--red);border-color:#6e2a2a;background:#f8514911}
+.badge.md{color:var(--org);border-color:#6b4f1a;background:#d2992211}
+.badge.lo{color:var(--grn);border-color:#2a5a35;background:#3fb95011}
+.badge.conf-high{color:var(--grn);border-color:#2a5a35}
+.badge.conf-medium{color:var(--org);border-color:#6b4f1a}
+.badge.conf-low{color:var(--dim)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rowacts a{margin-right:10px;font-size:12px;white-space:nowrap}
+.rowacts a:last-child{margin-right:0}
+.pager{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--dim);font-size:12px}
+.pager button{padding:5px 12px;font-size:12px}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager .pg{margin-left:auto}
+.legendline{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:12px;margin:8px 0}
+.legendline .dot{width:8px;height:8px}
+.dot.hi{background:var(--red)}.dot.md{background:var(--org)}.dot.lo{background:var(--grn)}
+.autocell{display:flex;align-items:center;gap:8px;min-width:110px}
+.autocell .meter{flex:1;margin:0}
+.emptyrow{padding:18px;color:var(--dim);text-align:center}
+
 """
 
 
@@ -579,61 +620,263 @@ def page_overview(R, M, S=None, C=None):
     return layout("Overview", "".join(b), "overview")
 
 
-SOURCES_JS = """
-const D = window.__DATA__;
-const q = document.getElementById('q');
-const lab = document.getElementById('lab');
-const risk = document.getElementById('risk');
-const tbody = document.getElementById('rows');
-function render(){
-  const s = q.value.toLowerCase(), l = lab.value;
-  const r = parseFloat(risk.value)||0;
-  const out = [];
-  let n = 0;
-  for (const d of D){
-    if (s && !(d.src.toLowerCase().includes(s) || (d.country||'').toLowerCase().includes(s))) continue;
-    if (l && d.label !== l) continue;
-    if (d.risk < r) continue;
-    n++;
-    if (out.length < 400) out.push(d);
-  }
-  tbody.innerHTML = out.map(d => `<tr>
-    <td class="risk ${d.risk>=30?'r-hi':d.risk>=18?'r-md':'r-lo'}">${d.risk.toFixed(1)}</td>
-    <td><a class="mono" href="/source/${d.src}">${d.src}</a></td>
-    <td>${d.country||''}</td><td>${d.label}</td>
-    <td>${d.sessions}</td><td>${d.ports}</td>
-    <td class="meta">${d.flags}</td>
-    <td class="meta">${d.first}</td></tr>`).join('');
-  document.getElementById('count').textContent = n;
+CLASS_INFO = {
+    "background": ("Routine", "Low-signal traffic that looks like ordinary activity."),
+    "port_scan": ("Port scan", "Many destination ports touched in a short window."),
+    "enumeration": ("Enumeration", "Probes many services or targets with low per-target volume."),
+    "credential_attack": ("Credential attack", "Repeated authentication attempts against one service."),
+    "flood": ("Flood / high rate", "Abnormally high session rate."),
+    "beacon": ("Periodic beacon", "Regular, low-jitter check-ins to the same endpoint."),
+    "outbound_anomaly": ("Outbound anomaly", "Unusual outbound volume or destination."),
 }
-q.addEventListener('input', render); lab.addEventListener('change', render);
-risk.addEventListener('input', render); render();
+
+CLASS_TONE = {
+    "credential_attack": "red", "flood": "red", "outbound_anomaly": "red",
+    "port_scan": "org", "enumeration": "org", "beacon": "org",
+    "background": "",
+}
+
+
+def class_name(label):
+    return CLASS_INFO.get(label, (str(label).replace("_", " ").title(), ""))[0]
+
+
+SOURCES_JS = """
+(function(){
+ const D = window.__SRC_DATA__ || [];
+ const INFO = window.__SRC_INFO__ || {};
+ const FLAG = window.__FLAG_DESC__ || {};
+ const $ = (id) => document.getElementById(id);
+ const q = $('sq'), lab = $('slab'), risk = $('srisk'), sort = $('ssort'), hide = $('shide');
+ const tbody = $('srows');
+ let page = 1;
+ const PER = 100;
+
+ function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+ function fmt(n){ return Number(n || 0).toLocaleString(); }
+ function band(r){ return r >= 30 ? 'hi' : (r >= 18 ? 'md' : 'lo'); }
+ function tone(label){ return ({credential_attack:'red',flood:'red',outbound_anomaly:'red',port_scan:'org',enumeration:'org',beacon:'org'})[label] || ''; }
+ function info(label){ return INFO[label] || [String(label||'').replace(/_/g,' '), '']; }
+
+ function match(d){
+   if (hide.checked && d.label === 'background') return false;
+   if (lab.value && d.label !== lab.value) return false;
+   if (d.risk < (parseFloat(risk.value) || 0)) return false;
+   const s = q.value.trim().toLowerCase();
+   if (!s) return true;
+   const hay = [d.src, d.country, d.label, info(d.label)[0], d.top, d.svc, (d.flags||[]).join(' ')]
+     .join(' ').toLowerCase();
+   return hay.indexOf(s) >= 0;
+ }
+
+ function sorted(rows){
+   const key = sort.value;
+   return rows.sort(function(a, b){
+     if (key === 'sessions') return b.sessions - a.sessions || b.risk - a.risk;
+     if (key === 'ports') return b.ports - a.ports || b.risk - a.risk;
+     if (key === 'recent') return String(b.last||'').localeCompare(String(a.last||''));
+     if (key === 'src') return String(a.src).localeCompare(String(b.src), undefined, {numeric:true});
+     return b.risk - a.risk || b.sessions - a.sessions;
+   });
+ }
+
+ function render(){
+   const rows = sorted(D.filter(match));
+   const pages = Math.max(1, Math.ceil(rows.length / PER));
+   if (page > pages) page = pages;
+   const start = (page - 1) * PER;
+   const chunk = rows.slice(start, start + PER);
+   tbody.innerHTML = chunk.length ? chunk.map(function(d){
+     const ci = info(d.label);
+     const flags = (d.flags || []).map(function(f){
+       return '<span class="tag" title="' + esc(FLAG[f] || '') + '">' + esc(f) + '</span>';
+     }).join(' ');
+     const src = encodeURIComponent(d.src);
+     return '<tr>' +
+       '<td><span class="badge ' + band(d.risk) + '">' + Number(d.risk).toFixed(1) + '</span></td>' +
+       '<td><a class="mono" href="/source/' + src + '">' + esc(d.src) + '</a></td>' +
+       '<td>' + esc(d.country || '—') + '</td>' +
+       '<td><span class="tag ' + tone(d.label) + '" title="' + esc(ci[1]) + '">' + esc(ci[0]) + '</span></td>' +
+       '<td class="num">' + fmt(d.sessions) + '</td>' +
+       '<td class="num">' + fmt(d.ports) + '</td>' +
+       '<td class="mono">' + esc(d.top || '—') + ' <span class="meta">' + esc(d.svc || '') + '</span></td>' +
+       '<td>' + (flags || '<span class="meta">—</span>') + '</td>' +
+       '<td class="meta mono">' + esc(d.first || '') + '</td>' +
+       '<td class="meta mono">' + esc(d.last || '') + '</td>' +
+       '<td class="rowacts"><a href="/source/' + src + '">dossier</a>' +
+         '<a href="/case/' + src + '">case</a>' +
+         '<a href="/events?src=' + src + '">sessions</a></td>' +
+       '</tr>';
+   }).join('') : '<tr><td colspan="11" class="emptyrow">No sources match these filters.</td></tr>';
+
+   $('sshown').textContent = fmt(rows.length);
+   $('sfrom').textContent = rows.length ? fmt(start + 1) : '0';
+   $('sto').textContent = fmt(Math.min(start + PER, rows.length));
+   $('spage').textContent = 'Page ' + page + ' of ' + pages;
+   $('sprev').disabled = page <= 1;
+   $('snext').disabled = page >= pages;
+   document.querySelectorAll('.classchip').forEach(function(b){
+     b.classList.toggle('on', (b.getAttribute('data-label') || '') === lab.value);
+   });
+ }
+
+ function reset(){ page = 1; render(); }
+ q.addEventListener('input', reset);
+ lab.addEventListener('change', reset);
+ risk.addEventListener('input', function(){ $('srv').textContent = risk.value; reset(); });
+ sort.addEventListener('change', reset);
+ hide.addEventListener('change', reset);
+ $('sprev').addEventListener('click', function(){ if (page > 1){ page--; render(); } });
+ $('snext').addEventListener('click', function(){ page++; render(); });
+ document.querySelectorAll('.classchip').forEach(function(b){
+   b.addEventListener('click', function(){
+     lab.value = b.getAttribute('data-label') || '';
+     reset();
+   });
+ });
+ $('scsv').addEventListener('click', function(){
+   const rows = sorted(D.filter(match));
+   const head = ['src','country','class','risk','sessions','unique_ports','top_port','top_service','flags','first_seen','last_seen'];
+   const lines = [head.join(',')];
+   rows.forEach(function(d){
+     const vals = [d.src, d.country, d.label, d.risk, d.sessions, d.ports, d.top, d.svc, (d.flags||[]).join('|'), d.first, d.last];
+     lines.push(vals.map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
+   });
+   const blob = new Blob([lines.join('\\n')], {type: 'text/csv;charset=utf-8'});
+   const a = document.createElement('a');
+   a.href = URL.createObjectURL(blob);
+   a.download = 'velma-sources.csv';
+   document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+ });
+ render();
+})();
 """
 
 
 def page_sources(R):
     D = R["dossiers"]
-    labels = sorted({d["label"] for d in D})
-    data = [{"src": d["src"], "country": d["country"], "label": d["label"],
-             "risk": d["risk"], "sessions": d["sessions"],
-             "ports": d["uniq_dports"], "flags": ",".join(d["flags"]),
-             "first": d["first_seen"]} for d in D]
-    opts = "".join(f"<option value='{esc(x)}'>{esc(x)}</option>" for x in labels)
+    data = [{
+        "src": d["src"],
+        "country": d.get("country") or "",
+        "label": d["label"],
+        "risk": float(d["risk"]),
+        "sessions": int(d.get("sessions") or 0),
+        "ports": int(d.get("uniq_dports") or 0),
+        "bytes": int(d.get("bytes") or 0),
+        "top": str(d.get("top_port") or ""),
+        "svc": str(d.get("top_port_service") or ""),
+        "flags": list(d.get("flags") or []),
+        "first": d.get("first_seen") or "",
+        "last": d.get("last_seen") or "",
+    } for d in D]
+    counts = collections.Counter(d["label"] for d in D)
+    flagged = sum(1 for d in D if d["label"] != "background")
+    high = sum(1 for d in D if float(d["risk"]) >= 30)
+    medium = sum(1 for d in D if 18 <= float(d["risk"]) < 30)
+    sessions = sum(int(d.get("sessions") or 0) for d in D)
+    countries = len({d.get("country") for d in D if d.get("country")})
+    meta = R.get("meta") or {}
+
+    chips = [f"<button class='classchip' data-label=''>All <b>{len(D):,}</b></button>"]
+    for label, n in sorted(counts.items(), key=lambda x: (-x[1], x[0])):
+        chips.append(
+            f"<button class='classchip' data-label='{esc(label)}' "
+            f"title='{esc(CLASS_INFO.get(label, ('', ''))[1])}'>"
+            f"{esc(class_name(label))} <b>{n:,}</b></button>"
+        )
+    opts = "".join(
+        f"<option value='{esc(label)}'>{esc(class_name(label))} ({n:,})</option>"
+        for label, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))
+    )
+
     body = f"""
-<h1>Sources</h1>
-<div class='sub'><b id='count'>0</b> matching of {len(D):,} — click an IP for its dossier</div>
-<div style='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px'>
-  <input id='q' placeholder='search IP or country' style='min-width:260px'>
-  <select id='lab'><option value=''>all classes</option>{opts}</select>
-  <input id='risk' type='range' min='0' max='60' value='0' step='1'>
-  <span class='meta'>min risk <b id='rv'>0</b></span>
+<div class='pagehead'>
+  <div><h1>Sources</h1>
+    <div class='sub'>One row per external IP seen in the PAN-OS traffic log. Sort, filter, then open the dossier or the raw sessions.</div></div>
+  <div><a class='btn ghost' href='/api/sources'>JSON API</a>
+       <a class='btn ghost' href='/events.csv'>All sessions CSV</a></div>
 </div>
-<table><thead><tr><th>Risk</th><th>Source</th><th>Country</th><th>Class</th>
-<th>Sessions</th><th>Ports</th><th>Flags</th><th>First seen</th></tr></thead>
-<tbody id='rows'></tbody></table>
-<script>window.__DATA__={json.dumps(data)};{SOURCES_JS}
-document.getElementById('risk').addEventListener('input',e=>document.getElementById('rv').textContent=e.target.value);
-</script>"""
+<div class='statusline'>
+  <span><b>{esc(str(meta.get('start') or ''))}</b> → <b>{esc(str(meta.get('end') or ''))}</b></span>
+  <span><b>{len(D):,}</b> observed</span>
+  <span><b>{flagged:,}</b> flagged (non-routine)</span>
+  <span><b>{high:,}</b> high risk · <b>{medium:,}</b> medium</span>
+</div>
+
+<div class='figures'>
+  <div><b>{len(D):,}</b><span>sources</span></div>
+  <div><b>{flagged:,}</b><span>need review</span></div>
+  <div><b>{sessions:,}</b><span>sessions</span></div>
+  <div><b>{countries:,}</b><span>countries</span></div>
+</div>
+
+<details class='how'>
+  <summary>Where this data comes from &amp; how to read it</summary>
+  <div class='howgrid'>
+    <div><h3>Pipeline</h3>
+      <p class='meta'>PAN-OS TRAFFIC export → <code>tools/pan_research.py</code> → <code>research.json</code>
+      → <code>tools/import_analysis.py</code> → SQLite <code>sources</code> table. This page reads the
+      single active run, so the dates above are the log window, not when the page was loaded.</p></div>
+    <div><h3>Columns</h3>
+      <ul class='howlist'>
+        <li><b>Risk</b> — rule-based score 0–100. High ≥ 30, medium 18–29.9, low &lt; 18.
+            It is an inference, not proof of compromise.</li>
+        <li><b>Class</b> — the behavioural label behind the score; <code>Routine</code>
+            means no strong signal was found.</li>
+        <li><b>Flags</b> — the individual signals that fired. Hover a flag for its meaning.</li>
+        <li><b>Sessions / ports</b> — observed PAN-OS sessions and unique destination ports.</li>
+      </ul></div>
+    <div><h3>Drill down</h3>
+      <p class='meta'><em>dossier</em> shows the full picture for one IP, <em>case</em> shows the
+      behavioural verdict, and <em>sessions</em> opens the raw rows. Machine-readable data is at
+      <a href='/api/sources'>/api/sources</a>; the full log export is <a href='/events.csv'>/events.csv</a>.</p></div>
+  </div>
+</details>
+
+<div class='chips' id='schips'>{''.join(chips)}</div>
+
+<div class='toolbar'>
+  <input id='sq' type='search' placeholder='Search IP, country, service or flag'>
+  <select id='slab'><option value=''>All classes</option>{opts}</select>
+  <label class='rangebox'>min risk <input id='srisk' type='range' min='0' max='60' value='0' step='1'><b id='srv'>0</b></label>
+  <select id='ssort'>
+    <option value='risk'>Risk: high → low</option>
+    <option value='sessions'>Sessions: high → low</option>
+    <option value='ports'>Unique ports: high → low</option>
+    <option value='recent'>Most recently seen</option>
+    <option value='src'>Source IP</option>
+  </select>
+  <label class='switch'><input id='shide' type='checkbox' checked> Hide routine sources</label>
+  <button class='btn ghost' id='scsv' type='button'>Export filtered CSV</button>
+</div>
+<div class='legendline'>
+  <span><i class='dot hi'></i> high ≥ 30</span>
+  <span><i class='dot md'></i> medium 18–29.9</span>
+  <span><i class='dot lo'></i> low &lt; 18</span>
+  <span>Showing <b id='sfrom'>0</b>–<b id='sto'>0</b> of <b id='sshown'>0</b> matching</span>
+</div>
+
+<table>
+  <thead><tr>
+    <th title='Rule-based 0–100 score. High ≥ 30, medium ≥ 18.'>Risk</th>
+    <th>Source</th><th>Country</th>
+    <th title='Behavioural label from the rules; hover a class chip for its meaning.'>Class</th>
+    <th class='num' title='Sessions observed from this source in the active run.'>Sessions</th>
+    <th class='num' title='Distinct destination ports contacted.'>Ports</th>
+    <th>Top port</th>
+    <th title='Individual signals behind the class. Hover for the definition.'>Flags</th>
+    <th>First seen</th><th>Last seen</th><th>Open</th>
+  </tr></thead>
+  <tbody id='srows'><tr><td colspan='11' class='emptyrow'>Loading…</td></tr></tbody>
+</table>
+<div class='pager'>
+  <button class='btn ghost' id='sprev' type='button'>← Prev</button>
+  <button class='btn ghost' id='snext' type='button'>Next →</button>
+  <span class='pg' id='spage'>Page 1</span>
+</div>
+<script>window.__SRC_DATA__={json.dumps(data)};window.__SRC_INFO__={json.dumps(CLASS_INFO)};window.__FLAG_DESC__={json.dumps(FLAG_DESC)};{SOURCES_JS}</script>
+"""
     return layout("Sources", body, "sources")
 
 
@@ -1193,39 +1436,284 @@ def page_investigate(B, ev, ip, C=None):
     return layout(f"Attack path {ip}", cases.path(case, story, rows, prediction), "investigate")
 
 
+BEHAVIOR_JS = """
+(function(){
+ const D = window.__BEH_DATA__ || [];
+ const INFO = window.__SRC_INFO__ || {};
+ const $ = (id) => document.getElementById(id);
+ const q = $('bq'), lab = $('blab'), verdict = $('bverdict'), auto = $('bauto');
+ const conf = $('bconf'), sort = $('bsort'), tbody = $('brows');
+ let page = 1;
+ const PER = 50;
+
+ function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+ function fmt(n){ return Number(n || 0).toLocaleString(); }
+ function band(r){ return r >= 30 ? 'hi' : (r >= 18 ? 'md' : 'lo'); }
+ function tone(label){ return ({credential_attack:'red',flood:'red',outbound_anomaly:'red',port_scan:'org',enumeration:'org',beacon:'org'})[label] || ''; }
+ function info(label){ return INFO[label] || [String(label||'').replace(/_/g,' '), '']; }
+ function autoColor(s){ return s >= 70 ? '#f85149' : (s >= 40 ? '#d29922' : '#3fb950'); }
+ function confCls(c){ return c === 'high' ? 'conf-high' : (c === 'medium' ? 'conf-medium' : 'conf-low'); }
+
+ function match(d){
+   if (lab.value && d.label !== lab.value) return false;
+   if (verdict.value && d.verdict !== verdict.value) return false;
+   if (conf.value && d.conf !== conf.value) return false;
+   if (d.auto < (parseFloat(auto.value) || 0)) return false;
+   const s = q.value.trim().toLowerCase();
+   if (!s) return true;
+   const hay = [d.src, d.country, d.verdict, d.label, info(d.label)[0], (d.flags||[]).join(' ')]
+     .join(' ').toLowerCase();
+   return hay.indexOf(s) >= 0;
+ }
+
+ function sorted(rows){
+   const key = sort.value;
+   return rows.sort(function(a, b){
+     if (key === 'auto') return b.auto - a.auto || b.risk - a.risk;
+     if (key === 'sessions') return b.sessions - a.sessions || b.risk - a.risk;
+     if (key === 'recent') return String(b.last||'').localeCompare(String(a.last||''));
+     return b.risk - a.risk || b.auto - a.auto;
+   });
+ }
+
+ function render(){
+   const rows = sorted(D.filter(match));
+   const pages = Math.max(1, Math.ceil(rows.length / PER));
+   if (page > pages) page = pages;
+   const start = (page - 1) * PER;
+   const chunk = rows.slice(start, start + PER);
+   tbody.innerHTML = chunk.length ? chunk.map(function(d){
+     const ci = info(d.label);
+     const src = encodeURIComponent(d.src);
+     const pct = Math.max(0, Math.min(100, d.auto));
+     return '<tr>' +
+       '<td><span class="badge ' + band(d.risk) + '">' + Number(d.risk).toFixed(1) + '</span></td>' +
+       '<td><a class="mono" href="/source/' + src + '">' + esc(d.src) + '</a></td>' +
+       '<td>' + esc(d.country || '—') + '</td>' +
+       '<td style="min-width:220px">' + esc(d.verdict) + '</td>' +
+       '<td><span class="tag ' + tone(d.label) + '" title="' + esc(ci[1]) + '">' + esc(ci[0]) + '</span></td>' +
+       '<td class="num">' + fmt(d.sessions) + '</td>' +
+       '<td><div class="autocell"><div class="meter"><i style="width:' + pct + '%;background:' + autoColor(pct) + '"></i></div><b>' + pct + '</b></div></td>' +
+       '<td><span class="badge ' + confCls(d.conf) + '" title="Confidence of the verdict">' + esc(d.conf || '—') + '</span></td>' +
+       '<td class="mono" style="white-space:nowrap">' + esc(d.first) + '–' + esc(d.last) +
+         '<div class="meta">' + esc(d.span) + '</div></td>' +
+       '<td class="rowacts"><a href="/case/' + src + '">case</a>' +
+         '<a href="/investigate/' + src + '">graph</a>' +
+         '<a href="/source/' + src + '">dossier</a>' +
+         '<a href="/events?src=' + src + '">sessions</a></td>' +
+       '</tr>';
+   }).join('') : '<tr><td colspan="10" class="emptyrow">No cases match these filters.</td></tr>';
+
+   $('bshown').textContent = fmt(rows.length);
+   $('bfrom').textContent = rows.length ? fmt(start + 1) : '0';
+   $('bto').textContent = fmt(Math.min(start + PER, rows.length));
+   $('bpage').textContent = 'Page ' + page + ' of ' + pages;
+   $('bprev').disabled = page <= 1;
+   $('bnext').disabled = page >= pages;
+   document.querySelectorAll('#bchips .classchip').forEach(function(b){
+     b.classList.toggle('on', (b.getAttribute('data-label') || '') === lab.value);
+   });
+ }
+
+ function reset(){ page = 1; render(); }
+ q.addEventListener('input', reset);
+ lab.addEventListener('change', reset);
+ verdict.addEventListener('change', reset);
+ conf.addEventListener('change', reset);
+ auto.addEventListener('input', function(){ $('bav').textContent = auto.value; reset(); });
+ sort.addEventListener('change', reset);
+ $('bprev').addEventListener('click', function(){ if (page > 1){ page--; render(); } });
+ $('bnext').addEventListener('click', function(){ page++; render(); });
+ document.querySelectorAll('#bchips .classchip').forEach(function(b){
+   b.addEventListener('click', function(){
+     lab.value = b.getAttribute('data-label') || '';
+     reset();
+   });
+ });
+ $('bcsv').addEventListener('click', function(){
+   const rows = sorted(D.filter(match));
+   const head = ['src','country','class','verdict','risk','sessions','automation_score','confidence','first','last','window'];
+   const lines = [head.join(',')];
+   rows.forEach(function(d){
+     const vals = [d.src, d.country, d.label, d.verdict, d.risk, d.sessions, d.auto, d.conf, d.first, d.last, d.span];
+     lines.push(vals.map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
+   });
+   const blob = new Blob([lines.join('\\n')], {type: 'text/csv;charset=utf-8'});
+   const a = document.createElement('a');
+   a.href = URL.createObjectURL(blob);
+   a.download = 'velma-behaviour-cases.csv';
+   document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+ });
+ render();
+})();
+"""
+
+
+def _span_label(seconds):
+    seconds = int(seconds or 0)
+    hours, rem = divmod(seconds, 3600)
+    minutes = rem // 60
+    return f"{hours}h {minutes:02d}m" if hours else f"{minutes}m"
+
+
 def page_behavior(B):
     if not B or not B.get("cases"):
         return layout("Behaviour", "<h1>Behaviour</h1><p class='meta'>No behaviour data. "
                       "Run <code>tools/pan_behavior.py</code>.</p>", "behavior")
-    cases = [c for c in B["cases"] if c["label"] != "background"]
+    all_cases = B["cases"]
+    cases = [c for c in all_cases if c["label"] != "background"]
     cases.sort(key=lambda c: (-c["risk"], -c["sessions"]))
-    verdicts = collections.Counter(c["verdict"].split(" (")[0] for c in cases)
-    meta = B.get("meta", {})
-    b = ["<h1>Behavioural Analysis</h1>",
-         f"<div class='sub'>{esc(meta.get('start',''))} → {esc(meta.get('end',''))} · "
-         f"{len(cases):,} flagged sources · {sum(c['sessions'] for c in cases):,} sessions</div>",
-         "<div class='note'>Automation is inferred from timing, payload size, port sequence and "
-         "session endings. TRAFFIC logs carry no user-agent, payload or keystrokes, so an LLM-driven "
-         "agent is indistinguishable from a slow interactive human here.</div>"]
-    b.append("<h2>Verdict families</h2><div class='card'>" +
-             bars(verdicts.most_common(12), "#bc8cff", 1100, unit="sources") + "</div>")
-    b.append("<h2>Cases</h2><table><tr><th>Risk</th><th>Source</th><th>Country</th>"
-             "<th>Sessions</th><th>Verdict</th><th>Auto</th><th>Conf.</th>"
-             "<th>Window</th><th></th></tr>")
+    routine = len(all_cases) - len(cases)
+    verdicts = collections.Counter(c["verdict"] for c in cases)
+    families = collections.Counter(c["verdict"].split(" (")[0] for c in cases)
+    classes = collections.Counter(c["label"] for c in cases)
+    confs = collections.Counter(c.get("confidence") or "low" for c in cases)
+    sessions = sum(int(c.get("sessions") or 0) for c in cases)
+    auto70 = sum(1 for c in cases if int(c.get("automation_score") or 0) >= 70)
+    meta = B.get("meta") or {}
+
+    data = [{
+        "src": c["src"],
+        "country": c.get("country") or "",
+        "label": c["label"],
+        "verdict": c["verdict"],
+        "risk": float(c["risk"]),
+        "sessions": int(c.get("sessions") or 0),
+        "auto": int(c.get("automation_score") or 0),
+        "conf": (c.get("confidence") or "").lower(),
+        "first": c.get("first") or "",
+        "last": c.get("last") or "",
+        "span": _span_label(c.get("span_s")),
+        "flags": list(c.get("flags") or []),
+    } for c in cases]
+
+    chips = [f"<button class='classchip' data-label=''>All <b>{len(cases):,}</b></button>"]
+    for label, n in sorted(classes.items(), key=lambda x: (-x[1], x[0])):
+        chips.append(
+            f"<button class='classchip' data-label='{esc(label)}' "
+            f"title='{esc(CLASS_INFO.get(label, ('', ''))[1])}'>"
+            f"{esc(class_name(label))} <b>{n:,}</b></button>"
+        )
+    class_opts = "".join(
+        f"<option value='{esc(label)}'>{esc(class_name(label))} ({n:,})</option>"
+        for label, n in sorted(classes.items(), key=lambda x: (-x[1], x[0]))
+    )
+    verdict_opts = "".join(
+        f"<option value='{esc(v)}'>{esc(v)} ({n:,})</option>"
+        for v, n in sorted(verdicts.items(), key=lambda x: (-x[1], x[0]))
+    )
+    bands_data = [("0–24", 0), ("25–49", 0), ("50–74", 0), ("75–100", 0)]
+    band_counts = {"0–24": 0, "25–49": 0, "50–74": 0, "75–100": 0}
     for c in cases:
-        b.append(f"<tr><td>{c['risk']}</td>"
-                 f"<td class='mono'><a href='/case/{esc(c['src'])}'>{esc(c['src'])}</a></td>"
-                 f"<td>{esc(c['country'])}</td><td>{c['sessions']:,}</td>"
-                 f"<td>{esc(c['verdict'])} "
-                 f"<span class='meta'>{esc(c['label'])}</span></td>"
-                 f"<td>{auto_span(c['automation_score'])}</td>"
-                 f"<td>{esc(c['confidence'])}</td>"
-                 f"<td class='mono'>{esc(c['first'])}–{esc(c['last'])}</td>"
-                 f"<td><a href='/investigate/{esc(c['src'])}'>graph</a> · "
-                 f"<a href='/source/{esc(c['src'])}'>dossier</a> · "
-                 f"<a href='/events?src={esc(c['src'])}'>events</a></td></tr>")
-    b.append("</table>")
-    return layout("Behaviour", "".join(b), "behavior")
+        score = int(c.get("automation_score") or 0)
+        key = "0–24" if score < 25 else "25–49" if score < 50 else "50–74" if score < 75 else "75–100"
+        band_counts[key] += 1
+    automation_bars = [(label, band_counts[label]) for label, _ in bands_data]
+
+    body = f"""
+<div class='pagehead'>
+  <div><h1>Behavioural analysis</h1>
+    <div class='sub'>What each flagged source appears to be doing, with the timing and session signals behind the verdict.</div></div>
+  <div><a class='btn ghost' href='/investigate'>All cases</a>
+       <a class='btn ghost' href='/events.csv'>Session CSV</a></div>
+</div>
+<div class='statusline'>
+  <span><b>{esc(str(meta.get('start') or ''))}</b> → <b>{esc(str(meta.get('end') or ''))}</b></span>
+  <span><b>{len(cases):,}</b> flagged</span>
+  <span><b>{routine:,}</b> routine sources hidden</span>
+  <span><b>{sessions:,}</b> sessions covered</span>
+</div>
+
+<div class='figures'>
+  <div><b>{len(cases):,}</b><span>flagged sources</span></div>
+  <div><b>{sessions:,}</b><span>sessions</span></div>
+  <div><b>{confs.get('high', 0):,}</b><span>high-confidence verdicts</span></div>
+  <div><b>{auto70:,}</b><span>automation score ≥ 70</span></div>
+</div>
+
+<div class='note'>Automation is inferred from timing, payload size, port sequence and session
+endings. PAN-OS TRAFFIC logs carry no user-agent, payload or keystrokes, so an LLM-driven agent is
+indistinguishable from a slow interactive human here. Treat every verdict as an inference, not proof.</div>
+
+<details class='how'>
+  <summary>Where this data comes from &amp; how to read it</summary>
+  <div class='howgrid'>
+    <div><h3>Pipeline</h3>
+      <p class='meta'>PAN-OS TRAFFIC export → <code>tools/pan_behavior.py</code> → <code>behavior.json</code>
+      → <code>tools/import_analysis.py</code> → SQLite <code>behavior_cases</code> table. Only the
+      active run is shown; routine sources are hidden to keep the review list short.</p></div>
+    <div><h3>Columns</h3>
+      <ul class='howlist'>
+        <li><b>Risk</b> — rule-based 0–100 score. High ≥ 30, medium 18–29.9, low &lt; 18.</li>
+        <li><b>Verdict</b> — the behaviour family the timing and session shape most resemble.</li>
+        <li><b>Class</b> — the pipeline label behind the risk score, not a confirmed attack.</li>
+        <li><b>Automation</b> — 0–100; higher means more machine-like timing and consistency.</li>
+        <li><b>Confidence</b> — how strongly the evidence supports the verdict (high/medium/low).</li>
+        <li><b>Window</b> — first to last observed wall-clock time and total active span.</li>
+      </ul></div>
+    <div><h3>Drill down</h3>
+      <p class='meta'><em>case</em> opens the compact case file, <em>graph</em> replays the steps,
+      <em>dossier</em> shows all traffic, and <em>sessions</em> filters the raw log.
+      Raw data: <a href='/events'>/events</a> · <a href='/sources'>/sources</a> ·
+      <a href='/events.csv'>/events.csv</a>.</p></div>
+  </div>
+</details>
+
+<h2>Verdict families</h2>
+<div class='card'>{bars(families.most_common(10), "#bc8cff", 1100, unit="sources")}</div>
+
+<h2>Automation score distribution</h2>
+<div class='card'>{bars(automation_bars, "#f0883e", 1100, unit="sources")}
+  <div class='legendline'><span><i class='dot lo'></i> 0–24 human-like</span>
+  <span><i class='dot md'></i> 25–69 mixed</span>
+  <span><i class='dot hi'></i> 70–100 machine-like</span></div></div>
+
+<h2>Flagged cases</h2>
+<div class='chips' id='bchips'>{''.join(chips)}</div>
+
+<div class='toolbar'>
+  <input id='bq' type='search' placeholder='Search IP, country, verdict or flag'>
+  <select id='blab'><option value=''>All classes</option>{class_opts}</select>
+  <select id='bverdict' style='max-width:360px'><option value=''>All verdicts</option>{verdict_opts}</select>
+  <label class='rangebox'>min automation <input id='bauto' type='range' min='0' max='100' value='0' step='5'><b id='bav'>0</b></label>
+  <select id='bconf'><option value=''>All confidence</option>
+    <option value='high'>High</option><option value='medium'>Medium</option><option value='low'>Low</option></select>
+  <select id='bsort'>
+    <option value='risk'>Risk: high → low</option>
+    <option value='auto'>Automation: high → low</option>
+    <option value='sessions'>Sessions: high → low</option>
+    <option value='recent'>Most recently seen</option>
+  </select>
+  <button class='btn ghost' id='bcsv' type='button'>Export filtered CSV</button>
+</div>
+<div class='legendline'>
+  <span>Showing <b id='bfrom'>0</b>–<b id='bto'>0</b> of <b id='bshown'>0</b> matching</span>
+  <span><i class='dot hi'></i> risk ≥ 30</span>
+  <span><i class='dot md'></i> risk 18–29.9</span>
+  <span><i class='dot lo'></i> risk &lt; 18</span>
+</div>
+
+<table>
+  <thead><tr>
+    <th title='Rule-based 0–100 score. High ≥ 30, medium ≥ 18.'>Risk</th>
+    <th>Source</th><th>Country</th><th>Verdict</th>
+    <th title='Pipeline class label behind the risk score.'>Class</th>
+    <th class='num'>Sessions</th>
+    <th title='0–100: higher means more machine-like timing and consistency.'>Automation</th>
+    <th title='How strongly the evidence supports the verdict.'>Confidence</th>
+    <th>Window</th><th>Open</th>
+  </tr></thead>
+  <tbody id='brows'><tr><td colspan='10' class='emptyrow'>Loading…</td></tr></tbody>
+</table>
+<div class='pager'>
+  <button class='btn ghost' id='bprev' type='button'>← Prev</button>
+  <button class='btn ghost' id='bnext' type='button'>Next →</button>
+  <span class='pg' id='bpage'>Page 1</span>
+</div>
+<script>window.__BEH_DATA__={json.dumps(data)};window.__SRC_INFO__={json.dumps(CLASS_INFO)};{BEHAVIOR_JS}</script>
+"""
+    return layout("Behaviour", body, "behavior")
 
 
 def page_case(B, ip, C=None):

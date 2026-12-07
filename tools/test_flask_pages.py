@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import sys
 import tempfile
 import unittest
@@ -127,6 +128,35 @@ class ConsoleRouteTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertIn(b"What needs attention", response.data)
         self.assertIn(b"203.0.113.45", response.data)
+
+    def test_sources_page_is_complete_and_explained(self):
+        response = self.client.get("/sources")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Where this data comes from", response.data)
+        self.assertIn(b"Hide routine sources", response.data)
+        self.assertIn(b"Export filtered CSV", response.data)
+        # The page embeds every source, not just the first page of the table.
+        marker = b"window.__SRC_DATA__="
+        start = response.data.index(marker) + len(marker)
+        end = response.data.index(b";window.__SRC_INFO__", start)
+        rows = json.loads(response.data[start:end])
+        self.assertEqual(len(rows), 30)
+        self.assertEqual(rows[0]["src"], "203.0.113.45")
+
+    def test_behavior_page_is_complete_and_explained(self):
+        response = self.client.get("/behavior")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Where this data comes from", response.data)
+        self.assertIn(b"Verdict families", response.data)
+        self.assertIn(b"Automation score distribution", response.data)
+        self.assertIn(b"Export filtered CSV", response.data)
+        self.assertIn(b"inference, not proof", response.data)
+        marker = b"window.__BEH_DATA__="
+        start = response.data.index(marker) + len(marker)
+        end = response.data.index(b";window.__SRC_INFO__", start)
+        cases = json.loads(response.data[start:end])
+        self.assertTrue(cases)
+        self.assertTrue(all(case["label"] != "background" for case in cases))
 
     def test_dark_ui_and_inference_wording(self):
         response = self.client.get("/correlation")

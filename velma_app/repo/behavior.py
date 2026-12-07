@@ -52,11 +52,12 @@ def list_behavior_cases(
     desc: bool = True,
     limit: int = 100,
     offset: int = 0,
+    max_limit: int = 1000,
 ) -> list[dict[str, Any]]:
     run_id = require_run_id(conn, run_id)
     order = SORTS.get(sort, "risk")
     direction = "DESC" if desc else "ASC"
-    limit, offset = page_window(limit, offset)
+    limit, offset = page_window(limit, offset, max_limit=max_limit)
     rows = conn.execute(
         f"SELECT * FROM behavior_cases WHERE run_id = ? "
         f"ORDER BY {order} {direction}, src ASC LIMIT ? OFFSET ?",
@@ -83,7 +84,7 @@ def load_behavior(
     run_id: int | None = None,
 ) -> dict[str, Any] | None:
     run_id = require_run_id(conn, run_id)
-    cases = list_behavior_cases(conn, run_id, limit=1000)
+    cases = list_behavior_cases(conn, run_id, limit=10000, max_limit=10000)
     payload = artifact(conn, run_id, "behavior_meta", {}) or {}
     if not cases and not payload:
         return None

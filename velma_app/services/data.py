@@ -23,7 +23,8 @@ def research(
     return {
         "meta": runs.run_meta(conn, run_id_value),
         "dossiers": sources.list_sources(
-            conn, run_id_value, sort="rowid", desc=False, limit=limit
+            conn, run_id_value, sort="rowid", desc=False,
+            limit=limit, max_limit=limit,
         ),
         "campaigns": artifacts.get_artifact(conn, run_id_value, "campaigns", []) or [],
         "coordinated": artifacts.get_artifact(conn, run_id_value, "coordinated", []) or [],

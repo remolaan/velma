@@ -114,12 +114,13 @@ def list_sources(
     desc: bool = True,
     limit: int = 100,
     offset: int = 0,
+    max_limit: int = 1000,
 ) -> list[dict[str, Any]]:
     run_id = require_run_id(conn, run_id)
     where, params = _where(run_id, q, country, label, min_risk, max_risk)
     order = SORTS.get(sort, "risk")
     direction = "DESC" if desc else "ASC"
-    limit, offset = page_window(limit, offset)
+    limit, offset = page_window(limit, offset, max_limit=max_limit)
     rows = conn.execute(
         f"SELECT * FROM sources WHERE {where} "
         f"ORDER BY {order} {direction}, src ASC LIMIT ? OFFSET ?",

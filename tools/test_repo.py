@@ -348,6 +348,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(meta["sources"], 1)
         self.assertEqual(meta["timeline"], [["2026-11-13 14:00", 1]])
 
+    def test_page_window_allows_full_runs(self):
+        from velma_app.repo.common import page_window
+
+        self.assertEqual(page_window(5000), (1000, 0))
+        self.assertEqual(page_window(5000, max_limit=10000), (5000, 0))
+        self.assertEqual(page_window(50000, max_limit=10000), (10000, 0))
+
     def test_missing_run_raises(self):
         self.conn.execute("UPDATE runs SET active = 0")
         with self.assertRaises(LookupError):
