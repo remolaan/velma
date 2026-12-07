@@ -1,6 +1,7 @@
 """Filtered and paginated event queries."""
 from __future__ import annotations
 
+import collections
 import sqlite3
 from dataclasses import dataclass
 from typing import Any
@@ -274,20 +275,22 @@ def event_stats(
         (row["dport"], row["n"], row["bytes"], row["sources"])
         for row in conn.execute(
             "SELECT dport, COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes, "
-            "COUNT(DISTINCT src) AS sources "
+            "COUNT(DISTINCT src) AS sources, MIN(id) AS first_seen_row "
             f"FROM events WHERE {where} "
-            "GROUP BY dport ORDER BY n DESC, dport ASC LIMIT 250",
+            "GROUP BY dport ORDER BY n DESC, first_seen_row ASC",
             params,
         )
     ]
-    apps = {
-        row["app"]: row["n"]
-        for row in conn.execute(
-            "SELECT app, COUNT(*) AS n FROM events "
-            f"WHERE {where} GROUP BY app ORDER BY n DESC",
-            params,
-        )
-    }
+    apps = collections.Counter(
+        {
+            row["app"]: row["n"]
+            for row in conn.execute(
+                "SELECT app, COUNT(*) AS n, MIN(id) AS first_seen_row FROM events "
+                f"WHERE {where} GROUP BY app ORDER BY n DESC, first_seen_row ASC",
+                params,
+            )
+        }
+    )
     app_bytes = {
         row["app"]: row["bytes"]
         for row in conn.execute(
@@ -296,43 +299,53 @@ def event_stats(
             params,
         )
     }
-    actions = {
-        row["action"]: row["n"]
-        for row in conn.execute(
-            "SELECT action, COUNT(*) AS n FROM events "
-            f"WHERE {where} GROUP BY action ORDER BY n DESC",
-            params,
-        )
-    }
-    ends = {
-        row["end_reason"]: row["n"]
-        for row in conn.execute(
-            "SELECT end_reason, COUNT(*) AS n FROM events "
-            f"WHERE {where} GROUP BY end_reason ORDER BY n DESC",
-            params,
-        )
-    }
-    protos = {
-        row["proto"]: row["n"]
-        for row in conn.execute(
-            "SELECT proto, COUNT(*) AS n FROM events "
-            f"WHERE {where} GROUP BY proto ORDER BY n DESC",
-            params,
-        )
-    }
-    rules = {
-        row["rule"]: row["n"]
-        for row in conn.execute(
-            "SELECT rule, COUNT(*) AS n FROM events "
-            f"WHERE {where} GROUP BY rule ORDER BY n DESC",
-            params,
-        )
-    }
+    actions = collections.Counter(
+        {
+            row["action"]: row["n"]
+            for row in conn.execute(
+                "SELECT action, COUNT(*) AS n, MIN(id) AS first_seen_row FROM events "
+                f"WHERE {where} GROUP BY action ORDER BY n DESC, first_seen_row ASC",
+                params,
+            )
+        }
+    )
+    ends = collections.Counter(
+        {
+            row["end_reason"]: row["n"]
+            for row in conn.execute(
+                "SELECT end_reason, COUNT(*) AS n, MIN(id) AS first_seen_row FROM events "
+                f"WHERE {where} GROUP BY end_reason ORDER BY n DESC, first_seen_row ASC",
+                params,
+            )
+        }
+    )
+    protos = collections.Counter(
+        {
+            row["proto"]: row["n"]
+            for row in conn.execute(
+                "SELECT proto, COUNT(*) AS n, MIN(id) AS first_seen_row FROM events "
+                f"WHERE {where} GROUP BY proto ORDER BY n DESC, first_seen_row ASC",
+                params,
+            )
+        }
+    )
+    rules = collections.Counter(
+        {
+            row["rule"]: row["n"]
+            for row in conn.execute(
+                "SELECT rule, COUNT(*) AS n, MIN(id) AS first_seen_row FROM events "
+                f"WHERE {where} GROUP BY rule ORDER BY n DESC, first_seen_row ASC",
+                params,
+            )
+        }
+    )
     dsts = [
         (row["dst"], row["n"], row["bytes"])
         for row in conn.execute(
-            "SELECT dst, COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes "
-            f"FROM events WHERE {where} GROUP BY dst ORDER BY n DESC, dst ASC",
+            "SELECT dst, COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes, "
+            "MIN(id) AS first_seen_row "
+            f"FROM events WHERE {where} GROUP BY dst "
+            "ORDER BY n DESC, first_seen_row ASC",
             params,
         )
     ]

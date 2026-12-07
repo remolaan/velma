@@ -358,7 +358,7 @@ class RepositoryTests(unittest.TestCase):
         source = sources.get_source(self.conn, None, "203.0.113.45")
         self.assertEqual(source["flags"], ["fast_scan", "wide_sweep"])
         self.assertEqual(source["top_ports"], [["22", 2], ["80", 1]])
-        self.assertEqual(source["dossier"]["label"], "port_scan")
+        self.assertEqual(source["label"], "port_scan")
 
         self.assertEqual(sources.count_sources(self.conn, label="port_scan"), 1)
         self.assertEqual(sources.count_sources(self.conn, q="Bulgaria"), 1)

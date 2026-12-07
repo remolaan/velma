@@ -40,7 +40,7 @@ def list_stories(
     run_id = require_run_id(conn, run_id)
     rows = conn.execute(
         "SELECT src, story_json FROM stories WHERE run_id = ? "
-        "ORDER BY src ASC LIMIT ? OFFSET ?",
+        "ORDER BY rowid ASC LIMIT ? OFFSET ?",
         (run_id, max(1, min(int(limit), 5000)), max(0, int(offset))),
     ).fetchall()
     return [story for row in rows if (story := decode_story(row)) is not None]

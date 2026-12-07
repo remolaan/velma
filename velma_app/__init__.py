@@ -5,10 +5,17 @@ import os
 
 from flask import Flask, render_template
 
+from . import db
 from .auth import init_auth
 from .config import Config, load_config
+from .formatting import register_filters
+from .routes.api import bp as api_bp
+from .routes.detections import bp as detections_bp
 from .routes.health import bp as health_bp
+from .routes.investigate import bp as investigate_bp
+from .routes.logs import bp as logs_bp
 from .routes.pages import bp as pages_bp
+from .routes.reports import bp as reports_bp
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -29,14 +36,42 @@ def create_app(config: Config | None = None) -> Flask:
     )
 
     init_auth(app, cfg.auth)
+    register_filters(app)
+    db.init_app(app)
 
     app.register_blueprint(health_bp)
     app.register_blueprint(pages_bp)
+    app.register_blueprint(investigate_bp)
+    app.register_blueprint(detections_bp)
+    app.register_blueprint(logs_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(api_bp)
 
     if cfg.legacy_url:
         from .routes.legacy import bp as legacy_bp
 
         app.register_blueprint(legacy_bp)
+
+    @app.errorhandler(db.DatabaseUnavailable)
+    def database_unavailable(error):
+        return render_template(
+            "pages/error.html",
+            code=503,
+            title="Database unavailable",
+            message=(
+                "The SQLite read model is missing. Run "
+                "tools/import_analysis.py to build it."
+            ),
+        ), 503
+
+    @app.errorhandler(LookupError)
+    def no_run(error):
+        return render_template(
+            "pages/error.html",
+            code=503,
+            title="No analysis run",
+            message="Import an analysis run before opening the console.",
+        ), 503
 
     @app.errorhandler(404)
     def not_found(_error):

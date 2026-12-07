@@ -22,10 +22,10 @@ SORTS = {
 def decode_case(row: sqlite3.Row | None) -> dict[str, Any] | None:
     if row is None:
         return None
-    case = json_value(row["case_json"], {})
-    if not isinstance(case, dict):
-        case = {}
-    case.update(row_to_dict(row) or {})
+    case = row_to_dict(row) or {}
+    payload = json_value(row["case_json"], {})
+    if isinstance(payload, dict):
+        case.update(payload)
     case.pop("case_json", None)
     case["evidence"] = json_value(row["evidence_json"], [])
     case["features"] = json_value(row["features_json"], {})

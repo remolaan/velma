@@ -35,6 +35,7 @@ SORTS = {
     "duration_min": "duration_min",
     "uniq_dports": "uniq_dports",
     "port_entropy": "port_entropy",
+    "rowid": "rowid",
 }
 
 
@@ -42,9 +43,15 @@ def decode_source(row: sqlite3.Row | None) -> dict[str, Any] | None:
     source = row_to_dict(row)
     if source is None:
         return None
+    dossier = json_value(source.pop("dossier_json", None), {})
+    merged: dict[str, Any] = dict(dossier) if isinstance(dossier, dict) else {}
+    merged.update(source)
+    merged.pop("dossier", None)
     for column, key in SOURCE_JSON_FIELDS.items():
-        source[key] = json_value(source.pop(column, None), [] if key != "dossier" else {})
-    return source
+        if column == "dossier_json":
+            continue
+        merged[key] = json_value(merged.pop(column, None), [])
+    return merged
 
 
 def _where(

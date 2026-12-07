@@ -2221,10 +2221,13 @@ def load_json(datadir, name):
         return None
 
 
-def with_source_header(app, R, page, ip, current):
+def with_source_header(app, R, page, ip, current, stories=None, behavior=None):
     """Add the per-source view tabs, listing only views that exist for this IP."""
-    stories = (load_json(app.dir, "story.json") or {}).get("sources", {})
-    cases = app.data.load_behavior() or {}
+    if stories is None:
+        stories = (load_json(app.dir, "story.json") or {}).get("sources", {})
+    if behavior is None:
+        behavior = app.data.load_behavior() if app is not None else {}
+    cases = behavior or {}
     available = set()
     if ip in stories:
         available.add("story")
@@ -2261,8 +2264,9 @@ def findings_csv(K):
     return out.getvalue()
 
 
-def page_correlation(datadir, R):
-    K = load_correlation(datadir)
+def page_correlation(datadir, R, K=None):
+    if K is None:
+        K = load_correlation(datadir)
     if not K:
         return layout("Correlation", "<h1>No correlation data</h1><p class='meta'>Run "
                       "tools/pan_correlate.py first.</p>", "correlation")
@@ -2330,9 +2334,11 @@ def page_correlation(datadir, R):
     return layout("Correlation", "".join(b) + charts.interactive(), "correlation")
 
 
-def page_reports(datadir, R):
-    K = load_correlation(datadir)
-    files = sorted(glob.glob(os.path.join(datadir, "weekly-report-*.html")), reverse=True)
+def page_reports(datadir, R, K=None, files=None):
+    if K is None:
+        K = load_correlation(datadir)
+    if files is None:
+        files = sorted(glob.glob(os.path.join(datadir, "weekly-report-*.html")), reverse=True)
     b = [charts.dashboard(K, R) if K else
          "<h1>Reports</h1><p class='meta'>Run tools/pan_correlate.py for the dashboard.</p>",
          "<h2>Weekly reports</h2>"]

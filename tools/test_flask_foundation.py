@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,15 +12,35 @@ from unittest import mock
 from velma_app import create_app
 from velma_app.config import Config, load_config
 
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+import import_analysis  # noqa: E402
+
+DEMO = ROOT / "demo" / "analysis"
+
+
+def import_demo(db_path: Path) -> None:
+    data = import_analysis.collect(DEMO)
+    conn = import_analysis.open_database(db_path)
+    try:
+        import_analysis.import_run(conn, DEMO, data)
+    finally:
+        conn.close()
+
 
 class FoundationAppTests(unittest.TestCase):
     def make_app(self, auth=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        db_path = Path(tmp.name) / "velma.sqlite3"
+        import_demo(db_path)
         return create_app(
             Config(
-                data_dir=Path(tmp.name) / "analysis",
-                db_path=Path(tmp.name) / "velma.sqlite3",
+                data_dir=DEMO,
+                db_path=db_path,
                 auth=auth,
                 secret_key="test-secret",
             )
@@ -31,12 +52,12 @@ class FoundationAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {"ok": True})
 
-    def test_foundation_page_renders(self):
+    def test_dashboard_renders(self):
         app = self.make_app()
         response = app.test_client().get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Flask foundation ready", response.data)
-        self.assertIn(b"css/velma.css", response.data)
+        self.assertIn(b"What needs attention", response.data)
+        self.assertIn(b"--bg:#11151d", response.data)
 
     def test_static_assets_are_public(self):
         app = self.make_app(auth=("admin", "secret"))
