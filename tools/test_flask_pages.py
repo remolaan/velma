@@ -107,6 +107,20 @@ class ConsoleRouteTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200, path)
                 self.assertTrue(response.data, path)
 
+    def test_investigation_detail_is_restored(self):
+        index = self.client.get("/investigate").get_data(as_text=True)
+        self.assertIn("Follow the attack, node by node", index)
+        self.assertIn("casecard", index)
+
+        path = self.client.get("/investigate/203.0.113.45").get_data(as_text=True)
+        self.assertIn("hunt-stage", path)
+        self.assertIn("story-data", path)
+        self.assertIn("SELECT A NODE", path)
+
+        case = self.client.get("/case/203.0.113.45").get_data(as_text=True)
+        self.assertIn("Fingerprint", case)
+        self.assertIn("First contact", case)
+
     def test_exports(self):
         for path in EXPORTS:
             with self.subTest(path=path):
