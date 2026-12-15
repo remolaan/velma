@@ -290,6 +290,70 @@ def sources():
     ])
 
 
+@bp.get("/search")
+def search():
+    """Small, ranked typeahead used by the global command palette."""
+    q = _param("q").lower()
+    try:
+        limit = max(1, min(30, int(_param("limit", "12"))))
+    except ValueError:
+        limit = 12
+    if not q:
+        return jsonify([])
+    c = console()
+    behavior = c.behavior() or {}
+    research = c.research()
+    preds = {p["src"]: p for p in (c.classification() or {}).get("predictions", [])}
+    rows: dict[str, dict] = {}
+    for case in behavior.get("cases", []):
+        src = case["src"]
+        verdict = case.get("verdict") or ""
+        label = case.get("label") or ""
+        country = case.get("country") or ""
+        hay = " ".join((src, verdict, label, country)).lower()
+        if q not in hay:
+            continue
+        pred = preds.get(src) or {}
+        rows[src] = {
+            "src": src,
+            "country": country,
+            "verdict": verdict,
+            "label": label,
+            "sessions": case.get("sessions") or 0,
+            "risk": case.get("risk") or 0,
+            "automation": case.get("automation_score") or 0,
+            "ml": pred.get("p_attack"),
+            "kind": "case",
+        }
+    for d in research.get("dossiers", []):
+        src = d["src"]
+        if src in rows:
+            continue
+        verdict = d.get("label") or ""
+        hay = " ".join((src, verdict, d.get("country") or "")).lower()
+        if q not in hay:
+            continue
+        rows[src] = {
+            "src": src,
+            "country": d.get("country") or "",
+            "verdict": verdict,
+            "label": verdict,
+            "sessions": d.get("sessions") or 0,
+            "risk": d.get("risk") or 0,
+            "automation": 0,
+            "ml": None,
+            "kind": "source",
+        }
+
+    def rank(item):
+        src = item["src"]
+        exact = 0 if src == q else 1 if src.startswith(q) else 2
+        return (exact, -float(item["automation"] or 0),
+                -float(item["risk"] or 0), -int(item["sessions"] or 0))
+
+    return jsonify(sorted(rows.values(), key=rank)[:limit])
+
+
 @bp.get("/source/<path:ip>")
 def source(ip: str):
     d = _source(console().research(), ip)

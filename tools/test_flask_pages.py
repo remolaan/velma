@@ -60,6 +60,7 @@ APIS = [
     "/api/summary",
     "/api/sources",
     "/api/source/203.0.113.45",
+    "/api/search?q=beacon",
     "/api/grafana/sources",
     "/api/grafana/meta",
     "/api/grafana/timeline",
@@ -127,6 +128,27 @@ class ConsoleRouteTests(unittest.TestCase):
         self.assertIn("Full session log", path)
         self.assertIn("srcnav", path)
         self.assertIn("Evidence &amp; sessions", path)
+        self.assertIn("id='copyip'", path)
+        self.assertIn("casenext", path)
+
+    def test_global_search_palette_and_typeahead(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn("id='cmd'", page)
+        self.assertIn("data-cmdk", page)
+        self.assertIn("Search IP, country, verdict", page)
+
+        found = self.client.get("/api/search?q=203.0.113.45").get_json()
+        self.assertTrue(found)
+        self.assertEqual(found[0]["src"], "203.0.113.45")
+        self.assertEqual(found[0]["kind"], "case")
+
+        text = self.client.get("/api/search?q=beacon").get_json()
+        self.assertTrue(text)
+        self.assertTrue(all("beacon" in (r["verdict"] + r["label"] + r["src"]).lower()
+                            for r in text))
+
+        cases = self.client.get("/investigate").get_data(as_text=True)
+        self.assertIn("window.__CASE_INDEX__", cases)
 
     def test_old_source_views_redirect_to_the_case(self):
         for old, new in REDIRECTS:

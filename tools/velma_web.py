@@ -315,6 +315,18 @@ padding:7px 9px;margin:12px 0 4px;backdrop-filter:blur(6px)}
 .facts-grid b{display:block;font-weight:600;overflow-wrap:anywhere}
 .facts-grid span{display:block;color:var(--dim);font-size:12px}
 .case section{scroll-margin-top:64px}
+section[id],div[id='summary']{scroll-margin-top:76px}
+.casenext{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0 0;
+border-top:1px solid var(--line);padding-top:16px}
+.casenext a{display:flex;flex-direction:column;gap:3px;background:var(--panel);
+border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--tx)}
+.casenext a:hover{border-color:var(--blu);text-decoration:none}
+.casenext a.next{text-align:right;align-items:flex-end}
+.casenext span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6e7681}
+.casenext b{font-size:14px}
+.casenext small{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;
+white-space:nowrap;max-width:100%}
+@media(max-width:700px){.casenext{grid-template-columns:1fr}}
 
 /* per-source SOC triage + radar */
 .triage{background:linear-gradient(160deg,#171e2a,#11161d);border:1px solid var(--line);
@@ -1725,88 +1737,218 @@ def triage_panel(c, cp=None):
 
 
 def page_hunt_index(B, ev=None, C=None, q=""):
-    """Search-first case finder. The full list lives in Sources, not here."""
+    """Live case finder. The full ranked list lives in Sources, not here."""
     q = (q or "").strip()
     if not B or not B.get("cases"):
         return layout("Cases", "<h1>Find a source</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
     all_cases = [c for c in B["cases"] if not c["verdict"].startswith("background")]
     all_cases.sort(key=lambda c: (-c["automation_score"], -c["risk"], -c["sessions"]))
-    cases = all_cases
-    if q:
-        needle = q.lower()
-        cases = [c for c in all_cases
-                 if needle in " ".join([c["src"], c.get("country") or "",
-                                        c["verdict"], c["label"]]).lower()]
     cats = collections.Counter(_hunt_cat(c["verdict"]) for c in all_cases)
+    index = [{
+        "s": c["src"],
+        "v": c["verdict"],
+        "l": c["label"],
+        "c": c.get("country") or "",
+        "k": _hunt_cat(c["verdict"]),
+        "a": c.get("automation_score") or 0,
+        "r": c.get("risk") or 0,
+        "n": c.get("sessions") or 0,
+    } for c in all_cases]
+
+    def row(c):
+        cat = _hunt_cat(c["verdict"])
+        return (f"<a class='caserow' href='/investigate/{esc(c['src'])}' data-cat='{cat}'>"
+                f"<span class='cr-ip mono'>{esc(c['src'])}</span>"
+                f"<span class='cr-verdict'>{esc(c['verdict'])}</span>"
+                f"<span class='cr-country'>{esc(c['country'] or 'unknown')}</span>"
+                f"<span class='cr-open'>open →</span></a>")
+
+    needle = q.lower()
+    matches = ([c for c in all_cases
+                if needle in " ".join([c["src"], c.get("country") or "",
+                                       c["verdict"], c["label"]]).lower()]
+               if q else [])
+
     b = ["<div class='hunt-kicker'>CASE SEARCH</div>",
          "<h1>Find a source</h1>",
          "<div class='sub'>Enter an IP address, a country or a behaviour verdict. "
          "A match opens one page with the summary, attack path, evidence and raw sessions.</div>",
-         "<form class='herosearch' action='/investigate' method='get' role='search'>"
-         f"<input type='search' name='q' value='{esc(q)}' autofocus "
+         "<form class='herosearch' id='caseform' action='/investigate' method='get' "
+         "role='search'>"
+         f"<input id='caseq' type='search' name='q' value='{esc(q)}' autofocus "
+         "autocomplete='off' spellcheck='false' "
          "placeholder='e.g. 162.250.126.218, Indonesia, RDP, beacon' "
-         "aria-label='Search cases by IP, country or verdict'>"
+         "aria-label='Search cases by IP, country or verdict' "
+         "aria-controls='casegrid' aria-autocomplete='list'>"
          "<button type='submit'>Search cases</button></form>"]
 
-    if not q:
-        b += ["<div class='casehints'>"
-              "<div><b>By address</b><span>Paste an IP to jump straight to its case.</span></div>"
-              "<div><b>By place</b><span>Try a country name such as Indonesia.</span></div>"
-              "<div><b>By behaviour</b><span>Try RDP, SMB, beacon, scanner or console.</span></div>"
-              "</div>",
-              f"<p class='meta'>Prefer a ranked list? <a href='/sources'>Browse all "
-              f"{len(all_cases):,} flagged sources</a>, or start from "
-              "<a href='/'>the top priorities</a>.</p>"]
-        return layout("Cases", "".join(b), "investigate")
+    b.append("<div class='casehints' id='casehints'" + (" hidden" if q else "") + ">"
+             "<div><b>By address</b><span>Paste an IP to jump straight to its case.</span></div>"
+             "<div><b>By place</b><span>Try a country name such as Indonesia.</span></div>"
+             "<div><b>By behaviour</b><span>Try RDP, SMB, beacon, scanner or console.</span></div>"
+             "</div>")
 
-    b.append(f"<p class='meta'>{len(cases):,} match"
-             f"{'' if len(cases) == 1 else 'es'} for “{esc(q)}” · "
-             "<a href='/investigate'>clear search</a></p>")
-    b.append("<div class='hunt-cats'>")
+    if q:
+        b.append(f"<p class='meta' id='casematch'>{len(matches):,} match"
+                 f"{'' if len(matches) == 1 else 'es'} for “{esc(q)}” · "
+                 "<a href='/investigate'>clear search</a></p>")
+    else:
+        b.append("<p class='meta' id='casematch' hidden></p>")
+
+    b.append("<div class='hunt-cats' id='casecats'" + (" hidden" if not q else "") + ">")
     for key, label in HUNT_CATS:
-        n = len(cases) if key == "all" else sum(1 for c in cases if _hunt_cat(c["verdict"]) == key)
+        n = (len(matches) if key == "all" else
+             sum(1 for c in matches if _hunt_cat(c["verdict"]) == key))
         b.append(f"<button class='catbtn{' on' if key == 'all' else ''}' "
                  f"data-cat='{key}'>{esc(label)} <span>{n}</span></button>")
     b.append("</div><span class='meta' id='casecount'></span>")
-    b.append("<div class='caserows' id='casegrid'>")
-    for c in cases:
-        cat = _hunt_cat(c["verdict"])
-        b.append(f"<a class='caserow' href='/investigate/{esc(c['src'])}' "
-                 f"data-cat='{cat}'>"
-                 f"<span class='cr-ip mono'>{esc(c['src'])}</span>"
-                 f"<span class='cr-verdict'>{esc(c['verdict'])}</span>"
-                 f"<span class='cr-country'>{esc(c['country'] or 'unknown')}</span>"
-                 f"<span class='cr-open'>open →</span></a>")
-    if not cases:
-        b.append("<p class='meta'>No case matches that search. Try an IP address, "
-                 "a country, or <a href='/sources'>browse all sources</a>.</p>")
+    b.append("<div class='caserows' id='casegrid'" + ("" if q else " hidden") + ">")
+    if q:
+        for c in matches:
+            b.append(row(c))
+        if not matches:
+            b.append("<p class='meta'>No case matches that search. Try an IP address, "
+                     "a country, or <a href='/sources'>browse all sources</a>.</p>")
     b.append("</div>")
-    b.append(HUNT_INDEX_JS)
+
+    b.append("<p class='meta' id='casebrowse'" + ("" if not q else " hidden") +
+             ">Prefer a ranked list? <a href='/sources'>Browse all "
+             f"{len(all_cases):,} flagged sources</a>, or start from "
+             "<a href='/'>the top priorities</a>.</p>")
+
+    payload = json.dumps(index, separators=(",", ":")).replace("<", "\\u003c")
+    b.append(f"<script>window.__CASE_INDEX__={payload};</script>")
+    b.append(CASE_SEARCH_JS)
     return layout("Cases", "".join(b), "investigate")
 
 
-HUNT_INDEX_JS = r"""
+CASE_SEARCH_JS = r"""
 <script>
 (function(){
-  var rows=[].slice.call(document.querySelectorAll('.caserow'));
-  var btns=[].slice.call(document.querySelectorAll('.catbtn'));
-  var cnt=document.getElementById('casecount');
-  var cat='all';
-  function apply(){
-    var vis=0;
-    rows.forEach(function(r){
-      var ok=cat==='all'||r.dataset.cat===cat;
-      r.style.display=ok?'':'none'; if(ok) vis++;
-    });
-    if(cnt) cnt.textContent=vis+' of '+rows.length+' cases';
+  var index = window.__CASE_INDEX__ || [];
+  var form = document.getElementById('caseform');
+  var input = document.getElementById('caseq');
+  var grid = document.getElementById('casegrid');
+  var hints = document.getElementById('casehints');
+  var cats = document.getElementById('casecats');
+  var match = document.getElementById('casematch');
+  var count = document.getElementById('casecount');
+  var browse = document.getElementById('casebrowse');
+  if(!input || !grid || !index.length) return;
+  var cat = 'all';
+  var labels = {};
+  [].slice.call(cats.querySelectorAll('.catbtn')).forEach(function(b){
+    labels[b.dataset.cat] = b;
+  });
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){
-    cat=b.dataset.cat;
-    btns.forEach(function(x){x.classList.toggle('on',x===b);});
-    apply();
-  });});
-  apply();
+  function catCount(rows, key){
+    if(key === 'all') return rows.length;
+    return rows.filter(function(r){ return r.k === key; }).length;
+  }
+  function paint(rows){
+    grid.textContent = '';
+    rows.forEach(function(r){
+      var a = el('a','caserow');
+      a.href = '/investigate/' + encodeURIComponent(r.s);
+      a.dataset.cat = r.k;
+      a.appendChild(el('span','cr-ip mono',r.s));
+      a.appendChild(el('span','cr-verdict',r.v));
+      a.appendChild(el('span','cr-country',r.c || 'unknown'));
+      a.appendChild(el('span','cr-open','open →'));
+      grid.appendChild(a);
+    });
+    if(!rows.length){
+      var p = el('p','meta','No case matches that search. Try an IP address, or ');
+      var a = el('a',null,'browse all sources'); a.href = '/sources';
+      p.appendChild(a); p.appendChild(document.createTextNode('.'));
+      grid.appendChild(p);
+    }
+  }
+  function apply(showAll){
+    var q = input.value.trim().toLowerCase();
+    var has = !!q;
+    hints.hidden = has;
+    browse.hidden = has;
+    cats.hidden = !has;
+    grid.hidden = !has;
+    match.hidden = !has;
+    if(!has && !showAll){
+      grid.textContent = '';
+      if(count) count.textContent = '';
+      return;
+    }
+    var rows = index.filter(function(r){
+      if(cat !== 'all' && r.k !== cat) return false;
+      if(!q) return true;
+      return (r.s + ' ' + r.c + ' ' + r.v + ' ' + r.l).toLowerCase().indexOf(q) >= 0;
+    });
+    paint(rows);
+    if(count) count.textContent = rows.length + ' of ' + index.length + ' cases';
+    var total = index.filter(function(r){
+      if(!q) return true;
+      return (r.s + ' ' + r.c + ' ' + r.v + ' ' + r.l).toLowerCase().indexOf(q) >= 0;
+    });
+    Object.keys(labels).forEach(function(k){
+      var span = labels[k].querySelector('span');
+      if(span) span.textContent = catCount(total, k);
+    });
+    if(match){
+      match.textContent = total.length.toLocaleString() + ' match' +
+        (total.length === 1 ? '' : 'es') + ' for “' + input.value.trim() + '”';
+      var clear = el('a',null,'clear search'); clear.href = '#';
+      clear.addEventListener('click', function(e){
+        e.preventDefault(); input.value=''; cat='all';
+        Object.keys(labels).forEach(function(k){ labels[k].classList.toggle('on', k==='all'); });
+        apply(false); input.focus();
+      });
+      match.appendChild(document.createTextNode(' · '));
+      match.appendChild(clear);
+    }
+    if(history.replaceState){
+      var url='/investigate' + (q ? '?q=' + encodeURIComponent(input.value.trim()) : '');
+      history.replaceState(null, '', url);
+    }
+  }
+  input.addEventListener('input', function(){ apply(false); });
+  input.addEventListener('focus', function(){ if(input.value.trim()) apply(false); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      var first = grid.querySelector('.caserow');
+      if(first && input.value.trim()){ e.preventDefault(); first.click(); return; }
+      if(input.value.trim()) return;
+      e.preventDefault();
+    }
+    if(e.key === 'ArrowDown'){
+      var first = grid.querySelector('.caserow');
+      if(first){ e.preventDefault(); first.focus(); }
+    }
+    if(e.key === 'Escape'){ input.value=''; cat='all'; apply(false); }
+  });
+  grid.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      var rows = [].slice.call(grid.querySelectorAll('.caserow'));
+      var i = rows.indexOf(document.activeElement);
+      if(i < 0) return;
+      e.preventDefault();
+      var n = rows[i + (e.key === 'ArrowDown' ? 1 : -1)];
+      if(n) n.focus(); else input.focus();
+    }
+  });
+  Object.keys(labels).forEach(function(k){
+    labels[k].addEventListener('click', function(){
+      cat = k;
+      Object.keys(labels).forEach(function(x){ labels[x].classList.toggle('on', x===k); });
+      apply(true);
+    });
+  });
+  if(input.value.trim()) apply(false);
 })();
 </script>
 """
@@ -1861,6 +2003,8 @@ def page_investigate(R, B, ev, ip, C=None, qs=None):
          + (f"<a class='btn' href='/classification?q={esc(ip)}'>classifier</a>"
             if cp else "")
          + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
+         f"<button class='btn ghost' type='button' id='copyip' "
+         f"data-ip='{esc(ip)}'>copy IP</button>"
          f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
     b.append("<div id='summary'>" + triage_panel(c, cp) + "</div>")
     b.append(f"<ol class='steplist' aria-label='What happened, in order'>{steps}</ol>")
@@ -1940,6 +2084,20 @@ def page_investigate(R, B, ev, ip, C=None, qs=None):
     if R:
         b.append("<section id='details'><h2>Evidence &amp; sessions</h2>"
                  + source_detail(R, ev, ip, qs or {}, C, B, embed=True) + "</section>")
+    order = [x for x in B["cases"] if not x["verdict"].startswith("background")]
+    order.sort(key=lambda x: (-x["automation_score"], -x["risk"], -x["sessions"]))
+    pos = next((i for i, x in enumerate(order) if x["src"] == ip), None)
+    if pos is not None and len(order) > 1:
+        prev = order[pos - 1] if pos > 0 else order[-1]
+        nxt = order[(pos + 1) % len(order)]
+        b.append("<nav class='casenext' aria-label='Adjacent cases'>"
+                 f"<a class='prev' href='/investigate/{esc(prev['src'])}'>"
+                 f"<span>← previous</span><b class='mono'>{esc(prev['src'])}</b>"
+                 f"<small>{esc(prev['verdict'])}</small></a>"
+                 f"<a class='next' href='/investigate/{esc(nxt['src'])}'>"
+                 f"<span>next →</span><b class='mono'>{esc(nxt['src'])}</b>"
+                 f"<small>{esc(nxt['verdict'])}</small></a></nav>")
+    b.append(CASE_JS)
     return layout(f"Investigate {ip}", "".join(b), "investigate")
 
 HUNT_JS = r"""
@@ -4110,3 +4268,58 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+CASE_JS = r"""
+<script>
+(function(){
+  var nav=document.querySelector('.srcnav');
+  var links=nav ? [].slice.call(nav.querySelectorAll('a[href^="#"]')) : [];
+  var sections=links.map(function(a){
+    try{ return document.querySelector(a.getAttribute('href')); }catch(e){ return null; }
+  }).filter(Boolean);
+  function spy(){
+    if(!sections.length) return;
+    var y=window.scrollY+110, best=0;
+    sections.forEach(function(sec,i){ if(sec.offsetTop<=y) best=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===best); });
+  }
+  var raf=null;
+  window.addEventListener('scroll', function(){
+    if(raf) return;
+    raf=requestAnimationFrame(function(){ raf=null; spy(); });
+  }, {passive:true});
+  spy();
+
+  var btn=document.getElementById('copyip');
+  if(btn){
+    btn.addEventListener('click', function(){
+      var text=btn.dataset.ip||'';
+      var done=function(){
+        var old=btn.textContent; btn.textContent='copied';
+        setTimeout(function(){ btn.textContent=old; },1200);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var t=document.createElement('textarea'); t.value=text;
+        document.body.appendChild(t); t.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        t.remove(); done();
+      }
+    });
+  }
+
+  var next=document.querySelector('.casenext .next');
+  var prev=document.querySelector('.casenext .prev');
+  document.addEventListener('keydown', function(e){
+    var t=e.target||{};
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'') || t.isContentEditable ||
+       e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.key==='j' && next){ location.href=next.href; }
+    if(e.key==='k' && prev){ location.href=prev.href; }
+  });
+})();
+</script>
+"""

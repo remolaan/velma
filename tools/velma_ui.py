@@ -82,16 +82,67 @@ border-radius:50%;background:var(--bg);border:2px solid #465167}
 padding:8px 10px;border-radius:0 0 6px 6px}
 .steplist li{counter-increment:step}.steplist b::before{content:counter(step) ". "}
 .steplist b{display:block}.steplist span{color:var(--dim);font-size:12px}
+[hidden]{display:none!important}
 /* global IP / case search */
-.ipsearch{margin-left:auto;display:flex;gap:6px;align-items:center;padding:5px 0}
-.ipsearch input{width:230px;padding:6px 10px;font-size:13px}
-.ipsearch button,.herosearch button{background:#1f6feb22;color:var(--blu);
-border:1px solid #1f6feb66;border-radius:7px;padding:6px 12px;font-size:13px;
-cursor:pointer;white-space:nowrap}
-.ipsearch button:hover,.herosearch button:hover{background:#1f6feb33}
+.ipsearch{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:6px 10px;
+border:1px solid var(--line);border-radius:8px;background:#11151d;color:var(--dim);
+font-size:13px;cursor:pointer;white-space:nowrap}
+.ipsearch:hover{border-color:var(--blu);color:var(--tx);text-decoration:none}
+.ipsearch svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.ipsearch kbd{margin-left:6px}
 .herosearch{display:flex;gap:8px;margin:16px 0 22px;max-width:720px}
 .herosearch input{flex:1;min-width:0;padding:11px 14px;font-size:14px}
-.herosearch button{padding:10px 18px;font-size:14px}
+.herosearch button{background:#1f6feb22;color:var(--blu);
+border:1px solid #1f6feb66;border-radius:7px;padding:10px 18px;font-size:14px;
+cursor:pointer;white-space:nowrap}
+.herosearch button:hover{background:#1f6feb33}
+kbd{font:11px ui-monospace,Menlo,monospace;color:#8b949e;background:#11151d;
+border:1px solid #2c3444;border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+body.cmd-open{overflow:hidden}
+.cmd{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;
+justify-content:center;padding:8vh 16px 16px}
+.cmd[hidden]{display:none}
+.cmd-scrim{position:absolute;inset:0;background:#05070ac9;backdrop-filter:blur(4px)}
+.cmd-box{position:relative;width:min(700px,100%);background:#141a24;
+border:1px solid #354055;border-radius:14px;box-shadow:0 30px 90px #000b;
+overflow:hidden;animation:cmdin .12s ease-out}
+@keyframes cmdin{from{transform:translateY(-6px);opacity:.4}to{transform:none;opacity:1}}
+.cmd-field{display:flex;align-items:center;gap:10px;padding:14px 16px;
+border-bottom:1px solid var(--line)}
+.cmd-field svg{width:19px;height:19px;stroke:var(--dim);fill:none;stroke-width:1.9;flex:none}
+.cmd-field input{flex:1;min-width:0;border:0;background:transparent;padding:2px 0;
+font-size:16px;color:var(--tx);outline:none}
+.cmd-quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 16px;
+border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
+.cmd-quick button{background:#1b2330;border:1px solid var(--line);color:var(--dim);
+border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.cmd-quick button:hover{color:var(--tx);border-color:var(--blu)}
+.cmd-results{max-height:min(58vh,470px);overflow:auto;padding:6px}
+.cmd-item{display:grid;grid-template-columns:158px minmax(0,1fr) auto;gap:12px;
+align-items:center;padding:9px 10px;border-radius:8px;color:var(--tx)}
+.cmd-item:hover,.cmd-item.sel{background:#1f2b44;text-decoration:none}
+.cmd-item .ci-ip{font:600 13px ui-monospace,Menlo,monospace;overflow:hidden;
+text-overflow:ellipsis}
+.cmd-item .ci-main{min-width:0}
+.cmd-item .ci-verdict{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;
+white-space:nowrap}
+.cmd-item .ci-meta{display:block;color:var(--dim);font-size:11px;margin-top:2px;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-item .ci-tag{font-size:10px;color:var(--blu);border:1px solid #1f6feb66;
+border-radius:999px;padding:2px 8px;white-space:nowrap}
+.cmd-empty{padding:18px 14px;color:var(--dim);font-size:13px}
+.cmd-empty a{display:inline-block;margin-top:6px}
+.cmd-foot{display:flex;gap:16px;align-items:center;padding:8px 14px;
+border-top:1px solid var(--line);color:#6e7681;font-size:11px}
+.cmd-foot #cmd-status{margin-left:auto}
+@media(max-width:760px){
+.cmd{padding:4vh 8px 8px}
+.cmd-item{grid-template-columns:minmax(0,1fr) auto}
+.cmd-item .ci-ip{grid-column:1;font-size:12px}
+.cmd-item .ci-main{grid-column:1}
+.cmd-item .ci-tag{grid-column:2;grid-row:1 / span 2}
+.cmd-foot span:nth-child(-n+2){display:none}
+}
 .caserows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .caserow{display:grid;grid-template-columns:170px minmax(0,1fr) 140px 64px;
 gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
@@ -164,6 +215,154 @@ document.querySelectorAll('.wrap p.explain').forEach(function(p){
   p.parentNode.insertBefore(d,p);d.appendChild(p);});
 """
 
+# Command palette: live search from every page, no page reload until you open a hit.
+CMDK_JS = r"""
+(function(){
+  var box=document.getElementById('cmd');
+  if(!box || !window.fetch) return;
+  var input=document.getElementById('cmd-input');
+  var results=document.getElementById('cmd-results');
+  var quick=document.getElementById('cmd-quick');
+  var status=document.getElementById('cmd-status');
+  var timer=null, lastQ='', items=[], sel=-1;
+  function setStatus(t){ if(status) status.textContent=t; }
+  function open(q){
+    box.hidden=false; document.body.classList.add('cmd-open');
+    input.value=q||''; input.focus();
+    if(input.value.trim()) run(input.value); else showQuick();
+  }
+  function close(){ box.hidden=true; document.body.classList.remove('cmd-open'); }
+  function showQuick(){
+    lastQ=''; sel=-1; items=[];
+    quick.hidden=false;
+    results.textContent='';
+    var p=document.createElement('div'); p.className='cmd-empty';
+    p.textContent='Start typing to search every case and source.';
+    results.appendChild(p);
+    setStatus('ready');
+  }
+  function makeItem(row, q){
+    var a=document.createElement('a');
+    a.className='cmd-item';
+    a.href='/investigate/'+encodeURIComponent(row.src);
+    var ip=document.createElement('span'); ip.className='ci-ip'; ip.textContent=row.src;
+    var main=document.createElement('span'); main.className='ci-main';
+    var v=document.createElement('span'); v.className='ci-verdict';
+    v.textContent=row.verdict || row.label || 'unclassified';
+    var meta=document.createElement('span'); meta.className='ci-meta';
+    var bits=[row.country || 'unknown'];
+    if(row.sessions) bits.push(Number(row.sessions).toLocaleString()+' sessions');
+    if(row.risk) bits.push('risk '+Number(row.risk).toFixed(1));
+    if(row.ml != null) bits.push('ML '+Math.round(row.ml*100)+'%');
+    meta.textContent=bits.join(' · ');
+    main.appendChild(v); main.appendChild(meta);
+    var tag=document.createElement('span'); tag.className='ci-tag';
+    tag.textContent=(row.src.toLowerCase()===q.toLowerCase()) ? 'exact' :
+      (row.kind==='case' ? 'case' : 'source');
+    a.appendChild(ip); a.appendChild(main); a.appendChild(tag);
+    a.addEventListener('mouseenter', function(){
+      items.forEach(function(x){ x.classList.remove('sel'); });
+      a.classList.add('sel'); sel=items.indexOf(a);
+    });
+    return a;
+  }
+  function render(rows, q){
+    results.textContent=''; quick.hidden=true; sel=-1;
+    if(!rows.length){
+      var empty=document.createElement('div'); empty.className='cmd-empty';
+      empty.textContent='No case or source matches “'+q+'”.';
+      var all=document.createElement('a');
+      all.href='/investigate?q='+encodeURIComponent(q);
+      all.textContent='Search all cases →';
+      empty.appendChild(document.createElement('br')); empty.appendChild(all);
+      results.appendChild(empty); items=[]; setStatus('no match');
+      return;
+    }
+    rows.forEach(function(row){ results.appendChild(makeItem(row,q)); });
+    var all=document.createElement('a');
+    all.className='cmd-item cmd-all';
+    all.href='/investigate?q='+encodeURIComponent(q);
+    var ip=document.createElement('span'); ip.className='ci-ip'; ip.textContent='All cases';
+    var main=document.createElement('span'); main.className='ci-main';
+    var v=document.createElement('span'); v.className='ci-verdict'; v.textContent='Search “'+q+'” in the case finder';
+    main.appendChild(v);
+    var tag=document.createElement('span'); tag.className='ci-tag'; tag.textContent='enter';
+    all.appendChild(ip); all.appendChild(main); all.appendChild(tag);
+    results.appendChild(all);
+    items=[].slice.call(results.querySelectorAll('.cmd-item'));
+    setStatus(items.length+' results');
+  }
+  function run(q){
+    lastQ=q;
+    setStatus('searching…');
+    fetch('/api/search?q='+encodeURIComponent(q)+'&limit=10',{credentials:'same-origin'})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(rows){ if(q===lastQ) render(rows,q); })
+      .catch(function(){ if(q===lastQ) setStatus('search unavailable — press Enter'); });
+  }
+  function select(i){
+    if(!items.length) return;
+    sel=(i+items.length)%items.length;
+    items.forEach(function(x,j){ x.classList.toggle('sel', j===sel); });
+    items[sel].focus();
+  }
+  input.addEventListener('input', function(){
+    clearTimeout(timer);
+    var q=input.value.trim();
+    if(!q){ showQuick(); return; }
+    setStatus('searching…');
+    timer=setTimeout(function(){ run(q); },120);
+  });
+  input.addEventListener('keydown', function(e){
+    if(e.key==='ArrowDown'){ e.preventDefault(); select(sel<0?0:sel+1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); select(sel<0?items.length-1:sel-1); }
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(items[sel]) items[sel].click();
+      else if(input.value.trim()) location.href='/investigate?q='+encodeURIComponent(input.value.trim());
+    }
+  });
+  results.addEventListener('keydown', function(e){
+    if(e.key==='ArrowDown'){ e.preventDefault(); select(sel+1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); select(sel-1); }
+    else if(e.key==='Escape'){ e.preventDefault(); close(); input.focus(); }
+  });
+  box.addEventListener('click', function(e){
+    if(e.target.matches('.cmd-scrim')) close();
+  });
+  quick.addEventListener('click', function(e){
+    var b=e.target.closest('[data-q]');
+    if(!b) return;
+    input.value=b.dataset.q; run(b.dataset.q); input.focus();
+  });
+  document.querySelectorAll('[data-cmdk]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault(); open('');
+    });
+  });
+  // The home hero field hands off to the palette instead of reloading.
+  document.querySelectorAll('form.herosearch').forEach(function(f){
+    if(f.id==='caseform') return;
+    var inp=f.querySelector('input');
+    if(inp) inp.addEventListener('focus', function(){ var v=inp.value; inp.blur(); open(v); });
+    f.addEventListener('submit', function(e){
+      e.preventDefault(); open(inp ? inp.value : '');
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    var typing=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')) ||
+      e.target.isContentEditable;
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){
+      e.preventDefault(); open(''); return;
+    }
+    if(e.key==='/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey){
+      e.preventDefault(); open(''); return;
+    }
+    if(!box.hidden && e.key==='Escape'){ e.preventDefault(); close(); }
+  });
+})();
+"""
+
 
 def shell(body, active):
     current = next((tabs for _, tabs in SECTIONS if any(k == active for k, _, _ in tabs)), [])
@@ -173,15 +372,37 @@ def shell(body, active):
         for name, tabs in SECTIONS)
     top = "".join(f"<a href='{u}' class='{'on' if k == active else ''}'>{t}</a>"
                   for k, t, u in current)
-    search = ("<form class='ipsearch' action='/investigate' method='get' role='search'>"
-              "<input type='search' name='q' placeholder='Search IP, country, verdict…' "
-              "aria-label='Search cases by IP, country or verdict'>"
-              "<button type='submit'>Search</button></form>")
+    search = ("<a class='ipsearch' href='/investigate' data-cmdk "
+              "aria-haspopup='dialog' aria-controls='cmd'>"
+              "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='7'/>"
+              "<path d='M16.5 16.5L21 21'/></svg>"
+              "<span>Search IP, country, verdict…</span><kbd>Ctrl K</kbd></a>")
+    palette = ("<div class='cmd' id='cmd' hidden>"
+               "<div class='cmd-scrim'></div>"
+               "<div class='cmd-box' role='dialog' aria-modal='true' "
+               "aria-label='Search cases and sources'>"
+               "<div class='cmd-field'>"
+               "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='7'/>"
+               "<path d='M16.5 16.5L21 21'/></svg>"
+               "<input id='cmd-input' type='search' autocomplete='off' spellcheck='false' "
+               "placeholder='Search IP, country, verdict…' aria-label='Search cases'>"
+               "<kbd>esc</kbd></div>"
+               "<div class='cmd-quick' id='cmd-quick'><span>Try</span>"
+               "<button type='button' data-q='beacon'>beacon</button>"
+               "<button type='button' data-q='RDP'>RDP</button>"
+               "<button type='button' data-q='SMB'>SMB</button>"
+               "<button type='button' data-q='scanner'>scanner</button>"
+               "<button type='button' data-q='console'>console</button></div>"
+               "<div class='cmd-results' id='cmd-results' role='listbox'></div>"
+               "<div class='cmd-foot'><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>"
+               "<span><kbd>↵</kbd> open</span><span id='cmd-status'>ready</span></div>"
+               "</div></div>")
     return (f"<nav class='side' aria-label='Sections'><span class='brand'>Velma</span>{side}"
             "</nav>"
             f"<div class='main'><div class='tabs'>{top}{search}</div>"
-            f"<main class='wrap'>{body}</main></div><style>{velma_refine.CSS}</style>"
-            f"<script>{JS}</script>")
+            f"<main class='wrap'>{body}</main></div>{palette}"
+            f"<style>{velma_refine.CSS}</style>"
+            f"<script>{JS}{CMDK_JS}</script>")
 
 
 # name, rule labels, correlation categories, only visible in THREAT logs

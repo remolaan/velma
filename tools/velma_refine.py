@@ -11,7 +11,8 @@ VIEWS = [("story", "Story", "/investigate/"), ("investigate", "Attack path", "/i
 
 CSS = """
 .srcnav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-8px 0 20px;
-padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+padding:6px;background:#161d27f2;border:1px solid var(--line);border-radius:10px;
+position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
 .srcnav b{font:600 14px ui-monospace,Menlo,monospace;margin:0 14px 0 8px}
 .srcnav a{padding:6px 12px;border-radius:6px;color:var(--dim)}
 .srcnav a:hover{background:#232d42;color:var(--tx);text-decoration:none}
