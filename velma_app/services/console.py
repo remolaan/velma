@@ -64,7 +64,9 @@ class Console:
 
     def page_home(self) -> str:
         return web_lib.layout(
-            "Dashboard", ui.home(self.research(), self.correlation()), "home"
+            "Triage", ui.home(
+                self.research(), self.correlation(), self.behavior(), self.classification()
+            ), "home"
         )
 
     def page_overview(self) -> str:
@@ -104,9 +106,12 @@ class Console:
             self.behavior(), self.events(), self.classification()
         )
 
-    def page_investigate(self, src: str) -> str | None:
+    def page_investigate(
+        self, src: str, query: dict[str, list[str]] | None = None
+    ) -> str | None:
         page = web_lib.page_investigate(
-            self.behavior(), self.events(), src, self.classification()
+            self.research(), self.behavior(), self.events(), src,
+            self.classification(), query,
         )
         return self._source_header(page, self.research(), src, "investigate")
 
@@ -133,7 +138,11 @@ class Console:
         return web_lib.page_ml(self.metrics(), self.behavior())
 
     def page_models(self) -> str:
-        return web_lib.layout("Anomalies", refine.models(self.models()), "models")
+        body = refine.models(self.models())
+        body += "<h2>How the models work</h2>" + web_lib.ml_body(
+            self.metrics(), self.behavior()
+        )
+        return web_lib.layout("Models", body, "models")
 
     def page_trends(self) -> str:
         return web_lib.layout("Trends", trends.page(self.correlation()), "trends")

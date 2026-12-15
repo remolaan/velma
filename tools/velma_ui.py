@@ -1,4 +1,6 @@
 """Console shell (sidebar and section tabs), home screen and attack trail."""
+import collections
+
 import velma_charts as charts
 import velma_refine
 import velma_trends
@@ -7,28 +9,24 @@ esc = charts.esc
 
 # Five sections replace the old row of fifteen links. key, label, url
 SECTIONS = [
-    ("Dashboard", [("home", "Today", "/"), ("overview", "Statistics", "/overview")]),
-    ("Investigate", [("story", "Attack stories", "/story"),
-                     ("investigate", "Cases", "/investigate"),
-                     ("behavior", "Behaviour", "/behavior"),
-                     ("sources", "Sources", "/sources")]),
-    ("Detections", [("trends", "Trends", "/trends"),
-                    ("correlation", "Correlation", "/correlation"),
-                    ("models", "Anomalies", "/models"),
-                    ("matrix", "Attack matrix", "/matrix"),
-                    ("campaigns", "Campaigns", "/campaigns")]),
-    ("Logs", [("events", "Sessions", "/events"), ("traffic", "Traffic", "/traffic"),
-              ("timeline", "Timeline", "/timeline")]),
+    ("Triage", [("home", "Start here", "/"), ("overview", "Statistics", "/overview")]),
+    ("Investigate", [("investigate", "Cases", "/investigate"),
+                     ("sources", "Sources", "/sources"),
+                     ("campaigns", "Campaigns", "/campaigns")]),
+    ("Detections", [("correlation", "Correlation", "/correlation"),
+                    ("trends", "Trends", "/trends"),
+                    ("models", "Models", "/models"),
+                    ("matrix", "Attack matrix", "/matrix")]),
+    ("Sessions", [("events", "Session log", "/events")]),
     ("Reports", [("reports", "Reports", "/reports"),
-                 ("classification", "Classifier", "/classification"),
-                 ("ml", "ML lab", "/ml")]),
+                 ("classification", "Classifier", "/classification")]),
 ]
 
 ICONS = {
-    "Dashboard": "<path d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/>",
+    "Triage": "<path d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/>",
     "Investigate": "<circle cx='10' cy='10' r='6'/><path d='M15 15l6 6'/>",
     "Detections": "<path d='M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'/>",
-    "Logs": "<path d='M5 6h14M5 12h14M5 18h9'/>",
+    "Sessions": "<path d='M5 6h14M5 12h14M5 18h9'/>",
     "Reports": "<path d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/>",
 }
 
@@ -84,11 +82,33 @@ border-radius:50%;background:var(--bg);border:2px solid #465167}
 padding:8px 10px;border-radius:0 0 6px 6px}
 .steplist li{counter-increment:step}.steplist b::before{content:counter(step) ". "}
 .steplist b{display:block}.steplist span{color:var(--dim);font-size:12px}
+.home-triage{display:flex;flex-direction:column;gap:8px}
+.ht-row{display:grid;grid-template-columns:30px 220px 108px 92px 92px minmax(0,1fr) auto;
+gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);
+border-radius:10px;padding:10px 14px;color:var(--tx)}
+.ht-row:hover{border-color:var(--blu);text-decoration:none}
+.ht-rank{font:600 16px ui-monospace,Menlo,monospace;color:#6f7b90;text-align:center}
+.ht-ip b{display:block;font:600 14px ui-monospace,Menlo,monospace}
+.ht-ip span{display:block;color:var(--dim);font-size:12px;margin-top:2px;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht-radar svg{width:100%;height:auto;display:block}
+.ht-metric b{display:block;font-size:16px;line-height:1.2}
+.ht-metric span{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.ht-why{font-size:12px;color:var(--dim);overflow:hidden;display:-webkit-box;
+-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ht-go{font-size:12px;color:var(--blu);white-space:nowrap}
+.home-more{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.home-more summary{cursor:pointer;color:var(--dim);font-size:13px}
+@media(max-width:1100px){
+.ht-row{grid-template-columns:26px 200px 90px 80px minmax(0,1fr) auto}
+.ht-row .ht-radar{display:none}}
 @media(max-width:860px){
 .side{position:static;width:auto;flex-direction:row;overflow-x:auto;padding:8px}
 .side .brand{padding:6px 10px}.side .ext{margin:0}.main{margin:0}
 .wrap,.tabs{padding-left:16px;padding-right:16px}
-.case{grid-template-columns:1fr;gap:8px}}
+.case{grid-template-columns:1fr;gap:8px}
+.ht-row{grid-template-columns:24px minmax(0,1fr) auto}
+.ht-row .ht-metric,.ht-row .ht-why{display:none}}
 """
 
 # Long tables scroll in place and long explanations fold away.
@@ -121,7 +141,7 @@ def shell(body, active):
     top = "".join(f"<a href='{u}' class='{'on' if k == active else ''}'>{t}</a>"
                   for k, t, u in current)
     return (f"<nav class='side' aria-label='Sections'><span class='brand'>Velma</span>{side}"
-            "<a class='ext' href='/grafana/' target='_blank'>Grafana</a></nav>"
+            "</nav>"
             f"<div class='main'><div class='tabs'>{top}</div>"
             f"<main class='wrap'>{body}</main></div><style>{velma_refine.CSS}</style>"
             f"<script>{JS}</script>")
@@ -151,7 +171,81 @@ def trail(label, categories, threat_loaded):
     return "".join(out) + "</ol>"
 
 
-def home(R, K):
+def home(R, K=None, B=None, C=None):
+    """Start-here triage: the few sources an analyst should open first."""
+    cases = [c for c in (B or {}).get("cases", [])
+             if not str(c.get("verdict") or "").startswith("background")]
+    if cases:
+        preds = {p["src"]: p for p in (C or {}).get("predictions", [])}
+        bands = {c["src"]: charts.priority_band(c) for c in cases}
+        order = {"High": 0, "Medium": 1, "Low": 2}
+        cases.sort(key=lambda c: (order.get(bands[c["src"]][0], 3),
+                                  -float(c.get("automation_score") or 0),
+                                  -float(c.get("risk") or 0),
+                                  -int(c.get("sessions") or 0)))
+        high = sum(1 for c in cases if bands[c["src"]][0] == "High")
+        medium = sum(1 for c in cases if bands[c["src"]][0] == "Medium")
+        sessions = sum(int(c.get("sessions") or 0) for c in cases)
+        countries = collections.Counter(c.get("country") or "unknown" for c in cases)
+        top_country, top_country_n = countries.most_common(1)[0]
+        b = ["<h1>Start here</h1>",
+             f"<div class='sub'>{esc(R['meta']['start'])} to {esc(R['meta']['end'])} · "
+             "the highest-priority sources from this run</div>",
+             "<div class='figures'>",
+             f"<div><b>{len(cases):,}</b><span>flagged sources</span></div>",
+             f"<div><b>{high:,}</b><span>high priority</span></div>",
+             f"<div><b>{medium:,}</b><span>medium priority</span></div>",
+             f"<div><b>{sessions:,}</b><span>sessions covered</span></div>",
+             f"<div><b>{esc(top_country)}</b><span>most common country ({top_country_n})</span></div>",
+             "</div>",
+             "<h2>Top sources to review</h2>",
+             "<p class='meta'>Ranked by risk, automation and volume. Open a source to see "
+             "what it did, why it matters, and what to do next.</p>",
+             "<div class='home-triage'>"]
+        for i, c in enumerate(cases[:10], 1):
+            src = c["src"]
+            pred = preds.get(src) or {}
+            p_attack = pred.get("p_attack")
+            like = f"{float(p_attack):.0%}" if p_attack is not None else "—"
+            prio, cls = bands[src]
+            why = (c.get("evidence") or [c.get("verdict") or ""])[0]
+            verb, _ = charts.recommendation(c)
+            f = c.get("features") or {}
+            target = f.get("top_port") or f.get("app") or ""
+            sub = f"{c.get('country') or 'unknown'} · {c.get('verdict') or 'unclassified'}"
+            if target:
+                sub += f" · port {target}"
+            radar = charts.radar(charts.profile_axes(c), size=120, labels=False,
+                                 title=f"Behaviour profile for {src}")
+            b.append(
+                f"<a class='ht-row' href='/investigate/{esc(src)}'>"
+                f"<div class='ht-rank'>{i}</div>"
+                f"<div class='ht-ip'><b>{esc(src)}</b><span>{esc(sub)}</span></div>"
+                f"<div class='ht-radar'>{radar}</div>"
+                f"<div class='ht-metric'><b>{like}</b><span>ML attack likelihood</span></div>"
+                f"<div class='ht-metric'><span class='sev {cls}'>{prio}</span>"
+                f"<span>risk {float(c.get('risk') or 0):.1f}</span></div>"
+                f"<div class='ht-why'>{esc(why)}</div>"
+                f"<div class='ht-go'>{esc(verb)} →</div></a>")
+        b.append("</div>")
+        b.append("<p><a class='btn' href='/investigate'>View all flagged cases</a> "
+                 "<a class='btn ghost' href='/sources'>Browse all sources</a> "
+                 "<a class='btn ghost' href='/investigate'>Behaviour table</a></p>")
+        b.append("<details class='home-more'><summary>More context: signal categories and "
+                 "traffic timeline</summary>")
+        if K:
+            b.append("<h2>Findings by attack category</h2><div class='card'>" + charts.key()
+                     + charts.category_bars(K) + "</div>")
+        trends = (K or {}).get("trends")
+        if trends:
+            b.append("<h2>Anomaly timeline</h2>" + velma_trends.timeline_card(trends["timeline"]))
+        else:
+            b.append("<h2>Sessions over time</h2><div class='card'>"
+                     + charts.columns(R["meta"].get("timeline", []), "sessions") + "</div>")
+        b.append("</details>")
+        return "".join(b) + charts.interactive()
+
+    # Fallback when behaviour data is unavailable.
     dossiers = {d["src"]: d for d in R["dossiers"]}
     found = K["findings"] if K else []
     loaded = bool(K and K["meta"]["threat_loaded"])
@@ -175,10 +269,10 @@ def home(R, K):
         why = (mine[0]["status"] if mine else "rule label: " + d.get("label", "none"))
         if not mine and d.get("label") == "beacon" and d.get("inbound"):
             why = "inbound periodic check-ins, no attack stage"
-        b.append(f"<div class='case'><div><a class='ip' href='/source/{esc(src)}'>{esc(src)}</a>"
+        b.append(f"<div class='case'><div><a class='ip' href='/investigate/{esc(src)}'>{esc(src)}</a>"
                  f"<small>{esc(d.get('country') or 'unknown country')}, {esc(why)}</small></div>"
                  + trail(d.get("label"), cats, loaded)
-                 + f"<a class='btn' href='/story/{esc(src)}'>Follow attack</a></div>")
+                 + f"<a class='btn' href='/investigate/{esc(src)}'>Follow attack</a></div>")
     if not order:
         b.append("<p>Nothing is flagged. Check <a href='/events'>the sessions</a>.</p>")
     b.append("</div>")
@@ -191,8 +285,7 @@ def home(R, K):
         b.append("<p class='meta'>Run tools/pan_correlate.py to add correlation findings.</p>")
     trends = (K or {}).get("trends")
     if trends:
-        b.append("<h2>Anomaly timeline</h2>" + velma_trends.timeline_card(trends["timeline"])
-                 + "<p><a href='/trends'>See what stood out and the port heatmap</a></p>")
+        b.append("<h2>Anomaly timeline</h2>" + velma_trends.timeline_card(trends["timeline"]))
     else:
         b.append("<h2>Sessions over time</h2><div class='card'>"
                  + charts.columns(R["meta"].get("timeline", []), "sessions") + "</div>")

@@ -278,7 +278,7 @@ def action_table(K, limit, link=True):
            "<table><tr><th>#</th><th>Source</th><th>Category</th><th>Evidence</th>"
            "<th>Severity</th><th>Next step</th></tr>"]
     for i, f in enumerate(priority(K)[:limit], 1):
-        src = (f"<a class='mono' href='/source/{esc(f['src'])}'>{esc(f['src'])}</a>"
+        src = (f"<a class='mono' href='/investigate/{esc(f['src'])}'>{esc(f['src'])}</a>"
                if link else esc(f["src"]))
         evidence = "<br>".join(esc(x) for x in (f["traffic"] + f["threat"])[:3])
         out.append(f"<tr {tags(f['category'], f['status'], f['src'])}><td>{i}</td><td>{src}</td><td>{esc(names[f['category']])}</td>"
@@ -320,7 +320,70 @@ def dashboard(K, R):
             + plots(K, R) + "<h2>What to review first</h2>" + action_table(K, 10))
 
 
-def radar(axes, size=300, color="#58a6ff", title="Behaviour profile"):
+def profile_axes(c):
+    """Six 0-100 axes for a behaviour case. Profile, not proof."""
+    f = c.get("features") or {}
+    sessions = float(c.get("sessions") or f.get("sessions") or 0)
+    ports = float(f.get("uniq_ports") or 0)
+    span = float(c.get("span_s") or f.get("span_s") or 0)
+    cv = float(f.get("iat_cv") or 0)
+    app_share = float(f.get("app_share") or 0)
+    auto = float(c.get("automation_score") or 0)
+    return [
+        ("Automation", auto),
+        ("Port spread", min(100.0, math.log10(ports + 1) / 3 * 100)),
+        ("Volume", min(100.0, math.log10(sessions + 1) / 4 * 100)),
+        ("Persistence", min(100.0, span / (6 * 3600) * 100)),
+        ("Regularity", 100.0 / (1.0 + max(0.0, cv))),
+        ("Protocol focus", app_share),
+    ]
+
+
+def priority_band(c):
+    risk = float(c.get("risk") or 0)
+    auto = float(c.get("automation_score") or 0)
+    sessions = float(c.get("sessions") or 0)
+    score = (risk * 0.55 + auto * 0.30
+             + min(100.0, math.log10(sessions + 1) / 4 * 100) * 0.15)
+    if score >= 52:
+        return "High", "hi"
+    if score >= 34:
+        return "Medium", "md"
+    return "Low", "lo"
+
+
+def recommendation(c):
+    v = (c.get("verdict") or "").lower()
+    if "credential" in v or "exploit" in v:
+        return ("Investigate first",
+                "Repeated authentication or exploit-shaped sessions. Check whether any attempt "
+                "completed and review the target service logs.")
+    if "crawler" in v or "scanner" in v or "scan" in v:
+        return ("Watch",
+                "Automated reconnaissance. Confirm whether any scanned service answered and "
+                "whether follow-on sessions came from this source.")
+    if "beacon" in v:
+        return ("Investigate",
+                "Periodic low-volume check-ins. Verify the destination and whether the internal "
+                "host is expected to talk to it.")
+    if "console" in v or "interactive" in v:
+        return ("Verify owner",
+                "Interactive-looking activity. Confirm with the asset owner before treating it "
+                "as an attack.")
+    if "outbound" in v:
+        return ("Verify internal host",
+                "Outbound flow from an internal address. Check the host owner and the "
+                "destination's reputation.")
+    if "flood" in v or "sip" in v:
+        return ("Check target health",
+                "High-rate or flood-shaped traffic. Check the target service and any DoS or "
+                "zone-protection profiles.")
+    return ("Monitor",
+            "Keep the source on the watch list and look for follow-on sessions.")
+
+
+
+def radar(axes, size=300, color="#58a6ff", title="Behaviour profile", labels=True):
     """Six-axis behaviour profile. `axes` is [(label, value 0-100), ...]."""
     if not axes:
         return ""
@@ -338,17 +401,19 @@ def radar(axes, size=300, color="#58a6ff", title="Behaviour profile"):
         grid.append(f"<polygon points='{pts}' fill='none' "
                     f"stroke='#2c3444' stroke-width='1'/>")
     spokes = []
-    labels = []
+    label_els = []
     for i, (label, value) in enumerate(axes):
         x, y = point(i, 100)
         spokes.append(f"<line x1='{cx:.1f}' y1='{cy:.1f}' x2='{x:.1f}' "
                       f"y2='{y:.1f}' stroke='#232b39'/>")
+        if not labels:
+            continue
         angle = -math.pi / 2 + i * 2 * math.pi / n
         lx = cx + radius * 1.28 * math.cos(angle)
         ly = cy + radius * 1.28 * math.sin(angle)
         cos_a = math.cos(angle)
         anchor = "middle" if abs(cos_a) < 0.35 else ("start" if cos_a > 0 else "end")
-        labels.append(
+        label_els.append(
             f"<text x='{lx:.1f}' y='{ly:.1f}' text-anchor='{anchor}' "
             "class='radar-label'>"
             f"<tspan>{html.escape(str(label))}</tspan>"
@@ -366,7 +431,7 @@ def radar(axes, size=300, color="#58a6ff", title="Behaviour profile"):
         + "".join(grid) + "".join(spokes)
         + f"<polygon points='{pts}' fill='{color}' fill-opacity='.18' "
           f"stroke='{color}' stroke-width='2'/>"
-        + dots + "".join(labels) + "</svg>")
+        + dots + "".join(label_els) + "</svg>")
 
 
 PRINT_CSS = """

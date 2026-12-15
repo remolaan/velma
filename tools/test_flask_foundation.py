@@ -56,7 +56,7 @@ class FoundationAppTests(unittest.TestCase):
         app = self.make_app()
         response = app.test_client().get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"What needs attention", response.data)
+        self.assertIn(b"Top sources to review", response.data)
         self.assertIn(b"--bg:#11151d", response.data)
 
     def test_static_assets_are_public(self):

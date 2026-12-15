@@ -304,6 +304,18 @@ color:#6e7681;font-family:ui-monospace,monospace;white-space:nowrap;
 overflow:hidden}
 .cc-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;
 color:#8b949e;margin-top:7px;border-top:1px solid #232b39;padding-top:6px}
+/* in-page nav for the consolidated case view */
+.casenav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;
+z-index:4;background:#11151df2;border:1px solid var(--line);border-radius:10px;
+padding:7px 9px;margin:12px 0 4px;backdrop-filter:blur(6px)}
+.casenav a{font-size:12px;color:var(--dim);padding:4px 10px;border-radius:6px}
+.casenav a:hover{background:#232d42;color:var(--tx);text-decoration:none}
+.casenav a:first-child{color:var(--tx)}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.facts-grid b{display:block;font-weight:600;overflow-wrap:anywhere}
+.facts-grid span{display:block;color:var(--dim);font-size:12px}
+.case section{scroll-margin-top:64px}
+
 /* per-source SOC triage + radar */
 .triage{background:linear-gradient(160deg,#171e2a,#11161d);border:1px solid var(--line);
 border-radius:14px;padding:16px 18px;margin:14px 0 18px}
@@ -530,7 +542,7 @@ def ip_chips(examples, dmap):
                 if sess is not None else "")
         out.append(f"<span class='chip' style='border-left-color:{col}'>"
                    f"<b style='color:{col}'>{i+1}</b>"
-                   f"<a class='mono' href='/source/{esc(s)}'>{esc(s)}</a>"
+                   f"<a class='mono' href='/investigate/{esc(s)}'>{esc(s)}</a>"
                    f"<em>{esc(meta)}</em></span>")
     out.append("</div>")
     return "".join(out)
@@ -706,8 +718,8 @@ def page_overview(R, M, S=None, C=None):
         b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
     b.append("</div>")
     b.append("<p class='meta'>"
-             "<a href='/traffic'>Traffic breakdown →</a> · "
-             "<a href='/timeline'>Timeline →</a> · "
+             "<a href='/overview'>Traffic breakdown →</a> · "
+             "<a href='/overview'>Timeline →</a> · "
              "<a href='/matrix'>Attack matrix →</a> · "
              "<a href='/events'>Session explorer →</a></p>")
 
@@ -754,7 +766,7 @@ def page_overview(R, M, S=None, C=None):
     for d in D[:12]:
         tags = "".join(f"<span class='tag {'red' if f in ('mass_scan','wide_sweep','credential_attack','outbound_anomaly') else 'org'}'>{esc(f)}</span>" for f in d["flags"])
         b.append(f"<tr><td class='risk {risk_cls(d['risk'])}'>{d['risk']:.1f}</td>"
-                 f"<td><a href='/source/{esc(d['src'])}' class='mono'>{esc(d['src'])}</a></td>"
+                 f"<td><a href='/investigate/{esc(d['src'])}' class='mono'>{esc(d['src'])}</a></td>"
                  f"<td>{esc(d['label'])}</td><td>{d['sessions']:,}</td>"
                  f"<td>{d['uniq_dports']}</td><td>{tags}</td>"
                  f"<td class='meta'>{esc(d['first_seen'])}</td></tr>")
@@ -780,7 +792,7 @@ def page_overview(R, M, S=None, C=None):
                  "<th>p(attack)</th><th>Confidence</th><th>Rule label</th></tr>")
         for x in C["predictions"][:8]:
             b.append(f"<tr><td>{x['rank']}</td>"
-                     f"<td><a class='mono' href='/source/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
+                     f"<td><a class='mono' href='/investigate/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
                      f"<td><code>{esc(x['predicted'])}</code></td>"
                      f"<td>{x['p_attack']:.1%}</td>"
                      f"<td>{esc(x['confidence'])}</td>"
@@ -795,7 +807,7 @@ def page_overview(R, M, S=None, C=None):
                      (f"{M['multiclass']['macro_f1']:.3f}", "macro F1"),
                      (f"{M['markov_next_stage']['accuracy']:.3f}", "Markov acc")]:
             b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
-        b.append("</div><p class='meta'><a href='/ml'>full model report →</a></p>")
+        b.append("</div><p class='meta'><a href='/models'>full model report →</a></p>")
     return layout("Overview", "".join(b), "overview")
 
 
@@ -873,7 +885,7 @@ SOURCES_JS = """
      const src = encodeURIComponent(d.src);
      return '<tr>' +
        '<td><span class="badge ' + band(d.risk) + '">' + Number(d.risk).toFixed(1) + '</span></td>' +
-       '<td><a class="mono" href="/source/' + src + '">' + esc(d.src) + '</a></td>' +
+       '<td><a class="mono" href="/investigate/' + src + '">' + esc(d.src) + '</a></td>' +
        '<td>' + esc(d.country || '—') + '</td>' +
        '<td><span class="tag ' + tone(d.label) + '" title="' + esc(ci[1]) + '">' + esc(ci[0]) + '</span></td>' +
        '<td class="num">' + fmt(d.sessions) + '</td>' +
@@ -882,8 +894,7 @@ SOURCES_JS = """
        '<td>' + (flags || '<span class="meta">—</span>') + '</td>' +
        '<td class="meta mono">' + esc(d.first || '') + '</td>' +
        '<td class="meta mono">' + esc(d.last || '') + '</td>' +
-       '<td class="rowacts"><a href="/source/' + src + '">dossier</a>' +
-         '<a href="/case/' + src + '">case</a>' +
+       '<td class="rowacts"><a href="/investigate/' + src + '">open case</a>' +
          '<a href="/events?src=' + src + '">sessions</a></td>' +
        '</tr>';
    }).join('') : '<tr><td colspan="11" class="emptyrow">No sources match these filters.</td></tr>';
@@ -1059,14 +1070,17 @@ def page_sources(R):
     return layout("Sources", body, "sources")
 
 
-def page_source(R, ev, ip, qs, C=None, B=None):
+def source_detail(R, ev, ip, qs, C=None, B=None, embed=False):
+    """Detailed evidence for one source. `embed` omits the page title and triage."""
     d = next((x for x in R["dossiers"] if x["src"] == ip), None)
     if not d:
-        return layout("Not found", "<h1>Source not found</h1>", "")
+        return ""
     tags = "".join(f"<span class='tag {'red' if f in ('mass_scan','wide_sweep','credential_attack','outbound_anomaly') else 'org'}'>{esc(f)}</span>" for f in d["flags"])
-    b = [f"<h1 class='mono'>{esc(d['src'])}</h1>",
-         f"<div class='sub'>{esc(d['country'])} · {esc(d['label'])} · "
-         f"<span class='risk {risk_cls(d['risk'])}'>risk {d['risk']:.1f}</span> · {tags}</div>"]
+    b = []
+    if not embed:
+        b += [f"<h1 class='mono'>{esc(d['src'])}</h1>",
+              f"<div class='sub'>{esc(d['country'])} · {esc(d['label'])} · "
+              f"<span class='risk {risk_cls(d['risk'])}'>risk {d['risk']:.1f}</span> · {tags}</div>"]
 
     b.append("<div class='kpis'>")
     for n, l in [(f"{d['sessions']:,}", "sessions"),
@@ -1080,7 +1094,7 @@ def page_source(R, ev, ip, qs, C=None, B=None):
 
     case = next((x for x in (B or {}).get("cases", []) if x["src"] == ip), None)
     prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
-    if case:
+    if case and not embed:
         b.append(triage_panel(case, prediction))
 
     fs = str(d.get("first_seen") or "")
@@ -1175,9 +1189,9 @@ def page_source(R, ev, ip, qs, C=None, B=None):
     b.append(f"<h2>Full session log — {len(rows):,} sessions, page {page}/{pages}</h2>")
     b.append("<div style='margin:8px 0'>")
     if page > 1:
-        b.append(f"<a href='/source/{esc(ip)}?page={page-1}'>← prev</a>")
+        b.append(f"<a href='/investigate/{esc(ip)}?page={page-1}'>← prev</a>")
     if page < pages:
-        b.append(f"<a href='/source/{esc(ip)}?page={page+1}' style='margin-left:14px'>next →</a>")
+        b.append(f"<a href='/investigate/{esc(ip)}?page={page+1}' style='margin-left:14px'>next →</a>")
     b.append("</div>")
     b.append("<table><tr><th>time</th><th>destination</th><th>dport</th><th>sport</th>"
              "<th>proto</th><th>app</th><th>action</th><th>bytes</th>"
@@ -1191,10 +1205,17 @@ def page_source(R, ev, ip, qs, C=None, B=None):
                  f"<td>{nbytes:,}</td><td>{elapsed}</td>"
                  f"<td class='mono'>{esc(end)}</td><td class='mono'>{esc(rule)}</td></tr>")
     b.append("</table>")
-    b.append(f"<p class='meta'><a href='/case/{esc(ip)}'>behaviour case</a> · "
-             f"<a href='/events?src={esc(ip)}'>open in Session Explorer</a> · "
-             f"<a href='/sources'>← back to sources</a></p>")
-    return layout(f"{ip}", "".join(b), "sources")
+    if not embed:
+        b.append(f"<p class='meta'><a href='/events?src={esc(ip)}'>open in Session Explorer</a> · "
+                 f"<a href='/sources'>← back to sources</a></p>")
+    return "".join(b)
+
+
+def page_source(R, ev, ip, qs, C=None, B=None):
+    body = source_detail(R, ev, ip, qs, C, B)
+    if not body:
+        return layout("Not found", "<h1>Source not found</h1>", "")
+    return layout(f"{ip}", body, "sources")
 
 
 def page_traffic(R, S):
@@ -1357,7 +1378,7 @@ def page_matrix(R):
         nsess = sum(x["sessions"] for x in members)
         nb = sum(x["bytes"] for x in members)
         top = sorted(members, key=lambda x: -x["risk"])[:5]
-        links = " ".join(f"<a class='mono' href='/source/{esc(x['src'])}'>{esc(x['src'])}</a>"
+        links = " ".join(f"<a class='mono' href='/investigate/{esc(x['src'])}'>{esc(x['src'])}</a>"
                          for x in top)
         b.append(f"<tr><td><b>{esc(stage)}</b></td>"
                  f"<td>{esc(', '.join(labels))}</td>"
@@ -1630,63 +1651,15 @@ def _hunt_cat(v):
 
 def _triage_axes(c):
     """Six 0-100 axes for the per-source radar. Profile, not proof."""
-    f = c.get("features") or {}
-    sessions = float(c.get("sessions") or f.get("sessions") or 0)
-    ports = float(f.get("uniq_ports") or 0)
-    span = float(c.get("span_s") or f.get("span_s") or 0)
-    cv = float(f.get("iat_cv") or 0)
-    app_share = float(f.get("app_share") or 0)
-    auto = float(c.get("automation_score") or 0)
-    return [
-        ("Automation", auto),
-        ("Port spread", min(100.0, math.log10(ports + 1) / 3 * 100)),
-        ("Volume", min(100.0, math.log10(sessions + 1) / 4 * 100)),
-        ("Persistence", min(100.0, span / (6 * 3600) * 100)),
-        ("Regularity", 100.0 / (1.0 + max(0.0, cv))),
-        ("Protocol focus", app_share),
-    ]
+    return charts.profile_axes(c)
 
 
 def _triage_priority(c):
-    risk = float(c.get("risk") or 0)
-    auto = float(c.get("automation_score") or 0)
-    sessions = float(c.get("sessions") or 0)
-    score = risk * 0.55 + auto * 0.30 + min(100.0, math.log10(sessions + 1) / 4 * 100) * 0.15
-    if score >= 52:
-        return "High", "hi"
-    if score >= 34:
-        return "Medium", "md"
-    return "Low", "lo"
+    return charts.priority_band(c)
 
 
 def _triage_recommendation(c):
-    v = (c.get("verdict") or "").lower()
-    if "credential" in v or "exploit" in v:
-        return ("Investigate first",
-                "Repeated authentication or exploit-shaped sessions. Check whether any attempt "
-                "completed and review the target service logs.")
-    if "crawler" in v or "scanner" in v or "scan" in v:
-        return ("Watch",
-                "Automated reconnaissance. Confirm whether any scanned service answered and "
-                "whether follow-on sessions came from this source.")
-    if "beacon" in v:
-        return ("Investigate",
-                "Periodic low-volume check-ins. Verify the destination and whether the internal "
-                "host is expected to talk to it.")
-    if "console" in v or "interactive" in v:
-        return ("Verify owner",
-                "Interactive-looking activity. Confirm with the asset owner before treating it "
-                "as an attack.")
-    if "outbound" in v:
-        return ("Verify internal host",
-                "Outbound flow from an internal address. Check the host owner and the "
-                "destination's reputation.")
-    if "flood" in v or "sip" in v:
-        return ("Check target health",
-                "High-rate or flood-shaped traffic. Check the target service and any DoS or "
-                "zone-protection profiles.")
-    return ("Monitor",
-            "Keep the source on the watch list and look for follow-on sessions.")
+    return charts.recommendation(c)
 
 
 def triage_panel(c, cp=None):
@@ -1742,7 +1715,7 @@ def triage_panel(c, cp=None):
         f"<div><span class='triage-label'>Recommendation</span><b>{verb}</b>"
         f"<p>{esc(next_step)}</p></div>"
         "<div class='triage-next'><span class='triage-label'>Next step</span>"
-        f"<p><a href='/case/{esc(src)}'>Open the case file</a> · "
+        f"<p><a href='#path'>Play the attack path</a> · "
         f"<a href='/events?src={esc(src)}'>review raw sessions</a></p></div>"
         "</div>"
         "<p class='meta'>Likelihood and profile are inferred from traffic metadata. "
@@ -1761,7 +1734,10 @@ def page_hunt_index(B, ev=None, C=None):
     b = ["<div class='hunt-kicker'>INVESTIGATION STUDIO</div>",
          "<h1>Follow the attack, node by node</h1>",
          f"<div class='sub'>{len(cases):,} flagged cases · click a case file to replay "
-         f"its path from first packet to last</div>"]
+         f"its path from first packet to last</div>",
+         "<div class='note'>Cases are ranked from traffic metadata. A verdict is an "
+         "inference, not proof; the firewall is monitor-only, so recommendations are "
+         "to watch or investigate.</div>"]
     b.append("<div class='hunt-stats'>")
     for label, key, col in [("credential bots", "auth", "#f85149"),
                             ("scanners", "scan", "#d29922"),
@@ -1842,7 +1818,7 @@ HUNT_INDEX_JS = r"""
 """
 
 
-def page_investigate(B, ev, ip, C=None):
+def page_investigate(R, B, ev, ip, C=None, qs=None):
     if not B:
         return layout("Investigate", "<h1>Investigation</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
@@ -1850,13 +1826,13 @@ def page_investigate(B, ev, ip, C=None):
     if not c:
         return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
                       f"<p class='meta'>No case for this source. "
-                      f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</p>",
+                      f"<a href='/investigate/{esc(ip)}'>Open the dossier</a>.</p>",
                       "investigate")
     rows = ev.get(ip) or []
     if not rows:
         return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
                       f"<p class='meta'>No raw sessions for this source. "
-                      f"<a href='/case/{esc(ip)}'>Case file</a>.</p>", "investigate")
+                      f"<a href='/investigate/{esc(ip)}'>Case file</a>.</p>", "investigate")
     story = build_story(c, rows)
     cp = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
     if cp:
@@ -1877,14 +1853,13 @@ def page_investigate(B, ev, ip, C=None):
          + (f"<span class='hbadge'>ML {esc(cp['predicted'])} · {cp['p_attack']:.0%}</span>"
             if cp else "")
          + f"</div></div><div class='hunt-actions'>"
-         f"<a class='btn' href='/case/{esc(ip)}'>case file</a>"
-         f"<a class='btn' href='/source/{esc(ip)}'>dossier</a>"
          + (f"<a class='btn' href='/classification?q={esc(ip)}'>classifier</a>"
             if cp else "")
          + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
          f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
-    b.append(triage_panel(c, cp))
+    b.append("<div id='summary'>" + triage_panel(c, cp) + "</div>")
     b.append(f"<ol class='steplist' aria-label='What happened, in order'>{steps}</ol>")
+    b.append("<div id='path'></div>")
     b.append("<div class='hunt-shell'><div class='hunt-main'>")
     b.append("<div class='hunt-stage' id='stage'>"
              "<svg id='graph' role='img' aria-label='attack path graph'>"
@@ -1943,6 +1918,23 @@ def page_investigate(B, ev, ip, C=None):
     data = json.dumps(story, separators=(",", ":"), default=str).replace("<", "\\u003c")
     b.append(f"<script id='story-data' type='application/json'>{data}</script>")
     b.append("<script>" + HUNT_JS + "</script>")
+    f = c.get("features") or {}
+    prints = [("distinct destination ports", f.get("uniq_ports", "—")),
+              ("top port and its share", f"{f.get('top_port', '—')} ({f.get('top_share', '—')}%)"),
+              ("port step sequentiality", f.get("sequential", "—")),
+              ("median and mean gap", f"{f.get('iat_median', '—')} s / {f.get('iat_mean', '—')} s"),
+              ("inter-arrival variation (CV)", f.get("iat_cv", "—")),
+              ("mean session size", f"{float(f.get('bytes_mean') or 0)/1e6:.2f} MB"),
+              ("sessions with no bytes", f"{f.get('zero_pct', '—')}%"),
+              ("mean and longest session", f"{f.get('dur_mean', '—')} s / {f.get('dur_max', '—')} s"),
+              ("protocol", f.get("proto", "—")),
+              ("end reasons", ", ".join(f"{e} ({n:,})" for e, n in (f.get("ends") or [])) or "—")]
+    b.append("<section id='fingerprint'><h2>Fingerprint</h2><div class='card facts-grid'>"
+             + "".join(f"<div><span>{esc(k)}</span><b>{esc(str(v))}</b></div>" for k, v in prints)
+             + "</div></section>")
+    if R:
+        b.append("<section id='details'><h2>Evidence &amp; sessions</h2>"
+                 + source_detail(R, ev, ip, qs or {}, C, B, embed=True) + "</section>")
     return layout(f"Investigate {ip}", "".join(b), "investigate")
 
 HUNT_JS = r"""
@@ -2127,7 +2119,7 @@ HUNT_JS = r"""
       });
       html+='</table>';
     }
-    html+='<div class="drawer-links"><a href="/events?src='+encodeURIComponent(story.ip)+'">all raw sessions</a> · <a href="/source/'+encodeURIComponent(story.ip)+'">dossier</a> · <a href="/case/'+encodeURIComponent(story.ip)+'">case file</a></div>';
+    html+='<div class="drawer-links"><a href="/events?src='+encodeURIComponent(story.ip)+'">all raw sessions</a></div>';
     drawer.innerHTML=html;
   }
 
@@ -2300,7 +2292,7 @@ BEHAVIOR_JS = """
      const pct = Math.max(0, Math.min(100, d.auto));
      return '<tr>' +
        '<td><span class="badge ' + band(d.risk) + '">' + Number(d.risk).toFixed(1) + '</span></td>' +
-       '<td><a class="mono" href="/source/' + src + '">' + esc(d.src) + '</a></td>' +
+       '<td><a class="mono" href="/investigate/' + src + '">' + esc(d.src) + '</a></td>' +
        '<td>' + esc(d.country || '—') + '</td>' +
        '<td style="min-width:220px">' + esc(d.verdict) + '</td>' +
        '<td><span class="tag ' + tone(d.label) + '" title="' + esc(ci[1]) + '">' + esc(ci[0]) + '</span></td>' +
@@ -2309,9 +2301,7 @@ BEHAVIOR_JS = """
        '<td><span class="badge ' + confCls(d.conf) + '" title="Confidence of the verdict">' + esc(d.conf || '—') + '</span></td>' +
        '<td class="mono" style="white-space:nowrap">' + esc(d.first) + '–' + esc(d.last) +
          '<div class="meta">' + esc(d.span) + '</div></td>' +
-       '<td class="rowacts"><a href="/case/' + src + '">case</a>' +
-         '<a href="/investigate/' + src + '">graph</a>' +
-         '<a href="/source/' + src + '">dossier</a>' +
+       '<td class="rowacts"><a href="/investigate/' + src + '">graph</a>' +
          '<a href="/events?src=' + src + '">sessions</a></td>' +
        '</tr>';
    }).join('') : '<tr><td colspan="10" class="emptyrow">No cases match these filters.</td></tr>';
@@ -2533,7 +2523,7 @@ def page_case(B, ip, C=None):
     if not case:
         return layout("Case file", f"<h1 class='mono'>{esc(ip)}</h1><div class='empty'>"
                       f"No behavioural case for this source. "
-                      f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</div>", "investigate")
+                      f"<a href='/investigate/{esc(ip)}'>Open the dossier</a>.</div>", "investigate")
     prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
     return layout(f"Case {ip}",
                   triage_panel(case, prediction) + cases.casefile(case, prediction),
@@ -2800,7 +2790,7 @@ def page_events(R, ev, qs, S=None):
     for ts, src, dst, dport, sport, proto, app, action, nbytes, elapsed, end, rule in chunk:
         t = datetime.datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S")
         b.append(f"<tr><td class='mono'>{t}</td>"
-                 f"<td><a class='mono' href='/source/{esc(src)}'>{esc(src)}</a></td>"
+                 f"<td><a class='mono' href='/investigate/{esc(src)}'>{esc(src)}</a></td>"
                  f"<td class='mono'>{esc(dst)}</td><td class='mono'>{esc(dport)}</td>"
                  f"<td class='mono'>{esc(sport)}</td><td>{esc(proto)}</td>"
                  f"<td>{esc(app)}</td><td>{esc(action)}</td><td>{nbytes:,}</td>"
@@ -3073,7 +3063,7 @@ def _class_table(C, preds, params, base):
             r = x["reasons"][0]
             reason = f"{r['label']} = {r['value']} ({r['direction']})"
         b.append(f"<tr><td>{x['rank']}</td>"
-                 f"<td><a class='mono' href='/source/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
+                 f"<td><a class='mono' href='/investigate/{esc(x['src'])}'>{esc(x['src'])}</a></td>"
                  f"<td><code>{esc(x['predicted'])}</code></td>"
                  f"<td>{x['p_attack']:.1%}</td>"
                  f"<td>{esc(x['confidence'])}</td>"
@@ -3215,10 +3205,10 @@ def classification_csv(C, qs):
     return out.getvalue().encode()
 
 
-def page_ml(M, B=None):
+def ml_body(M, B=None):
     if not M:
-        return layout("ML", "<h1>No model metrics yet</h1>"
-                            "<p class='meta'>Run tools/pan_ml.py.</p>", "ml")
+        return ("<h1>ML models</h1><div class='empty'>No model metrics yet. "
+                "Run <code>tools/pan_ml.py</code>.</div>")
     bd = M["binary_detector"]
     mc = M["multiclass"]
     mk = M["markov_next_stage"]
@@ -3230,7 +3220,7 @@ def page_ml(M, B=None):
         return sum(n for v, n in vc.items()
                    if any(s in v.lower() for s in needles))
 
-    b = ["<h1>ML Models — how detection actually works</h1>",
+    b = ["<h2 style='margin-top:0'>How detection actually works</h2>",
          f"<div class='sub'>{M['rows']:,} sources · {M['train']:,} train · "
          f"{M['test']:,} test · one row per source · 21 features</div>"]
 
@@ -3414,7 +3404,7 @@ def page_ml(M, B=None):
         for ev in example.get("evidence", []):
             b.append(f"<li class='meta' style='margin-bottom:6px'>{esc(ev)}</li>")
         b.append("</ul><p class='meta' style='margin-top:12px'>Open "
-                 f"<a href='/case/{esc(example['src'])}'>/case/{esc(example['src'])}</a> "
+                 f"<a href='/investigate/{esc(example['src'])}'>/case/{esc(example['src'])}</a> "
                  "for first contact, phases and the raw session log.</p></div></div>")
 
     b.append("<div class='note'><b>LLM vs human cannot be proven from PAN TRAFFIC "
@@ -3452,13 +3442,13 @@ def page_ml(M, B=None):
              "<th>Automation</th><th>Confidence</th><th>Sessions</th>"
              "<th>Risk</th><th></th></tr>")
     for c in sorted(nonbg, key=lambda c: (-c["automation_score"], -c["risk"]))[:12]:
-        b.append(f"<tr><td><a class='mono' href='/source/{esc(c['src'])}'>"
+        b.append(f"<tr><td><a class='mono' href='/investigate/{esc(c['src'])}'>"
                  f"{esc(c['src'])}</a></td><td>{esc(c['country'] or '?')}</td>"
                  f"<td>{esc(c['verdict'])}</td>"
                  f"<td>{c['automation_score']}/100</td>"
                  f"<td>{esc(c['confidence'])}</td><td>{c['sessions']:,}</td>"
                  f"<td>{c['risk']}</td>"
-                 f"<td><a href='/case/{esc(c['src'])}'>evidence →</a></td></tr>")
+                 f"<td><a href='/investigate/{esc(c['src'])}'>evidence →</a></td></tr>")
     b.append("</table>")
 
     # ---- markov
@@ -3513,7 +3503,11 @@ def page_ml(M, B=None):
              "plots), <code>tools/pan_behavior.py</code> (pattern rules), "
              "<code>analysis/ml_metrics.json</code>, "
              "<code>analysis/behavior.json</code>.</p>")
-    return layout("ML Models", "".join(b), "ml")
+    return "".join(b)
+
+
+def page_ml(M, B=None):
+    return layout("ML Models", "<h1>ML models</h1>" + ml_body(M, B), "models")
 
 def load_json(datadir, name):
     try:
@@ -3787,20 +3781,21 @@ def make_handler(app):
                                             "home"))
             elif path == "/overview":
                 self.send_html(200, page_overview(R, M, app.data.stats(), C))
-            elif path == "/traffic":
+            elif path == "/overview":
                 self.send_html(200, page_traffic(R, app.data.stats()))
-            elif path == "/timeline":
+            elif path == "/overview":
                 self.send_html(200, page_timeline(R, app.data.stats()))
             elif path == "/investigate":
                 self.send_html(200, page_hunt_index(app.data.load_behavior(), app.data.load_events()))
             elif path.startswith("/investigate/"):
                 tip = urllib.parse.unquote(path[len("/investigate/"):])
-                page = page_investigate(app.data.load_behavior(), app.data.load_events(), tip, C)
+                page = page_investigate(R, app.data.load_behavior(),
+                                        app.data.load_events(), tip, C)
                 self.send_html(200, with_source_header(app, R, page, tip, "investigate"))
             elif path == "/sources":
                 self.send_html(200, page_sources(R))
-            elif path.startswith("/source/"):
-                ip = urllib.parse.unquote(path[len("/source/"):])
+            elif path.startswith("/investigate/"):
+                ip = urllib.parse.unquote(path[len("/investigate/"):])
                 qs = urllib.parse.parse_qs(parsed.query)
                 page = page_source(R, app.data.load_events(), ip, qs, C)
                 self.send_html(200, with_source_header(app, R, page, ip, "source"))
@@ -3808,10 +3803,10 @@ def make_handler(app):
                 self.send_html(200, page_campaigns(R))
             elif path == "/matrix":
                 self.send_html(200, page_matrix(R))
-            elif path == "/behavior":
+            elif path == "/investigate":
                 self.send_html(200, page_behavior(app.data.load_behavior()))
-            elif path.startswith("/case/"):
-                ip = urllib.parse.unquote(path[len("/case/"):])
+            elif path.startswith("/investigate/"):
+                ip = urllib.parse.unquote(path[len("/investigate/"):])
                 page = page_case(app.data.load_behavior(), ip, C)
                 self.send_html(200, with_source_header(app, R, page, ip, "case"))
             elif path == "/events":
@@ -3844,20 +3839,20 @@ def make_handler(app):
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
-            elif path == "/ml":
+            elif path == "/models":
                 self.send_html(200, page_ml(M, app.data.load_behavior()))
             elif path == "/trends":
                 self.send_html(200, layout("Trends", velma_trends.page(
                     load_correlation(app.dir)), "trends"))
             elif path == "/correlation":
                 self.send_html(200, page_correlation(app.dir, R))
-            elif path == "/story" or path.startswith("/story/"):
+            elif path == "/investigate" or path.startswith("/investigate/"):
                 try:
                     with open(os.path.join(app.dir, "story.json")) as fh:
                         S = json.load(fh)
                 except (OSError, ValueError):
                     S = None
-                ip = urllib.parse.unquote(path[len("/story/"):])
+                ip = urllib.parse.unquote(path[len("/investigate/"):])
                 body = velma_story.story(S, ip) if ip else velma_story.index(S)
                 if body is None:
                     self.send_html(404, layout("Not found", "<h1>No story for this source</h1>",

@@ -113,7 +113,7 @@ def index(S):
         kinds = list(dict.fromkeys(c["kind"] for c in s["chapters"]))
         icons = "".join(f"<span title='{NAMES[k]}'>{icon(k)}</span> " for k in kinds)
         chips = "".join(f"<span class='vchip'>{NAMES[k]}</span>" for k in kinds)
-        b.append(f"<a class='tile' href='/story/{urllib.parse.quote(src)}' "
+        b.append(f"<a class='tile' href='/investigate/{urllib.parse.quote(src)}' "
                  f"data-motive='{esc(s['motive'])}' data-rank='{len(ordered) - n}' "
                  f"data-sessions='{s['sessions']}' data-ports='{s['ports']}' "
                  f"data-unusual='{s['unusual']}'><div class='top'><span class='ip'>{esc(src)}</span>"
@@ -128,7 +128,7 @@ def index(S):
     if S["ip_ranges"]:
         b.append("<table><tr><th>Network</th><th>Sources</th><th>Sessions</th><th>Motives</th></tr>")
         for r in S["ip_ranges"][:50]:
-            links = ", ".join(f"<a href='/story/{urllib.parse.quote(x)}'>{esc(x)}</a>"
+            links = ", ".join(f"<a href='/investigate/{urllib.parse.quote(x)}'>{esc(x)}</a>"
                               for x in r["sources"][:8])
             b.append(f"<tr><td class='mono'>{esc(r['network'])}</td><td>{len(r['sources'])}: "
                      f"{links}</td><td>{r['sessions']:,}</td>"

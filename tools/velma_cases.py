@@ -250,7 +250,7 @@ def index(B, events):
             + "</div><ul class='why'>"
             + "".join(f"<li>{esc(x)}</li>" for x in c["evidence"])
             + f"</ul><div class='go'><a class='main-act' href='{esc(url)}'>Play the attack</a>"
-            f"<a href='/case/{urllib.parse.quote(src)}'>Case file</a></div></section>")
+            f"<a href='/investigate/{urllib.parse.quote(src)}'>Case file</a></div></section>")
     day = datetime.datetime.fromtimestamp(start).strftime("%d %b %Y")
     return (CSS + "<div class='iv'><h1>Cases</h1>"
             "<div class='sub'>Every flagged source on one clock. Bars that line up happened "

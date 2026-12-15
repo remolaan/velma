@@ -1,7 +1,9 @@
 """Dashboard, statistics and source pages."""
 from __future__ import annotations
 
-from flask import Blueprint, Response, abort, render_template, request
+import urllib.parse
+
+from flask import Blueprint, Response, abort, redirect, render_template, request
 
 from .context import console
 
@@ -20,12 +22,12 @@ def overview():
 
 @bp.get("/traffic")
 def traffic():
-    return Response(console().page_traffic(), mimetype="text/html")
+    return redirect("/overview", code=301)
 
 
 @bp.get("/timeline")
 def timeline():
-    return Response(console().page_timeline(), mimetype="text/html")
+    return redirect("/overview", code=301)
 
 
 @bp.get("/sources")
@@ -35,10 +37,10 @@ def sources():
 
 @bp.get("/source/<path:ip>")
 def source(ip: str):
-    body = console().page_source(ip, request.args.to_dict(flat=False))
-    if body is None:
-        abort(404)
-    return Response(body, mimetype="text/html")
+    target = "/investigate/" + urllib.parse.quote(ip)
+    if request.query_string:
+        target += "?" + request.query_string.decode("latin-1")
+    return redirect(target, code=301)
 
 
 @bp.get("/campaigns")

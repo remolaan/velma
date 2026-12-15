@@ -23,25 +23,28 @@ DEMO = ROOT / "demo" / "analysis"
 PAGES = [
     "/",
     "/overview",
-    "/traffic",
-    "/timeline",
     "/sources",
-    "/source/203.0.113.45",
     "/campaigns",
     "/matrix",
     "/investigate",
     "/investigate/203.0.113.45",
-    "/behavior",
-    "/case/203.0.113.45",
-    "/story",
-    "/story/203.0.113.45",
     "/correlation",
     "/models",
     "/trends",
     "/reports",
     "/classification",
-    "/ml",
     "/events",
+]
+
+REDIRECTS = [
+    ("/traffic", "/overview"),
+    ("/timeline", "/overview"),
+    ("/behavior", "/investigate"),
+    ("/story", "/investigate"),
+    ("/story/203.0.113.45", "/investigate/203.0.113.45"),
+    ("/source/203.0.113.45", "/investigate/203.0.113.45"),
+    ("/case/203.0.113.45", "/investigate/203.0.113.45"),
+    ("/ml", "/models"),
 ]
 
 EXPORTS = [
@@ -119,15 +122,18 @@ class ConsoleRouteTests(unittest.TestCase):
         self.assertIn("SELECT A NODE", path)
         self.assertIn("ANALYST TRIAGE", path)
         self.assertIn("class='radar'", path)
+        # The single consolidated view carries the case details and raw sessions.
+        self.assertIn("Fingerprint", path)
+        self.assertIn("Full session log", path)
+        self.assertIn("srcnav", path)
+        self.assertIn("Evidence &amp; sessions", path)
 
-        case = self.client.get("/case/203.0.113.45").get_data(as_text=True)
-        self.assertIn("Fingerprint", case)
-        self.assertIn("First contact", case)
-        self.assertIn("ANALYST TRIAGE", case)
-
-        source = self.client.get("/source/203.0.113.45").get_data(as_text=True)
-        self.assertIn("ANALYST TRIAGE", source)
-        self.assertIn("class='radar'", source)
+    def test_old_source_views_redirect_to_the_case(self):
+        for old, new in REDIRECTS:
+            with self.subTest(old=old):
+                response = self.client.get(old)
+                self.assertIn(response.status_code, (301, 308), old)
+                self.assertEqual(response.headers["Location"], new, old)
 
     def test_exports(self):
         for path in EXPORTS:
@@ -148,7 +154,7 @@ class ConsoleRouteTests(unittest.TestCase):
 
     def test_dashboard_uses_sqlite_payload(self):
         response = self.client.get("/")
-        self.assertIn(b"What needs attention", response.data)
+        self.assertIn(b"Top sources to review", response.data)
         self.assertIn(b"203.0.113.45", response.data)
 
     def test_sources_page_is_complete_and_explained(self):
@@ -165,20 +171,12 @@ class ConsoleRouteTests(unittest.TestCase):
         self.assertEqual(len(rows), 30)
         self.assertEqual(rows[0]["src"], "203.0.113.45")
 
-    def test_behavior_page_is_complete_and_explained(self):
-        response = self.client.get("/behavior")
+    def test_cases_page_carries_behaviour_context(self):
+        response = self.client.get("/investigate")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Where this data comes from", response.data)
-        self.assertIn(b"Verdict families", response.data)
-        self.assertIn(b"Automation score distribution", response.data)
-        self.assertIn(b"Export filtered CSV", response.data)
+        self.assertIn(b"Follow the attack, node by node", response.data)
         self.assertIn(b"inference, not proof", response.data)
-        marker = b"window.__BEH_DATA__="
-        start = response.data.index(marker) + len(marker)
-        end = response.data.index(b";window.__SRC_INFO__", start)
-        cases = json.loads(response.data[start:end])
-        self.assertTrue(cases)
-        self.assertTrue(all(case["label"] != "background" for case in cases))
+        self.assertIn(b"ML 100%", response.data)
 
     def test_dark_ui_and_inference_wording(self):
         response = self.client.get("/correlation")

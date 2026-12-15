@@ -171,7 +171,7 @@ def unusual_table(T, limit=15):
     out = ["<table><tr><th>From</th><th>To</th><th>Peak reason, per "
            f"{span_text(T['size'])}</th><th>Busiest sources (sessions)</th></tr>"]
     for u in T["unusual"][:limit]:
-        who = ", ".join(f"<a class='mono' href='/story/{urllib.parse.quote(s)}'>{esc(s)}</a> "
+        who = ", ".join(f"<a class='mono' href='/investigate/{urllib.parse.quote(s)}'>{esc(s)}</a> "
                         f"({n:,})" for s, n in u["sources"])
         out.append(f"<tr><td>{charts.when(u['t'])}</td><td>{charts.when(u['end'])}</td>"
                    f"<td>{esc(u['why'])}</td>"

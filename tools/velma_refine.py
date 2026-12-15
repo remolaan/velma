@@ -6,8 +6,8 @@ import velma_charts as charts
 esc = charts.esc
 
 # key, label, url prefix
-VIEWS = [("story", "Story", "/story/"), ("investigate", "Attack path", "/investigate/"),
-         ("source", "Dossier", "/source/"), ("case", "Case file", "/case/")]
+VIEWS = [("story", "Story", "/investigate/"), ("investigate", "Attack path", "/investigate/"),
+         ("source", "Dossier", "/investigate/"), ("case", "Case file", "/investigate/")]
 
 CSS = """
 .srcnav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-8px 0 20px;
@@ -60,14 +60,15 @@ def link(prefix, ip):
 
 
 def source_header(ip, current, available):
-    """Tabs that move between every view of one source."""
-    tabs = "".join(
-        f"<a href='{esc(link(prefix, ip))}' class='{'on' if key == current else ''}'"
-        f"{' aria-current=page' if key == current else ''}>{label}</a>"
-        for key, label, prefix in VIEWS if key in available)
-    return (f"<nav class='srcnav' aria-label='Views of this source'><b>{esc(ip)}</b>{tabs}"
-            f"<a href='/events?src={urllib.parse.quote(ip)}'>Sessions</a>"
-            "<a class='back' href='/story'>All sources</a></nav>")
+    """In-page navigation plus a way back, for the single consolidated source view."""
+    quoted = urllib.parse.quote(ip)
+    return (f"<nav class='srcnav' aria-label='On this page'><b>{esc(ip)}</b>"
+            "<a href='#summary'>Summary</a>"
+            "<a href='#path'>Attack path</a>"
+            "<a href='#fingerprint'>Fingerprint</a>"
+            "<a href='#details'>Evidence &amp; sessions</a>"
+            f"<a href='/events?src={quoted}'>All sessions</a>"
+            "<a class='back' href='/investigate'>All cases</a></nav>")
 
 
 def meter(fraction, label):
@@ -89,7 +90,7 @@ def models(K):
          "<span class='meta' id='minout' aria-live='polite'></span></div><div class='cards'>"]
     for rank, a in enumerate(K["anomalies"], 1):
         chips = "".join(f"<span class='vchip'>{esc(x)}</span>" for x in a["unusual"])
-        b.append(f"<a class='tile' data-score='{a['score']}' href='{esc(link('/story/', a['src']))}'>"
+        b.append(f"<a class='tile' data-score='{a['score']}' href='{esc(link('/investigate/', a['src']))}'>"
                  f"<div class='top'><span class='ip'>{esc(a['src'])}</span>"
                  f"<span class='meta'>#{rank}</span></div>"
                  f"<div class='facts'><span>score {a['score']:.2f}</span>"

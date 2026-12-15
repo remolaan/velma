@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 
-from flask import Blueprint, Response, abort, current_app, request
+from flask import Blueprint, Response, abort, current_app, redirect, request
 
 from .context import console
 
@@ -22,7 +22,7 @@ def models():
 
 @bp.get("/ml")
 def ml():
-    return Response(console().page_ml(), mimetype="text/html")
+    return redirect("/models", code=301)
 
 
 @bp.get("/trends")
