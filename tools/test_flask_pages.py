@@ -111,15 +111,23 @@ class ConsoleRouteTests(unittest.TestCase):
         index = self.client.get("/investigate").get_data(as_text=True)
         self.assertIn("Follow the attack, node by node", index)
         self.assertIn("casecard", index)
+        self.assertIn("ML ", index)
 
         path = self.client.get("/investigate/203.0.113.45").get_data(as_text=True)
         self.assertIn("hunt-stage", path)
         self.assertIn("story-data", path)
         self.assertIn("SELECT A NODE", path)
+        self.assertIn("ANALYST TRIAGE", path)
+        self.assertIn("class='radar'", path)
 
         case = self.client.get("/case/203.0.113.45").get_data(as_text=True)
         self.assertIn("Fingerprint", case)
         self.assertIn("First contact", case)
+        self.assertIn("ANALYST TRIAGE", case)
+
+        source = self.client.get("/source/203.0.113.45").get_data(as_text=True)
+        self.assertIn("ANALYST TRIAGE", source)
+        self.assertIn("class='radar'", source)
 
     def test_exports(self):
         for path in EXPORTS:

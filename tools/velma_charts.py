@@ -7,6 +7,7 @@ import collections
 import datetime
 import functools
 import html
+import math
 
 STATUS = [("corroborated", "--c1", "Corroborated"),
           ("threat only", "--c2", "Threat only"),
@@ -317,6 +318,55 @@ def dashboard(K, R):
             "<a class='btn ghost' href='/reports/findings.csv'>Findings CSV</a></p>"
             + kpis(K, R) + f"<div class='note'>{esc(summary(K))}</div>" + filter_bar(K)
             + plots(K, R) + "<h2>What to review first</h2>" + action_table(K, 10))
+
+
+def radar(axes, size=300, color="#58a6ff", title="Behaviour profile"):
+    """Six-axis behaviour profile. `axes` is [(label, value 0-100), ...]."""
+    if not axes:
+        return ""
+    n = len(axes)
+    cx = cy = size / 2
+    radius = size * 0.31
+    def point(i, value):
+        angle = -math.pi / 2 + i * 2 * math.pi / n
+        dist = radius * max(0.0, min(100.0, float(value))) / 100.0
+        return cx + dist * math.cos(angle), cy + dist * math.sin(angle)
+    grid = []
+    for step in (20, 40, 60, 80, 100):
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in
+                       (point(i, step) for i in range(n)))
+        grid.append(f"<polygon points='{pts}' fill='none' "
+                    f"stroke='#2c3444' stroke-width='1'/>")
+    spokes = []
+    labels = []
+    for i, (label, value) in enumerate(axes):
+        x, y = point(i, 100)
+        spokes.append(f"<line x1='{cx:.1f}' y1='{cy:.1f}' x2='{x:.1f}' "
+                      f"y2='{y:.1f}' stroke='#232b39'/>")
+        angle = -math.pi / 2 + i * 2 * math.pi / n
+        lx = cx + radius * 1.28 * math.cos(angle)
+        ly = cy + radius * 1.28 * math.sin(angle)
+        cos_a = math.cos(angle)
+        anchor = "middle" if abs(cos_a) < 0.35 else ("start" if cos_a > 0 else "end")
+        labels.append(
+            f"<text x='{lx:.1f}' y='{ly:.1f}' text-anchor='{anchor}' "
+            "class='radar-label'>"
+            f"<tspan>{html.escape(str(label))}</tspan>"
+            f"<tspan x='{lx:.1f}' dy='12' class='radar-value'>"
+            f"{float(value):.0f}</tspan></text>")
+    pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in
+                   (point(i, value) for i, (_, value) in enumerate(axes)))
+    dots = "".join(
+        f"<circle cx='{x:.1f}' cy='{y:.1f}' r='3' fill='{color}'/>"
+        for x, y in (point(i, value) for i, (_, value) in enumerate(axes)))
+    return (
+        f"<svg class='radar' viewBox='-20 -12 {size + 40} {size + 32}' role='img' "
+        f"aria-label='{html.escape(title)}'>"
+        f"<title>{html.escape(title)}</title>"
+        + "".join(grid) + "".join(spokes)
+        + f"<polygon points='{pts}' fill='{color}' fill-opacity='.18' "
+          f"stroke='{color}' stroke-width='2'/>"
+        + dots + "".join(labels) + "</svg>")
 
 
 PRINT_CSS = """

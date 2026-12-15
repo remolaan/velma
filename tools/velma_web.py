@@ -304,10 +304,53 @@ color:#6e7681;font-family:ui-monospace,monospace;white-space:nowrap;
 overflow:hidden}
 .cc-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;
 color:#8b949e;margin-top:7px;border-top:1px solid #232b39;padding-top:6px}
+/* per-source SOC triage + radar */
+.triage{background:linear-gradient(160deg,#171e2a,#11161d);border:1px solid var(--line);
+border-radius:14px;padding:16px 18px;margin:14px 0 18px}
+.triage-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;
+flex-wrap:wrap;margin-bottom:10px}
+.triage-kicker{font-size:9px;letter-spacing:.24em;color:var(--blu);font-weight:700;
+margin-bottom:4px}
+.triage-head h2{margin:0 0 4px;font-size:20px;border:0;padding:0}
+.triage-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sev{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+border-radius:999px;padding:3px 10px;border:1px solid var(--line)}
+.sev.hi{color:#ffa198;border-color:#6e2a2a;background:#f8514911}
+.sev.md{color:#e3b341;border-color:#6b4f1a;background:#d2992211}
+.sev.lo{color:#7ee787;border-color:#2a5a35;background:#3fb95011}
+.triage-body{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;
+align-items:center}
+.radar-wrap{min-width:0}
+.radar{width:100%;height:auto;display:block;max-width:290px;margin:0 auto}
+.radar-label{fill:#8b949e;font:10px ui-monospace,Menlo,monospace}
+.radar-value{fill:#e6edf3;font:600 10px ui-monospace,Menlo,monospace}
+.radar-cap{text-align:center;color:#6e7681;font-size:10px;text-transform:uppercase;
+letter-spacing:.08em;margin-top:2px}
+.triage-copy{min-width:0}
+.triage-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.triage-metrics>div{background:#11151d;border:1px solid #232b39;border-radius:8px;
+padding:7px 9px;min-width:0}
+.triage-metrics b{display:block;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.triage-metrics span{display:block;color:#6e7681;font-size:9px;text-transform:uppercase;
+letter-spacing:.05em}
+.triage-signals{margin:12px 0 8px;padding-left:18px;color:var(--dim);font-size:12px}
+.triage-signals li{margin-bottom:4px}
+.triage-rec{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;
+border-top:1px solid var(--line);padding-top:10px}
+.triage-label{display:block;font-size:9px;letter-spacing:.16em;color:#6e7681;
+text-transform:uppercase;margin-bottom:2px}
+.triage-rec b{font-size:13px;color:var(--tx)}
+.triage-rec p{margin:3px 0 0;font-size:12px;color:var(--dim)}
 @media(max-width:1040px){
  .hunt-shell{grid-template-columns:1fr}
  .drawer{position:static;max-height:none;order:2}
  .hunt-stage{height:560px}
+ .triage-body{grid-template-columns:1fr}
+ .radar{max-width:250px}
+}
+@media(max-width:700px){
+ .triage-metrics{grid-template-columns:1fr 1fr}
+ .triage-rec{grid-template-columns:1fr}
 }
 """
 
@@ -1016,7 +1059,7 @@ def page_sources(R):
     return layout("Sources", body, "sources")
 
 
-def page_source(R, ev, ip, qs, C=None):
+def page_source(R, ev, ip, qs, C=None, B=None):
     d = next((x for x in R["dossiers"] if x["src"] == ip), None)
     if not d:
         return layout("Not found", "<h1>Source not found</h1>", "")
@@ -1034,6 +1077,11 @@ def page_source(R, ev, ip, qs, C=None):
                  (d["duration_min"], "minutes active")]:
         b.append(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{l}</div></div>")
     b.append("</div>")
+
+    case = next((x for x in (B or {}).get("cases", []) if x["src"] == ip), None)
+    prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
+    if case:
+        b.append(triage_panel(case, prediction))
 
     fs = str(d.get("first_seen") or "")
     ls = str(d.get("last_seen") or "")
@@ -1580,7 +1628,130 @@ def _hunt_cat(v):
     return "probe"
 
 
-def page_hunt_index(B, ev=None):
+def _triage_axes(c):
+    """Six 0-100 axes for the per-source radar. Profile, not proof."""
+    f = c.get("features") or {}
+    sessions = float(c.get("sessions") or f.get("sessions") or 0)
+    ports = float(f.get("uniq_ports") or 0)
+    span = float(c.get("span_s") or f.get("span_s") or 0)
+    cv = float(f.get("iat_cv") or 0)
+    app_share = float(f.get("app_share") or 0)
+    auto = float(c.get("automation_score") or 0)
+    return [
+        ("Automation", auto),
+        ("Port spread", min(100.0, math.log10(ports + 1) / 3 * 100)),
+        ("Volume", min(100.0, math.log10(sessions + 1) / 4 * 100)),
+        ("Persistence", min(100.0, span / (6 * 3600) * 100)),
+        ("Regularity", 100.0 / (1.0 + max(0.0, cv))),
+        ("Protocol focus", app_share),
+    ]
+
+
+def _triage_priority(c):
+    risk = float(c.get("risk") or 0)
+    auto = float(c.get("automation_score") or 0)
+    sessions = float(c.get("sessions") or 0)
+    score = risk * 0.55 + auto * 0.30 + min(100.0, math.log10(sessions + 1) / 4 * 100) * 0.15
+    if score >= 52:
+        return "High", "hi"
+    if score >= 34:
+        return "Medium", "md"
+    return "Low", "lo"
+
+
+def _triage_recommendation(c):
+    v = (c.get("verdict") or "").lower()
+    if "credential" in v or "exploit" in v:
+        return ("Investigate first",
+                "Repeated authentication or exploit-shaped sessions. Check whether any attempt "
+                "completed and review the target service logs.")
+    if "crawler" in v or "scanner" in v or "scan" in v:
+        return ("Watch",
+                "Automated reconnaissance. Confirm whether any scanned service answered and "
+                "whether follow-on sessions came from this source.")
+    if "beacon" in v:
+        return ("Investigate",
+                "Periodic low-volume check-ins. Verify the destination and whether the internal "
+                "host is expected to talk to it.")
+    if "console" in v or "interactive" in v:
+        return ("Verify owner",
+                "Interactive-looking activity. Confirm with the asset owner before treating it "
+                "as an attack.")
+    if "outbound" in v:
+        return ("Verify internal host",
+                "Outbound flow from an internal address. Check the host owner and the "
+                "destination's reputation.")
+    if "flood" in v or "sip" in v:
+        return ("Check target health",
+                "High-rate or flood-shaped traffic. Check the target service and any DoS or "
+                "zone-protection profiles.")
+    return ("Monitor",
+            "Keep the source on the watch list and look for follow-on sessions.")
+
+
+def triage_panel(c, cp=None):
+    """SOC-style per-IP assessment: likelihood, profile radar, recommendation."""
+    f = c.get("features") or {}
+    src = c.get("src") or ""
+    country = c.get("country") or "unknown country"
+    sessions = int(c.get("sessions") or 0)
+    span = int(c.get("span_s") or 0)
+    span_txt = (f"{span // 3600}h {(span % 3600) // 60:02d}m" if span >= 3600
+                else f"{max(1, span // 60)}m")
+    verdict = (c.get("verdict") or "unclassified").strip()
+    priority, pcls = _triage_priority(c)
+    verb, next_step = _triage_recommendation(c)
+    p_attack = float(cp["p_attack"]) if cp and cp.get("p_attack") is not None else None
+    likelihood = (f"{p_attack:.0%}" if p_attack is not None
+                  else f"{float(c.get('risk') or 0):.0f}/100")
+    like_label = "attack likelihood (ML)" if p_attack is not None else "rule risk"
+    top_port = f.get("top_port") or ""
+    app = f.get("app") or ""
+    shape = f"{sessions:,} sessions over {span_txt}"
+    if app:
+        shape += f", mostly {esc(str(app))}"
+    if top_port:
+        shape += f" (top port {esc(str(top_port))})"
+    reasons = list(c.get("evidence") or [])[:4]
+    return (
+        "<section class='triage'>"
+        "<div class='triage-head'><div>"
+        "<div class='triage-kicker'>ANALYST TRIAGE</div>"
+        f"<h2>{esc(verdict)}</h2>"
+        f"<div class='sub mono'>{esc(src)} · {esc(country)} · {shape}</div>"
+        "</div><div class='triage-tags'>"
+        f"<span class='sev {pcls}'>{priority} priority</span>"
+        f"<span class='hbadge'>{esc(c.get('confidence') or 'unknown')} confidence</span>"
+        f"<span class='hbadge'>risk {float(c.get('risk') or 0):.1f}</span>"
+        "</div></div>"
+        "<div class='triage-body'>"
+        "<div class='radar-wrap'>"
+        + charts.radar(_triage_axes(c), title=f"Behaviour profile for {src}")
+        + "<div class='radar-cap'>behaviour profile · 0–100</div></div>"
+        "<div class='triage-copy'>"
+        "<div class='triage-metrics'>"
+        f"<div><b>{likelihood}</b><span>{like_label}</span></div>"
+        f"<div><b>{int(c.get('automation_score') or 0)}/100</b><span>automation</span></div>"
+        f"<div><b>{f.get('uniq_ports', 0)}</b><span>ports touched</span></div>"
+        f"<div><b>{esc(c.get('confidence') or '—')}</b><span>confidence</span></div>"
+        "</div>"
+        "<ul class='triage-signals'>"
+        + "".join(f"<li>{esc(x)}</li>" for x in reasons)
+        + "</ul>"
+        "<div class='triage-rec'>"
+        f"<div><span class='triage-label'>Recommendation</span><b>{verb}</b>"
+        f"<p>{esc(next_step)}</p></div>"
+        "<div class='triage-next'><span class='triage-label'>Next step</span>"
+        f"<p><a href='/case/{esc(src)}'>Open the case file</a> · "
+        f"<a href='/events?src={esc(src)}'>review raw sessions</a></p></div>"
+        "</div>"
+        "<p class='meta'>Likelihood and profile are inferred from traffic metadata. "
+        "They are not proof of compromise. The firewall is monitor-only, so no block "
+        "action is configured.</p>"
+        "</div></div></section>")
+
+
+def page_hunt_index(B, ev=None, C=None):
     if not B or not B.get("cases"):
         return layout("Investigate", "<h1>Investigation Studio</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
@@ -1608,6 +1779,7 @@ def page_hunt_index(B, ev=None):
                  f"data-cat='{key}'>{esc(label)} <span>{n}</span></button>")
     b.append("</div><span class='meta' id='casecount'></span></div>")
     b.append("<div class='hunt-grid' id='casegrid'>")
+    preds = {x["src"]: x for x in (C or {}).get("predictions", [])}
     for c in cases:
         cat = _hunt_cat(c["verdict"])
         col = {"auth": "#f85149", "scan": "#d29922", "beacon": "#39c5cf",
@@ -1615,6 +1787,8 @@ def page_hunt_index(B, ev=None):
                "probe": "#58a6ff"}.get(cat, "#8b949e")
         search = " ".join([c["src"], c["country"] or "", c["verdict"],
                            c["label"]]).lower()
+        pred = preds.get(c["src"])
+        ml = f" · ML {pred['p_attack']:.0%}" if pred else ""
         b.append(f"<a class='casecard' href='/investigate/{esc(c['src'])}' "
                  f"data-cat='{cat}' data-search='{esc(search)}' "
                  f"style='--accent:{col}'>"
@@ -1632,7 +1806,7 @@ def page_hunt_index(B, ev=None):
                  f"<div class='cc-meta'><span>{c['sessions']:,} sessions</span>"
                  f"<span>{esc(c['first'])}–{esc(c['last'])}</span></div>"
                  f"<div class='cc-foot'><span>{esc(c['country'] or '?')}</span>"
-                 f"<span>risk {c['risk']} · auto {c['automation_score']}</span></div>"
+                 f"<span>risk {c['risk']} · auto {c['automation_score']}{ml}</span></div>"
                  f"</a>")
     b.append("</div>")
     b.append(HUNT_INDEX_JS)
@@ -1709,6 +1883,7 @@ def page_investigate(B, ev, ip, C=None):
             if cp else "")
          + f"<a class='btn' href='/events?src={esc(ip)}'>raw events</a>"
          f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>"]
+    b.append(triage_panel(c, cp))
     b.append(f"<ol class='steplist' aria-label='What happened, in order'>{steps}</ol>")
     b.append("<div class='hunt-shell'><div class='hunt-main'>")
     b.append("<div class='hunt-stage' id='stage'>"
@@ -2360,7 +2535,9 @@ def page_case(B, ip, C=None):
                       f"No behavioural case for this source. "
                       f"<a href='/source/{esc(ip)}'>Open the dossier</a>.</div>", "investigate")
     prediction = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
-    return layout(f"Case {ip}", cases.casefile(case, prediction), "investigate")
+    return layout(f"Case {ip}",
+                  triage_panel(case, prediction) + cases.casefile(case, prediction),
+                  "investigate")
 
 
 EVENT_FILTERS = ("src", "dst", "dport", "sport", "proto", "app",

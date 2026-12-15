@@ -86,7 +86,7 @@ class Console:
         if not any(item["src"] == src for item in research["dossiers"]):
             return None
         body = web_lib.page_source(
-            research, self.events(), src, query, self.classification()
+            research, self.events(), src, query, self.classification(), self.behavior()
         )
         return self._source_header(body, research, src, "source")
 
@@ -100,7 +100,9 @@ class Console:
         return web_lib.page_behavior(self.behavior())
 
     def page_investigate_index(self) -> str:
-        return web_lib.page_hunt_index(self.behavior(), self.events())
+        return web_lib.page_hunt_index(
+            self.behavior(), self.events(), self.classification()
+        )
 
     def page_investigate(self, src: str) -> str | None:
         page = web_lib.page_investigate(
