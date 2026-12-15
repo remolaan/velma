@@ -1724,89 +1724,83 @@ def triage_panel(c, cp=None):
         "</div></div></section>")
 
 
-def page_hunt_index(B, ev=None, C=None):
+def page_hunt_index(B, ev=None, C=None, q=""):
+    """Search-first case finder. The full list lives in Sources, not here."""
+    q = (q or "").strip()
     if not B or not B.get("cases"):
-        return layout("Investigate", "<h1>Investigation Studio</h1>"
+        return layout("Cases", "<h1>Find a source</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
-    cases = [c for c in B["cases"] if not c["verdict"].startswith("background")]
-    cases.sort(key=lambda c: (-c["automation_score"], -c["risk"], -c["sessions"]))
-    cats = collections.Counter(_hunt_cat(c["verdict"]) for c in cases)
-    b = ["<div class='hunt-kicker'>INVESTIGATION STUDIO</div>",
-         "<h1>Follow the attack, node by node</h1>",
-         f"<div class='sub'>{len(cases):,} flagged cases · click a case file to replay "
-         f"its path from first packet to last</div>",
-         "<div class='note'>Cases are ranked from traffic metadata. A verdict is an "
-         "inference, not proof; the firewall is monitor-only, so recommendations are "
-         "to watch or investigate.</div>"]
-    b.append("<div class='hunt-stats'>")
-    for label, key, col in [("credential bots", "auth", "#f85149"),
-                            ("scanners", "scan", "#d29922"),
-                            ("beacons", "beacon", "#39c5cf"),
-                            ("console", "console", "#bc8cff")]:
-        b.append(f"<div class='hunt-stat' style='border-left-color:{col}'>"
-                 f"<b>{cats.get(key, 0)}</b><span>{label}</span></div>")
-    b.append("</div>")
-    b.append("<div class='hunt-filters'>"
-             "<input id='caseq' placeholder='search IP, country, verdict…'>"
-             "<div class='hunt-cats'>")
+    all_cases = [c for c in B["cases"] if not c["verdict"].startswith("background")]
+    all_cases.sort(key=lambda c: (-c["automation_score"], -c["risk"], -c["sessions"]))
+    cases = all_cases
+    if q:
+        needle = q.lower()
+        cases = [c for c in all_cases
+                 if needle in " ".join([c["src"], c.get("country") or "",
+                                        c["verdict"], c["label"]]).lower()]
+    cats = collections.Counter(_hunt_cat(c["verdict"]) for c in all_cases)
+    b = ["<div class='hunt-kicker'>CASE SEARCH</div>",
+         "<h1>Find a source</h1>",
+         "<div class='sub'>Enter an IP address, a country or a behaviour verdict. "
+         "A match opens one page with the summary, attack path, evidence and raw sessions.</div>",
+         "<form class='herosearch' action='/investigate' method='get' role='search'>"
+         f"<input type='search' name='q' value='{esc(q)}' autofocus "
+         "placeholder='e.g. 162.250.126.218, Indonesia, RDP, beacon' "
+         "aria-label='Search cases by IP, country or verdict'>"
+         "<button type='submit'>Search cases</button></form>"]
+
+    if not q:
+        b += ["<div class='casehints'>"
+              "<div><b>By address</b><span>Paste an IP to jump straight to its case.</span></div>"
+              "<div><b>By place</b><span>Try a country name such as Indonesia.</span></div>"
+              "<div><b>By behaviour</b><span>Try RDP, SMB, beacon, scanner or console.</span></div>"
+              "</div>",
+              f"<p class='meta'>Prefer a ranked list? <a href='/sources'>Browse all "
+              f"{len(all_cases):,} flagged sources</a>, or start from "
+              "<a href='/'>the top priorities</a>.</p>"]
+        return layout("Cases", "".join(b), "investigate")
+
+    b.append(f"<p class='meta'>{len(cases):,} match"
+             f"{'' if len(cases) == 1 else 'es'} for “{esc(q)}” · "
+             "<a href='/investigate'>clear search</a></p>")
+    b.append("<div class='hunt-cats'>")
     for key, label in HUNT_CATS:
-        n = len(cases) if key == "all" else cats.get(key, 0)
+        n = len(cases) if key == "all" else sum(1 for c in cases if _hunt_cat(c["verdict"]) == key)
         b.append(f"<button class='catbtn{' on' if key == 'all' else ''}' "
                  f"data-cat='{key}'>{esc(label)} <span>{n}</span></button>")
-    b.append("</div><span class='meta' id='casecount'></span></div>")
-    b.append("<div class='hunt-grid' id='casegrid'>")
-    preds = {x["src"]: x for x in (C or {}).get("predictions", [])}
+    b.append("</div><span class='meta' id='casecount'></span>")
+    b.append("<div class='caserows' id='casegrid'>")
     for c in cases:
         cat = _hunt_cat(c["verdict"])
-        col = {"auth": "#f85149", "scan": "#d29922", "beacon": "#39c5cf",
-               "console": "#bc8cff", "outbound": "#ff7b72", "flood": "#f0883e",
-               "probe": "#58a6ff"}.get(cat, "#8b949e")
-        search = " ".join([c["src"], c["country"] or "", c["verdict"],
-                           c["label"]]).lower()
-        pred = preds.get(c["src"])
-        ml = f" · ML {pred['p_attack']:.0%}" if pred else ""
-        b.append(f"<a class='casecard' href='/investigate/{esc(c['src'])}' "
-                 f"data-cat='{cat}' data-search='{esc(search)}' "
-                 f"style='--accent:{col}'>"
-                 f"<div class='cc-top'><span class='cc-ip mono'>{esc(c['src'])}</span>"
-                 f"<span class='cc-dot'></span></div>"
-                 f"<div class='cc-verdict'>{esc(c['verdict'])}</div>"
-                 f"<svg class='cc-path' viewBox='0 0 260 36' aria-hidden='true'>"
-                 f"<path d='M6 20 C 50 4, 82 32, 130 18 S 210 6, 254 20' "
-                 f"stroke='{col}' fill='none' opacity='.45'/>"
-                 f"<circle cx='6' cy='20' r='3' fill='{col}'/>"
-                 f"<circle cx='66' cy='13' r='3' fill='{col}'/>"
-                 f"<circle cx='130' cy='18' r='3' fill='{col}'/>"
-                 f"<circle cx='192' cy='12' r='3' fill='{col}'/>"
-                 f"<circle cx='254' cy='20' r='3' fill='{col}'/></svg>"
-                 f"<div class='cc-meta'><span>{c['sessions']:,} sessions</span>"
-                 f"<span>{esc(c['first'])}–{esc(c['last'])}</span></div>"
-                 f"<div class='cc-foot'><span>{esc(c['country'] or '?')}</span>"
-                 f"<span>risk {c['risk']} · auto {c['automation_score']}{ml}</span></div>"
-                 f"</a>")
+        b.append(f"<a class='caserow' href='/investigate/{esc(c['src'])}' "
+                 f"data-cat='{cat}'>"
+                 f"<span class='cr-ip mono'>{esc(c['src'])}</span>"
+                 f"<span class='cr-verdict'>{esc(c['verdict'])}</span>"
+                 f"<span class='cr-country'>{esc(c['country'] or 'unknown')}</span>"
+                 f"<span class='cr-open'>open →</span></a>")
+    if not cases:
+        b.append("<p class='meta'>No case matches that search. Try an IP address, "
+                 "a country, or <a href='/sources'>browse all sources</a>.</p>")
     b.append("</div>")
     b.append(HUNT_INDEX_JS)
-    return layout("Investigate", "".join(b), "investigate")
+    return layout("Cases", "".join(b), "investigate")
 
 
 HUNT_INDEX_JS = r"""
 <script>
 (function(){
-  var q=document.getElementById('caseq');
-  var cards=[].slice.call(document.querySelectorAll('.casecard'));
+  var rows=[].slice.call(document.querySelectorAll('.caserow'));
   var btns=[].slice.call(document.querySelectorAll('.catbtn'));
   var cnt=document.getElementById('casecount');
   var cat='all';
   function apply(){
-    var s=(q.value||'').toLowerCase().trim();
     var vis=0;
-    cards.forEach(function(c){
-      var ok=(cat==='all'||c.dataset.cat===cat)&&(!s||c.dataset.search.indexOf(s)>=0);
-      c.style.display=ok?'':'none'; if(ok) vis++;
+    rows.forEach(function(r){
+      var ok=cat==='all'||r.dataset.cat===cat;
+      r.style.display=ok?'':'none'; if(ok) vis++;
     });
-    cnt.textContent=vis+' of '+cards.length+' cases';
+    if(cnt) cnt.textContent=vis+' of '+rows.length+' cases';
   }
-  q.addEventListener('input',apply);
   btns.forEach(function(b){b.addEventListener('click',function(){
     cat=b.dataset.cat;
     btns.forEach(function(x){x.classList.toggle('on',x===b);});
@@ -1823,16 +1817,27 @@ def page_investigate(R, B, ev, ip, C=None, qs=None):
         return layout("Investigate", "<h1>Investigation</h1>"
                       "<p class='meta'>No behaviour data.</p>", "investigate")
     c = next((x for x in B["cases"] if x["src"] == ip), None)
-    if not c:
-        return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
-                      f"<p class='meta'>No case for this source. "
-                      f"<a href='/investigate/{esc(ip)}'>Open the dossier</a>.</p>",
-                      "investigate")
     rows = ev.get(ip) or []
-    if not rows:
-        return layout("Investigate", f"<h1 class='mono'>{esc(ip)}</h1>"
-                      f"<p class='meta'>No raw sessions for this source. "
-                      f"<a href='/investigate/{esc(ip)}'>Case file</a>.</p>", "investigate")
+    if not c or not rows:
+        d = next((x for x in R["dossiers"] if x["src"] == ip), None) if R else None
+        if not d and not rows:
+            return layout("Not found", f"<h1 class='mono'>{esc(ip)}</h1>"
+                          "<p class='meta'>No traffic was recorded from this source. "
+                          "<a href='/investigate'>Search another IP</a></p>", "investigate")
+        b = [f"<div class='hunt-head'><div><h1 class='mono'>{esc(ip)}</h1>"
+             "<div class='hunt-badges'>"
+             + (f"<span class='hbadge'>{esc(d['country'])}</span>"
+                f"<span class='hbadge'>{esc(d['label'])}</span>" if d else "")
+             + "</div></div><div class='hunt-actions'>"
+             f"<a class='btn ghost' href='/investigate'>← all cases</a></div></div>",
+             "<div class='note'>This source has traffic but no behavioural case or "
+             "attack path. The evidence below is the full record.</div>"]
+        if d:
+            b.append("<div id='details'>" + source_detail(R, ev, ip, qs or {}, C, B,
+                                                          embed=True) + "</div>")
+        else:
+            b.append("<p class='meta'>No raw sessions remain for this source.</p>")
+        return layout(f"{ip}", "".join(b), "investigate")
     story = build_story(c, rows)
     cp = next((x for x in C["predictions"] if x["src"] == ip), None) if C else None
     if cp:

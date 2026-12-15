@@ -82,6 +82,36 @@ border-radius:50%;background:var(--bg);border:2px solid #465167}
 padding:8px 10px;border-radius:0 0 6px 6px}
 .steplist li{counter-increment:step}.steplist b::before{content:counter(step) ". "}
 .steplist b{display:block}.steplist span{color:var(--dim);font-size:12px}
+/* global IP / case search */
+.ipsearch{margin-left:auto;display:flex;gap:6px;align-items:center;padding:5px 0}
+.ipsearch input{width:230px;padding:6px 10px;font-size:13px}
+.ipsearch button,.herosearch button{background:#1f6feb22;color:var(--blu);
+border:1px solid #1f6feb66;border-radius:7px;padding:6px 12px;font-size:13px;
+cursor:pointer;white-space:nowrap}
+.ipsearch button:hover,.herosearch button:hover{background:#1f6feb33}
+.herosearch{display:flex;gap:8px;margin:16px 0 22px;max-width:720px}
+.herosearch input{flex:1;min-width:0;padding:11px 14px;font-size:14px}
+.herosearch button{padding:10px 18px;font-size:14px}
+.caserows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.caserow{display:grid;grid-template-columns:170px minmax(0,1fr) 140px 64px;
+gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
+border-radius:8px;padding:10px 13px;color:var(--tx);font-size:13px}
+.caserow:hover{border-color:var(--blu);text-decoration:none}
+.cr-ip{font-weight:600}
+.cr-verdict{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-country{color:var(--dim);font-size:12px}
+.cr-open{color:var(--blu);text-align:right;white-space:nowrap}
+.casehints{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;margin:8px 0 20px;max-width:920px}
+.casehints>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+padding:12px 14px}
+.casehints b{display:block;font-size:13px;margin-bottom:3px}
+.casehints span{color:var(--dim);font-size:12px}
+@media(max-width:760px){
+.ipsearch{width:100%;margin:0;padding:0 0 8px}
+.ipsearch input{flex:1;width:auto}
+.caserow{grid-template-columns:minmax(0,1fr) auto}
+.caserow .cr-verdict,.caserow .cr-country{display:none}}
 .home-triage{display:flex;flex-direction:column;gap:8px}
 .ht-row{display:grid;grid-template-columns:30px 220px 108px 92px 92px minmax(0,1fr) auto;
 gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);
@@ -106,6 +136,9 @@ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side{position:static;width:auto;flex-direction:row;overflow-x:auto;padding:8px}
 .side .brand{padding:6px 10px}.side .ext{margin:0}.main{margin:0}
 .wrap,.tabs{padding-left:16px;padding-right:16px}
+.tabs{flex-wrap:wrap;overflow:visible;padding-top:4px}
+.ipsearch{flex-basis:100%;width:100%;margin:0;padding:0 0 10px}
+.ipsearch input{flex:1;width:auto}
 .case{grid-template-columns:1fr;gap:8px}
 .ht-row{grid-template-columns:24px minmax(0,1fr) auto}
 .ht-row .ht-metric,.ht-row .ht-why{display:none}}
@@ -140,9 +173,13 @@ def shell(body, active):
         for name, tabs in SECTIONS)
     top = "".join(f"<a href='{u}' class='{'on' if k == active else ''}'>{t}</a>"
                   for k, t, u in current)
+    search = ("<form class='ipsearch' action='/investigate' method='get' role='search'>"
+              "<input type='search' name='q' placeholder='Search IP, country, verdict…' "
+              "aria-label='Search cases by IP, country or verdict'>"
+              "<button type='submit'>Search</button></form>")
     return (f"<nav class='side' aria-label='Sections'><span class='brand'>Velma</span>{side}"
             "</nav>"
-            f"<div class='main'><div class='tabs'>{top}</div>"
+            f"<div class='main'><div class='tabs'>{top}{search}</div>"
             f"<main class='wrap'>{body}</main></div><style>{velma_refine.CSS}</style>"
             f"<script>{JS}</script>")
 
@@ -198,6 +235,10 @@ def home(R, K=None, B=None, C=None):
              f"<div><b>{sessions:,}</b><span>sessions covered</span></div>",
              f"<div><b>{esc(top_country)}</b><span>most common country ({top_country_n})</span></div>",
              "</div>",
+             "<form class='herosearch' action='/investigate' method='get' role='search'>"
+             "<input type='search' name='q' placeholder='Search any IP, country or verdict' "
+             "aria-label='Search cases by IP, country or verdict'>"
+             "<button type='submit'>Search</button></form>",
              "<h2>Top sources to review</h2>",
              "<p class='meta'>Ranked by risk, automation and volume. Open a source to see "
              "what it did, why it matters, and what to do next.</p>",

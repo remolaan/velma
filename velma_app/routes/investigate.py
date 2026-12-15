@@ -12,7 +12,17 @@ bp = Blueprint("investigate", __name__)
 
 @bp.get("/investigate")
 def index():
-    return Response(console().page_investigate_index(), mimetype="text/html")
+    q = request.args.get("q", "").strip()
+    if q:
+        c = console()
+        known = (
+            any(case["src"] == q for case in (c.behavior() or {}).get("cases", []))
+            or any(d["src"] == q for d in c.research().get("dossiers", []))
+            or q in c.events()
+        )
+        if known:
+            return redirect("/investigate/" + urllib.parse.quote(q), code=302)
+    return Response(console().page_investigate_index(q), mimetype="text/html")
 
 
 @bp.get("/investigate/<path:ip>")

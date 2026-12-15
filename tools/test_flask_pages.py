@@ -112,9 +112,9 @@ class ConsoleRouteTests(unittest.TestCase):
 
     def test_investigation_detail_is_restored(self):
         index = self.client.get("/investigate").get_data(as_text=True)
-        self.assertIn("Follow the attack, node by node", index)
-        self.assertIn("casecard", index)
-        self.assertIn("ML ", index)
+        self.assertIn("Find a source", index)
+        self.assertIn("casehints", index)
+        self.assertIn("Search cases", index)
 
         path = self.client.get("/investigate/203.0.113.45").get_data(as_text=True)
         self.assertIn("hunt-stage", path)
@@ -171,12 +171,24 @@ class ConsoleRouteTests(unittest.TestCase):
         self.assertEqual(len(rows), 30)
         self.assertEqual(rows[0]["src"], "203.0.113.45")
 
-    def test_cases_page_carries_behaviour_context(self):
+    def test_cases_page_is_search_first(self):
         response = self.client.get("/investigate")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Follow the attack, node by node", response.data)
-        self.assertIn(b"inference, not proof", response.data)
-        self.assertIn(b"ML 100%", response.data)
+        self.assertIn(b"Find a source", response.data)
+        self.assertIn(b"Search cases", response.data)
+        self.assertIn(b"casehints", response.data)
+        # The full ranked list lives in Sources; the case finder stays lean.
+        self.assertNotIn(b"class='caserow'", response.data)
+
+        # An exact IP search jumps straight to the consolidated case view.
+        found = self.client.get("/investigate?q=203.0.113.45")
+        self.assertEqual(found.status_code, 302)
+        self.assertTrue(found.headers["Location"].endswith("/investigate/203.0.113.45"))
+
+        # Text searches stay on the search page and filter the list.
+        text = self.client.get("/investigate?q=beacon").get_data(as_text=True)
+        self.assertIn("matches for", text)
+        self.assertIn("scheduled beacon", text)
 
     def test_dark_ui_and_inference_wording(self):
         response = self.client.get("/correlation")

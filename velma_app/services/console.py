@@ -101,9 +101,9 @@ class Console:
     def page_behavior(self) -> str:
         return web_lib.page_behavior(self.behavior())
 
-    def page_investigate_index(self) -> str:
+    def page_investigate_index(self, q: str = "") -> str:
         return web_lib.page_hunt_index(
-            self.behavior(), self.events(), self.classification()
+            self.behavior(), self.events(), self.classification(), q
         )
 
     def page_investigate(
