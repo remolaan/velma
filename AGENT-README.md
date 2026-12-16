@@ -382,24 +382,25 @@ THREAT context is simply zero/empty.
 
 | Route | Purpose |
 |---|---|
-| `/` | Dashboard: what needs attention, with attack trails |
-| `/investigate/<ip>` | Interactive attack path, replay, evidence |
+| `/` | Start here: priority sources with radar, ML likelihood and recommendation |
+| `/investigate` | Live case search by IP, country or behaviour |
+| `/investigate/<ip>` | Consolidated case: triage, attack path, replay, fingerprint, evidence and raw sessions |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns, ML summary |
-| `/traffic` | Ports, apps, protocols, actions, end reasons, destinations |
-| `/timeline` | Sessions/bytes/sources per minute |
-| `/sources` | Searchable source table |
-| `/source/<ip>` | Full dossier plus classification card |
-| `/case/<ip>` | Compact case file plus classification note |
+| `/sources` | Searchable source table with class/risk filters |
 | `/campaigns` | Campaign clusters and cadence |
 | `/matrix` | Behaviour mapped to attack stages/ATT&CK |
-| `/behavior` | Behaviour verdicts and automation score |
 | `/events` | Raw session search and CSV export |
 | `/classification` | Supervised classifier metrics, matrices, weights and predictions |
 | `/classification.csv` | Filtered prediction export |
 | `/classification-report` | Generated Markdown report |
-| `/ml` | Existing ML lab |
+| `/models` | Model overview plus the logistic/Markov lab |
+| `/trends` | Anomaly timeline and port-by-hour heatmap |
 | `/reports` | Weekly reports |
-| `/grafana/` | Optional Grafana reverse proxy |
+| `/api/search?q=` | Ranked typeahead for the command palette |
+
+Legacy routes redirect: `/traffic` and `/timeline` → `/overview`;
+`/behavior`, `/story*`, `/source/<ip>` and `/case/<ip>` → the case view;
+`/ml` → `/models`. Grafana remains optional and is no longer in the nav.
 
 ---
 
@@ -722,10 +723,9 @@ Before claiming a change is done:
 P=demo/analysis
 python3 tools/velma_web.py --data "$P" --host 127.0.0.1 --port 8099 &
 for u in / /overview /investigate /investigate/203.0.113.45 \
-         /traffic /timeline /sources /source/203.0.113.45 \
-         /campaigns /matrix /behavior /case/203.0.113.45 \
-         /events /classification /classification.csv \
-         /classification-report /ml /reports /events.csv; do
+         /sources /campaigns /matrix /events /classification \
+         /classification.csv /classification-report /models /trends \
+         /reports /events.csv; do
   curl -s -o /dev/null -w "$u %{http_code}\n" "http://127.0.0.1:8099$u"
 done
 ```

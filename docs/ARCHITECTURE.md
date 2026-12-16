@@ -63,7 +63,8 @@ predictions after inference, not used as a training feature.
 
 ### `tools/pan_behavior.py`
 
-Builds the behavioural case files used by `/behavior` and `/investigate`:
+Builds the behavioural case files used by `/investigate` and
+`/investigate/<ip>` (search and consolidated case view):
 first/last contact, phases, payload/timing fingerprint, automation score,
 confidence, evidence and verdict. Writes `behavior.json` and
 `BEHAVIOUR-REPORT.md`.

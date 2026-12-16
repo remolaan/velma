@@ -23,17 +23,18 @@ attacker doing, in what order, and where did it stop?”.
 
 Velma is built around that question:
 
-- **Case wall** — every flagged source becomes a case card, searchable by IP,
-  country and verdict.
+- **Case finder** — live search by IP, country or verdict. An exact IP jumps
+  straight to its case; text searches filter as you type.
+- **Command palette** — press `Ctrl/Cmd+K` or `/` on any page, then use the arrow
+  keys and Enter to open a case or source.
+- **One case page** — summary, SOC triage, radar profile, attack path,
+  fingerprint, evidence and the full raw session log in one place.
 - **Attack path** — first packet, activity phases, ports, applications,
   credential attempts and the final end reason, drawn as a node graph.
 - **Evidence drawer** — click any node to see the sessions behind it.
 - **Replay** — walk the case in time, scrub the timeline, jump with the minimap.
-- **Dossiers** — per-IP ports, apps, timing, beacons, chain and raw sessions.
-- **Behaviour** — automation score, confidence and a bot/human-style verdict.
-- **ML triage** — a supervised source-behaviour classifier (class-weighted
-  logistic regression), held-out metrics, per-source predictions and reasons,
-  plus the existing logistic/Markov lab, with limitations stated honestly.
+- **Behaviour and ML** — automation score, confidence, behavioural verdict,
+  supervised classifier likelihood and the reasons behind it.
 - **Raw event search** — IP, port ranges, app, rule, free text, time and bytes.
 - **Reports** — self-contained weekly HTML threat report.
 
@@ -110,29 +111,30 @@ VELMA_DATA=analysis VELMA_DB=instance/velma.sqlite3 \
 
 ## Pages
 
+The navigation is deliberately short: **Triage**, **Investigate**, **Detections**,
+**Sessions**, **Reports**.
+
 | Path | What it shows |
 |---|---|
-| `/` | Dashboard: sources needing attention, with attack trails |
-| `/investigate` | Investigation Studio: searchable wall of case files |
-| `/investigate/<ip>` | Interactive node/path graph with evidence, replay and minimap |
+| `/` | Start here: highest-priority sources with radar, ML likelihood, priority and recommendation |
 | `/overview` | Aggregate KPIs, timeline, top sources, campaigns and model snapshot |
-| `/traffic` | Ports, applications, protocols, actions, end reasons, destinations |
-| `/timeline` | Sessions, bytes and unique sources per minute |
-| `/sources` | Searchable source table with class/risk filters |
-| `/source/<ip>` | Full dossier: ports, apps, timing, beacons, chain, raw sessions |
-| `/case/<ip>` | Compact case file: first contact, phases, fingerprint, verdict |
+| `/investigate` | Live case search by IP, country or behaviour |
+| `/investigate/<ip>` | Consolidated case: triage, radar, attack path, fingerprint, evidence and raw sessions |
+| `/sources` | Searchable source table with class/risk filters and CSV export |
 | `/campaigns` | Campaign clusters and coordinated cadence |
 | `/matrix` | Observed behaviour mapped to attack stages / ATT&CK |
-| `/behavior` | Bot/human-style verdicts, automation score, confidence |
 | `/events` | Raw session search and CSV export |
 | `/classification` | Supervised source classifier: held-out metrics, confusion matrices, feature weights, prediction explorer and CSV |
-| `/ml` | Logistic models, probability plots, weights, pattern rules, Markov matrix |
+| `/models` | Model overview plus the logistic/Markov lab |
 | `/trends` | Anomaly timeline and port-by-hour heatmap |
 | `/reports` | Generated weekly reports |
-| `/grafana/` | Optional Grafana reverse proxy (legacy bridge only) |
 
-JSON APIs: `/api/summary`, `/api/sources`, `/api/source/<ip>`, plus the
-`/api/grafana/*` endpoints used by the provisioned dashboards.
+Old bookmarks still work: `/traffic` and `/timeline` redirect to `/overview`;
+`/behavior`, `/story`, `/source/<ip>` and `/case/<ip>` redirect to the case
+finder or the consolidated case; `/ml` redirects to `/models`.
+
+JSON APIs: `/api/summary`, `/api/sources`, `/api/source/<ip>`, `/api/search?q=`,
+plus the `/api/grafana/*` endpoints used by the provisioned dashboards.
 
 ## Repository layout
 

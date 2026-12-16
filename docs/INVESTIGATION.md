@@ -106,7 +106,7 @@ are absent by design.
 - **one-vs-rest logistic regression** for behaviour classes,
 - a first-order **Markov chain** over 5-minute stages.
 
-The `/ml` page shows the sigmoid, a feature scatter, probability distribution,
+The `/models` page shows the sigmoid, a feature scatter, probability distribution,
 coefficients, class meanings, pattern rules, automation-score breakdown, a worked
 example and the Markov matrix. Metrics are deliberately compact: labels are weak
 supervision derived from the same rules, so precision/recall are triage-quality
@@ -121,6 +121,7 @@ indicators, not ground truth.
 5. Click the scanning/credential node and inspect sample sessions.
 6. Check the **stop** node: `tcp-rst-from-client` usually means the tool gave up;
    `aged-out` can mean a long session or missing teardown.
-7. Open `/source/<ip>` for the full session log and beacon details.
+7. Stay on `/investigate/<ip>` and use **Evidence & sessions** for the full
+   session log, beacon details and pagination.
 8. Open `/events?src=<ip>` to search or export the raw evidence.
 9. Verify ownership before labelling an inside host or a console session.

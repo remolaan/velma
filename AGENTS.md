@@ -164,9 +164,8 @@ P=demo/analysis
 python3 tools/velma_web.py --data $P --port 8099 &
 
 for u in / /overview /investigate /investigate/203.0.113.45 \
-         /traffic /timeline /sources /source/203.0.113.45 \
-         /campaigns /matrix /behavior /case/203.0.113.45 \
-         /events /classification /ml /reports /events.csv /classification.csv; do
+         /sources /campaigns /matrix /events /classification \
+         /models /trends /reports /events.csv /classification.csv; do
   curl -s -o /dev/null -w "$u %{http_code}\n" "http://127.0.0.1:8099$u"
 done
 ```
